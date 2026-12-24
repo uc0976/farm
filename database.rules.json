@@ -1,0 +1,52 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "rooms": {
+      "$code": {
+        ".read": "auth != null && (data.child('meta/host').val() === auth.uid || data.child('mem').child(auth.uid).exists())",
+        ".write": "auth != null && ((!data.exists() && newData.child('meta/host').val() === auth.uid) || data.child('meta/host').val() === auth.uid)",
+        ".validate": "$code.matches(/^[0-9]{6}$/) && newData.child('meta/host').isString()",
+        "meta": {
+          ".read": "auth != null"
+        },
+        "mem": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && root.child('rooms').child($code).child('meta/host').exists()",
+            ".validate": "newData.isBoolean()"
+          }
+        },
+        "pl": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && root.child('rooms').child($code).child('mem').child(auth.uid).exists()",
+            "n": { ".validate": "newData.isString() && newData.val().length <= 20" },
+            "e": { ".validate": "newData.isString() && newData.val().length <= 40" },
+            "lk": { ".validate": "newData.isString() && newData.val().length <= 2000" }
+          }
+        },
+        "ed": {
+          "$k": {
+            ".write": "auth != null && !data.exists() && newData.child('by').val() === auth.uid && root.child('rooms').child($code).child('mem').child(auth.uid).exists()"
+          }
+        },
+        "msg": {
+          "$to": {
+            "$k": {
+              ".write": "auth != null && root.child('rooms').child($code).child('mem').child(auth.uid).exists() && ((!data.exists() && newData.child('f').val() === auth.uid) || (auth.uid === $to && !newData.exists()))"
+            }
+          }
+        },
+        "game": {
+          ".write": "auth != null && root.child('rooms').child($code).child('mem').child(auth.uid).exists()"
+        },
+        "big": {
+          "c": {
+            "$uid": {
+              ".write": "auth != null && auth.uid === $uid && root.child('rooms').child($code).child('mem').child(auth.uid).exists()"
+            }
+          }
+        }
+      }
+    }
+  }
+}

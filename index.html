@@ -306,7 +306,7 @@ button.ibtn{display:flex!important;align-items:center;justify-content:center;gap
 <script>
 'use strict';
 // 版本號：每次更新往上加，開始畫面和設定頁會顯示
-const GAME_VER='1.21',GAME_DATE='2026-11-24';
+const GAME_VER='1.22',GAME_DATE='2026-12-24';
 const TILE=36,FARMW=30,MW=130,MH=24,SPD=2.2,PSPD=3.6,MAX_E=100;
 const T={G:0,D:1,TI:2,WA:3,HW:4,HF:5,BD:6,WT:7,PA:8,FE:9,SW:10,SF:11,SC:12,CH:13,PF:14,PFLOOR:15,TROUGH:16,BD2:17,TABLE:18,SHELF:19,GS:20,TREE:21,SAND:22,SEA:23,WELL:24,GATE:25,PLAZA:26,STALL:27,STALL2:28,BOARD:29,STOVE:30,SIGN:31,LAMP:34,BARN:38,DOCK:39,BENCH:40,FLOWERB:41,BW:42,BF:43,BPEN:44,RCNT:45,VEND:46,FRIDGE:35,HOTF:36,SEEDC:37,CHALK:32,QBOARD:33,TENT:47,FIRE:48,CTABLE:49,WARDROBE:50,WFENCE:51,SCARE:52,POT:53,STUMP:54,WBENCH:55,WCHEST:56,SPROUT:57,VB:60,COURT:61,VDECO:62,IW:63,IF:64,IFURN:65,IDOOR:66,HFURN:67,DROAD:68};
 const WALK=new Set([T.DROAD,T.IF,T.IDOOR,T.COURT,T.BF,T.DOCK,T.G,T.D,T.TI,T.WA,T.HF,T.PA,T.SF,T.PFLOOR,T.SAND,T.GATE,T.PLAZA]);
@@ -2021,7 +2021,7 @@ function faceTo(x,y){const dx=x-G.px,dy=y-G.py;G.dir=Math.abs(dx)>Math.abs(dy)?(
 
 // ★ 罐罐只在店裡走動；阿方、小丁可以走遍整張地圖的草地和碎石路
 // 正在跟玩家說話，或從對話打開的選單（問答、送禮、小遊戲…）還沒關：NPC 要原地等
-function npcHeld(n){return G.talk===n||(G.holdNpc===n&&G.ph!=='play');}
+function npcHeld(n){return !!netTalker(n)||G.talk===n||(G.holdNpc===n&&G.ph!=='play');}
 function npcBusy(n){return n.trip==='rush'||n.trip==='in'||n.trip==='out'||n.trip==='lunch'||n.trip==='eating'||n.trip==='help'||n.trip==='helpwait'||n.trip==='tent';}
 function helpPass(x,y){if(travelAllowed(x,y))return true;const t=G.map[y]&&G.map[y][x];return t===T.TI||t===T.WA||t===T.D;}
 function helpTargets(){const L=[];for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const c=G.cr[y][x];if(c&&!c.watered&&c.stage<3&&c.type!=='grass')L.push([x,y]);}return L;}
@@ -2106,7 +2106,7 @@ function initSchedule(){
     if(h>=s.arr&&h<s.lv&&!npcOff(n.id)){n.away=false;if(n.spot){n.x=n.spot[0];n.y=n.spot[1];n.dir='down';}else{const[x,y]=randomSpot(n);n.x=(x+.5)*TILE;n.y=(y+.5)*TILE;}}
     else{n.away=true;n.x=OFF.x;n.y=OFF.y;}}
 }
-function faceP(n){const dx=G.px-n.x,dy=G.py-n.y;n.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');}
+function faceP(n){const t_=G.talk===n?null:netTalker(n),dx=(t_?t_.x:G.px)-n.x,dy=(t_?t_.y:G.py)-n.y;n.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');}
 
 // ===== 阿方、阿牧去找阿野露營 =====
 const CAMP_SAY={guide:['營火好暖和～','今晚星星好多！','阿野的料理最好吃了！'],rancher:['今天的牛也很乖～','這烤地瓜真香！','偶爾露營也不錯呢。']};
@@ -2194,7 +2194,7 @@ function updateNPCs(){
     if(n.trip==='strollstay'){if(--n.wait<=0||(n.id==='rancher'&&G.time>=19.2*60)||(n.id==='clerk'&&G.time>=23.5*60)){n.trip='return';goHome(n);}continue;}
     if(n.trip==='return'){n.trip=null;n.wait=120;}
     if(n.trip==='lunch'){n.away=true;n.trip='eating';continue;}
-    if(n.trip==='help'){const[hx,hy]=n.help||[];const c=G.cr[hy]&&G.cr[hy][hx];if(c&&!c.watered){c.watered=true;G.map[hy][hx]=T.WA;n.helped++;for(let k=0;k<6;k++)G.fx.push({kind:'drip',x:(hx+.5)*TILE+(Math.random()*16-8),y:(hy+.3)*TILE,t:k*3});if(Math.hypot(n.x-G.px,n.y-G.py)<TILE*6)sfx('water');}n.wait=40;n.trip='helpwait';n.moving=false;continue;}
+    if(n.trip==='help'){const[hx,hy]=n.help||[];const c=G.cr[hy]&&G.cr[hy][hx];if(c&&!c.watered){c.watered=true;G.map[hy][hx]=T.WA;if(NET.on)netPushTile(hx,hy);n.helped++;for(let k=0;k<6;k++)G.fx.push({kind:'drip',x:(hx+.5)*TILE+(Math.random()*16-8),y:(hy+.3)*TILE,t:k*3});if(Math.hypot(n.x-G.px,n.y-G.py)<TILE*6)sfx('water');}n.wait=40;n.trip='helpwait';n.moving=false;continue;}
     if(n.trip==='helpwait'){if(--n.wait<=0){n.trip='help';nextHelp(n);}n.moving=false;continue;}
     if(n.trip==='sunset'){n.trip='sunsetstay';n.dir='right';}
     if(n.trip==='sunsetstay'){n.dir='right';if(!n.sayT&&Math.random()<.003){n.say=SUNSET_LINES[Math.floor(Math.random()*3)];n.sayT=130;}continue;}
@@ -2615,11 +2615,12 @@ function marketOpen(){return G.time>=8*60&&G.time<18*60;}
 let lastT=0;
 function tickClock(now){
   const dt=lastT?Math.min(.25,(now-lastT)/1000):0;lastT=now;
-  if(started)netTick(now);
+  if(started){netTick(now);netPopTick();}
   if(!started)return;
-  // 多人連線時由房主管時間：開選單或等大家睡覺時，時間照樣往前走
-  if(G.ph!=='play'){if(NET.on&&NET.mode==='host'&&(G.ph!=='busy'||NET.wait)){G.time=Math.min(26*60,G.time+dt*MIN_PER_SEC);if(NET.wait&&G.time>=26*60)netRelease();updClock();}return;}
-  const before=G.time;G.time+=dt*MIN_PER_SEC;
+  // 多人連線時由房主管時間：有人在看選單就走慢一點，全部人都在看選單就暫停（netSpeed）
+  if(G.ph!=='play'){if(NET.on&&NET.mode==='host'&&(G.ph!=='busy'||NET.wait)){G.time=Math.min(26*60,G.time+dt*MIN_PER_SEC*netSpeed());if(NET.wait&&G.time>=26*60)netRelease();updClock();}return;}
+  // 看選單時跨過的整點（開市、收攤…），關掉選單後補處理
+  const before=NET.on&&NET.tPrev!=null&&NET.tPrev<=G.time?NET.tPrev:G.time;G.time+=dt*MIN_PER_SEC*(NET.on?netSpeed():1);NET.tPrev=G.time;
   const pf=G.full;G.full=Math.max(0,G.full-dt*MIN_PER_SEC*.13);if(pf>=25&&G.full<25)msg('肚子有點餓了…\n點物品欄的「食物」吃點東西吧');if(pf>0&&G.full<=0)msg('肚子好餓！做事會加倍累\n快吃點東西吧');if(Math.floor(pf)!==Math.floor(G.full))updHUD();
   const cross=h=>before<h*60&&G.time>=h*60;
   if(cross(8))msg('早上 8 點，市集開市了！');
@@ -2842,7 +2843,7 @@ const MAIN_SAVE_KEY='farm-story-save-v3';let SAVE_KEY=MAIN_SAVE_KEY;
 function fixNums(){if(G.products)for(const k in PRODUCT_DATA)if(G.products[k]==null)G.products[k]=0;for(const o of [G.seeds,G.hv,G.products,G.food,G.mat,G.stashB])if(o)for(const k in o){const v=o[k];if(v===null||v===undefined||(typeof v==='number'&&!isFinite(v)))o[k]=0;}if(!isFinite(G.gold))G.gold=0;}
 function saveGame(){fixNums();
   if(!started)return;
-  try{localStorage.setItem(SAVE_KEY,JSON.stringify({v:3,mw:MW,mh:MH,map:G.map,cr:G.cr,px:G.px,py:G.py,dir:G.dir,tool:G.tool,seeds:G.seeds,hv:G.hv,gold:G.gold,en:G.en,day:G.day,time:G.time,products:G.products,weather:G.weather,water:G.water,quizDay:G.quizDay,hay:G.hay,trough:G.trough,full:G.full,food:G.food,rel:G.rel,relGift:G.relGift,sport:G.sport,fridge:G.fridge,plantW:G.plantW,yuAsk:G.yuAsk,talked:G.talked,gifted:G.gifted,reqs:G.reqs,today:G.today,lastHike:G.lastHike,discount:G.discount,rod:G.rod,helper:G.helper,helpDay:G.helpDay,penLv:G.penLv,seen:G.seen,stats:G.stats,ach:G.ach,fishQuizDay:G.fishQuizDay,store:G.store,loot:G.loot||[],mat:G.mat,builds:G.placeMove?[...G.builds,G.placeMove]:G.builds,stumps:G.stumps,removed:G.removed,benchMerged:G.benchMerged,lampMerged:G.lampMerged,potMerged:G.potMerged,homeMig:G.homeMig,vlampMerged:G.vlampMerged,homeFurn:G.homeFurn,riSeen:G.riSeen,floors:G.floors||{},road2:G.road2,mv3:G.mv3,wellB:G.wellB,aptV3:G.aptV3,suFix:G.suFix,benchUp:G.benchUp,boardMerged:G.boardMerged,stashB:G.stashB,cleared:G.cleared,fixBench1:G.fixBench1,saplings:G.saplings,planted:G.planted,bbase:G.bbase,look:G.look,owned:G.owned,orders:G.orders,pname:G.pname,tut:G.tut,curSeed:G.curSeed,tdays:G.tdays,lastCampTrip:G.lastCampTrip,fq:G.fq,akDay:G.akDay,akCat:G.akCat,songCat:G.songCat,argueDay:G.argueDay,horseQuizDay:G.horseQuizDay,campQuizDay:G.campQuizDay,hatBack:G.hatBack,lastSea:G.lastSea,lastRide:G.lastRide,campMealDay:G.campMealDay,campGuest:G.campGuest,campGuestDay:G.campGuestDay,campStay:G.campStay,campNight:G.campNight,knife:G.knife,tl:G.tl,wish:G.wish,cal:G.cal,story:G.story,arts:G.arts||[],bigDone:G.bigDone||{},drops:G.drops,event:G.event,cat:G.cat?{adopted:G.cat.adopted,x:G.cat.x,y:G.cat.y,petDay:G.cat.petDay,fishDay:G.cat.fishDay}:null,
+  try{localStorage.setItem(SAVE_KEY,JSON.stringify({v:3,mw:MW,mh:MH,map:G.map,cr:G.cr,px:G.px,py:G.py,dir:G.dir,tool:G.tool,seeds:G.seeds,hv:G.hv,gold:G.gold,en:G.en,day:G.day,time:G.time,products:G.products,weather:G.weather,water:G.water,quizDay:G.quizDay,hay:G.hay,trough:G.trough,full:G.full,food:G.food,rel:G.rel,relGift:G.relGift,sport:G.sport,fridge:G.fridge,plantW:G.plantW,yuAsk:G.yuAsk,talked:G.talked,gifted:G.gifted,reqs:G.reqs,today:G.today,lastHike:G.lastHike,discount:G.discount,rod:G.rod,helper:G.helper,helpDay:G.helpDay,penLv:G.penLv,seen:G.seen,stats:G.stats,ach:G.ach,fishQuizDay:G.fishQuizDay,store:G.store,loot:G.loot||[],mat:G.mat,builds:G.placeMove?[...G.builds,G.placeMove]:G.builds,stumps:G.stumps,removed:G.removed,benchMerged:G.benchMerged,lampMerged:G.lampMerged,potMerged:G.potMerged,homeMig:G.homeMig,vlampMerged:G.vlampMerged,homeFurn:G.homeFurn,riSeen:G.riSeen,floors:G.floors||{},road2:G.road2,mv3:G.mv3,wellB:G.wellB,aptV3:G.aptV3,suFix:G.suFix,benchUp:G.benchUp,boardMerged:G.boardMerged,stashB:G.stashB,cleared:G.cleared,fixBench1:G.fixBench1,saplings:G.saplings,planted:G.planted,bbase:G.bbase,look:G.look,owned:G.owned,orders:G.orders,pname:G.pname,tut:G.tut,curSeed:G.curSeed,tdays:G.tdays,lastCampTrip:G.lastCampTrip,fq:G.fq,akDay:G.akDay,akCat:G.akCat,songCat:G.songCat,argueDay:G.argueDay,horseQuizDay:G.horseQuizDay,campQuizDay:G.campQuizDay,hatBack:G.hatBack,lastSea:G.lastSea,lastRide:G.lastRide,campMealDay:G.campMealDay,campGuest:G.campGuest,campGuestDay:G.campGuestDay,campStay:G.campStay,campNight:G.campNight,knife:G.knife,tl:G.tl,wish:G.wish,cal:G.cal,story:G.story,arts:G.arts||[],bigDone:G.bigDone||{},farmId:G.farmId,netEvk:G.netEvk,big:G.big,bigOld:G.bigOld,drops:G.drops,event:G.event,cat:G.cat?{adopted:G.cat.adopted,x:G.cat.x,y:G.cat.y,petDay:G.cat.petDay,fishDay:G.cat.fishDay}:null,
     market:{mult:G.market.mult,hot:G.market.hot,stall:G.market.stall,rep:G.market.rep,price:G.market.price||{}},
     animals:G.animals.map(a=>({type:a.type,x:a.x,y:a.y,daysLeft:a.daysLeft,readyProduct:a.readyProduct,love:a.love,fed:a.fed,petDay:a.petDay,bonus:a.bonus,treatDay:a.treatDay,baby:a.baby}))}));}catch(e){}
 }
@@ -3109,6 +3110,7 @@ function schedFest(){const c=SND.ctx,spb=60/132/2;if(SND.next<c.currentTime)SND.
     if(m){note(mtof(m),spb*1.6,'square',.02,tt,'mus');note(mtof(m+12),spb*1.2,'sine',.015,tt,'mus');}
     if(s%4===0)noiseHit(.12,.09,180,'lowpass',d);else if(s%4===2)noiseHit(.06,.04,3000,'highpass',d);
     SND.fstep=st+1;SND.next+=spb;}}
+function reqPay(r){addHave(r.item,-r.qty);G.gold+=r.reward;G.today.earn+=r.reward;G.today.reqs++;G.stats.reqs++;G.stats.earned+=r.reward;addRel(r.npc,10);sfx('coin');updHUD();updTB();msg(SHORT[r.npc]+'：太感謝了！\n獲得 '+r.reward+'G，好感上升');saveGame();}
 function openRequests(){
   G.ph='market';clearPath();const box=document.getElementById('mbox');box.innerHTML='';
   box.appendChild(el('div','ot','村子委託告示板'));{const wb=el('button','bp','村莊心願簿（'+wishDone()+' / '+WISHES.length+'）');wb.type='button';wb.style.marginBottom='8px';wb.onclick=openWishes;box.appendChild(wb);}
@@ -3117,7 +3119,7 @@ function openRequests(){
   for(const r of G.reqs){
     const h=have(r.item),ok=h>=r.qty;
     const b=el('button','bb','交付');b.type='button';b.disabled=!ok;b.style.cssText=ok?'background:#1b5e20;border-color:#4caf50':'background:#2a2a2a;border-color:#444;opacity:.5';
-    b.onclick=()=>{addHave(r.item,-r.qty);G.gold+=r.reward;G.today.earn+=r.reward;G.today.reqs++;G.stats.reqs++;G.stats.earned+=r.reward;addRel(r.npc,10);G.reqs=G.reqs.filter(x=>x!==r);sfx('coin');updHUD();updTB();msg(SHORT[r.npc]+'：太感謝了！\n獲得 '+r.reward+'G，好感上升');saveGame();openRequests();};
+    b.onclick=()=>{if(NET.on&&NET.mode==='guest'){netReqAsk(r);return;}G.reqs=G.reqs.filter(x=>x!==r);reqPay(r);openRequests();};
     {const rw=bagRow(r.item,ITEM[r.item].n+' ×'+r.qty,SHORT[r.npc]+'的委託｜'+REQ_WHY[r.npc]+'｜報酬 '+r.reward+'G＋好感↑｜剩 '+r.days+' 天｜背包有 '+h+' 個',b);rw.dataset.tw=SHORT[r.npc];rw.dataset.tp=r.reward+'G';box.appendChild(rw);}
   }
   const tip=el('div','oi','怎麼玩：\n① 看看村民想要什麼東西、要幾個\n② 去種、去收集或去釣到足夠的數量\n③ 回到這塊告示板按「交付」\n完成會拿到報酬，村民也會更喜歡你（好感↑）。\n每天早上會補上新的委託，每件有期限。');tip.style.cssText='line-height:1.8;margin-top:10px;white-space:pre-line';box.appendChild(tip);
@@ -3578,7 +3580,7 @@ function rollEvent(){
   if(id==='lost'){const R=reachable(),s=randSpot((x,y)=>hatSpotOk(x,y,R));if(s)G.event.obj={x:(s[0]+.5)*TILE,y:(s[1]+.5)*TILE,kind:'hat'};else G.event=null;}
   if(id==='cat'&&!G.cat){G.cat={x:12.5*TILE,y:16.5*TILE,dir:'left',anim:0,path:null,wait:60,adopted:false,petDay:-1};}
 }
-function announceEvent(){if(G.event)setTimeout(()=>msg('【'+EVENTS[G.event.id].n+'】'+EVENTS[G.event.id].am),4200);}
+function announceEvent(){const E=G.event;if(E)setTimeout(()=>msg('【'+EVENTS[E.id].n+'】'+EVENTS[E.id].am),4200);}
 function pickEventObj(){
   const o=G.event&&G.event.obj;if(!o)return;
   if(o.kind==='bottle'){const g=[80,120,150,200][Math.floor(Math.random()*4)];G.gold+=g;if(G.today)G.today.earn+=g;G.event.obj=null;sfx('coin');updHUD();
@@ -3897,8 +3899,9 @@ function luGrade(){const L=stLu(),g=L.got;if(!L.delivered)return'D';if(g.usb&&g.
 function luGotText(){const g=stLu().got,a=[];if(g.usb)a.push('隨身碟');if(g.laptop)a.push('筆電');if(g.draft)a.push('第一章初稿');return a.length?a.join('、'):'還沒有';}
 function storyNight(){martNight();const L=stLu();if(L.st==='hunt'||L.st==='wait'){L.grade=luGrade();L.st='result';}thiefNight();setTimeout(storyMorning,5800);}
 function storyMorning(){if(!started)return;storyDedupe();thiefMorning();martMorning();const L=stLu();
-  if(L.st==='result'){const[t,body,gold,rel]=LU_GRADE[L.grade];L.st='done';L.doneDay=G.day;G.gold+=gold;if(G.today)G.today.earn+=gold;for(const id in rel)addRel(id,rel[id]);updHUD();saveGame();sfx(L.grade==='A'?'catch':'click');popInfo('小路的論文大危機｜'+t,body,'好',null,L.grade==='D'?'#ff8a80':'#ffcf40');return;}
+  if(L.st==='result'){luResult();return;}
   if(L.st==='none'&&G.day>=6&&(G.rel.lu||0)>=40&&storyFree())L.pend=G.day;}
+function luResult(){const L=stLu(),[t,body,gold,rel]=LU_GRADE[L.grade]||LU_GRADE.D;L.st='done';L.doneDay=G.day;G.gold+=gold;if(G.today)G.today.earn+=gold;for(const id in rel)addRel(id,rel[id]);updHUD();saveGame();sfx(L.grade==='A'?'catch':'click');popInfo('小路的論文大危機｜'+t,body,'好',null,L.grade==='D'?'#ff8a80':'#ffcf40');}
 // 每分鐘檢查：小路起床（6:30）後才傳訊息求救
 function luWhere(){const S=RS&&RS.lu;if(S&&S.at&&ROOMS[S.at])return ROOMS[S.at].n+(S.sleep?'（睡覺中）':'');const n=NPCS.find(v=>v.id==='lu');if(n&&!n.away)return zoneOf(n.x)===1?'村子裡':'市集、農場附近';if(npcOff('lu')==='job')return'兼差中（17:00 回來）';return'在路上，等一下再找找';}
 function storyTick(){const L=G.story&&G.story.lu;if(L&&/^(call|hunt)$/.test(L.st)&&frameCount%30===0)updStoryBar();if(!L||L.st!=='none'||L.pend!==G.day||G.time<6.5*60||G.festOn||G.ph!=='play')return;L.st='call';L.pend=null;saveGame();updStoryBar();msg('小路傳來訊息：\n「救命！！！我一起床筆電就藍屏了！！\n快來找我！！」');sfx('bite');}
@@ -4720,7 +4723,9 @@ const NET_MAX=4,NET_PRE='rooms/';
 function netOK(){return!!(window.__NETMOCK||FB_CONFIG);}
 function netLoadFB(){return new Promise((ok,no)=>{if(window.firebase&&firebase.database)return ok();const V='10.14.1',libs=['app','auth','database'];let i=0;
   const next=(alt)=>{if(i>=libs.length)return ok();const s=document.createElement('script');s.src=(alt?'https://cdn.jsdelivr.net/npm/firebase@'+V+'/':'https://www.gstatic.com/firebasejs/'+V+'/')+'firebase-'+libs[i]+'-compat.js';s.onload=()=>{i++;next();};s.onerror=()=>{s.remove();if(!alt)next(true);else no(new Error('load'));};document.head.appendChild(s);};next();});}
-async function netTransport(){
+// Firebase 不收 undefined（會直接丟錯誤），送出前先清掉
+async function netTransport(){const t=await netTransport0(),c=v=>v===undefined?null:JSON.parse(JSON.stringify(v));return{...t,set:(p,v)=>t.set(p,c(v)),upd:(p,v)=>t.upd(p,c(v)),push:(p,v)=>t.push(p,c(v))};}
+async function netTransport0(){
   if(window.__NETMOCK)return window.__NETMOCK();
   await netLoadFB();if(!firebase.apps.length)firebase.initializeApp(FB_CONFIG);
   const cred=await firebase.auth().signInAnonymously(),db=firebase.database(),R=p=>db.ref(p);
@@ -4749,11 +4754,12 @@ function netApplyEdit(e){if(!e||e.by===NET.uid)return;const{x,y}=e,k=x+','+y;if(
   const flag=(arr,on)=>{if(!G[arr])G[arr]=[];const i=G[arr].indexOf(k);if(on&&i<0)G[arr].push(k);if(!on&&i>=0)G[arr].splice(i,1);};flag('planted',e.pl);flag('cleared',e.cl);}
 // ---- 玩家位置 ----
 function netMe(){return{n:G.pname||'小農夫',lk:JSON.stringify(G.look||{}),x:Math.round(G.px),y:Math.round(G.py),d:G.dir,m:G.moving?1:0,a:G.act?[G.act.row,G.act.n,G.act.spd,NET.seq]:0,
-  s:NET.wait?G.day:0,e:NET.emo?NET.emo.t:'',et:NET.emo?NET.emo.ts:0,ec:NET.emo&&NET.emo.c?1:0,h:NET.mode==='host'?1:0,si:netSeat()};}
+  s:NET.wait?G.day:0,e:NET.emo?NET.emo.t:'',et:NET.emo?NET.emo.ts:0,ec:NET.emo&&NET.emo.c?1:0,h:NET.mode==='host'?1:0,si:netSeat(),b:netIdle()?1:0,tk:(G.talk&&G.talk.id)||(G.pathAct&&G.pathAct.npc&&G.pathAct.npc.id)||''};}
 function netTick(now){if(!NET.on)return;netActTick();netAnimTick();mgInviteTick();mgGoTick();netZoneTick();
   if(G.act&&G.act!==NET._act){NET._act=G.act;NET.seq++;}if(!G.act)NET._act=null;
   if(now-NET.lastSend>120){const me=netMe(),sig=JSON.stringify(me);if(sig!==NET.lastSig){NET.lastSig=sig;NET.lastSend=now;NET.tp.upd(netP('pl/'+NET.uid),me);}}
-  if(NET.mode==='host'&&now-NET.lastCk>2000){NET.lastCk=now;NET.tp.upd(netP('ck'),{d:G.day,t:Math.round(G.time)});}
+  if(NET.mode==='host'&&now-NET.lastCk>2000){NET.lastCk=now;NET.tp.upd(netP('ck'),{d:G.day,t:Math.round(G.time),sp:Math.round(netSpeed()*100)/100});}
+  if(NET.mode==='host'){netNpcSend(now);netShareSend(now);}else netStorySend();
   for(const id in NET.pl){const p=NET.pl[id];if(p.rx==null){p.rx=p.x;p.ry=p.y;}const dx=p.x-p.rx,dy=p.y-p.ry;if(Math.hypot(dx,dy)>TILE*6){p.rx=p.x;p.ry=p.y;}else{p.rx+=dx*.25;p.ry+=dy*.25;}
     if(p.a&&p.a[3]!==p._aseq){p._aseq=p.a[3];p._af=frameCount;}}}
 function netPlayers(v){const old=NET.pl;NET.pl={};for(const id in v||{}){if(id===NET.uid)continue;const p=Object.assign(old[id]||{},v[id]);if(!old[id]&&NET._plInit)msg(p.n+' 加入了農場！');if(p.ec&&p.e&&p.et!==p._cet){const first=p._cet==null;p._cet=p.et;if(!first||Date.now()-p.et<5000){logMsg(p.n+'：'+p.e);if(p.rx==null||Math.abs(p.rx-G.px)>W2/2||Math.abs(p.ry-G.py)>H2/2)msg(p.n+'：'+p.e);}}NET.pl[id]=p;}
@@ -4791,28 +4797,41 @@ function netListen(){const t=NET.tp;
   NET.offs.push(t.onAdd(netP('msg/'+NET.uid),netOnMsg));
   NET.offs.push(t.on(netP('game'),mgOnGame));
   NET.offs.push(t.on(netP('big'),bigOnChange));
+  NET.offs.push(t.on(netP('bigold'),v=>{for(const k in v||{})bigSettle(v[k],true);}));
   if(NET.mode==='guest'){
     NET.offs.push(t.on(netP('meta'),m=>{if(!m&&NET.on){NET.on=false;popInfo('房主離開了','房主關掉了房間，\n要回到你自己的農場囉。','好',()=>location.reload(),'#ff8a80');}}));
     NET.offs.push(t.on(netP('snap'),v=>{if(!v||v.v===NET.snapV)return;NET.snapV=v.v;const S=JSON.parse(v.s);if(S.day>G.day&&started)netNewDayGuest(S);else{NET.snap=S;netApplySnap(S);}}));
-    NET.offs.push(t.on(netP('ck'),c=>{if(c&&c.d===G.day&&!NET.wait&&Math.abs(c.t-G.time)>4)G.time=c.t;}));}
+    NET.offs.push(t.on(netP('npc'),netNpcGot));
+    NET.offs.push(t.on(netP('st'),v=>{if(!v)return;const S=JSON.parse(v);NET.stLast=S;if(S.d<=G.day)netShareApply(S);}));
+    NET.offs.push(t.on(netP('ck'),c=>{if(c&&c.sp!=null)NET.sp=c.sp;if(c&&c.d===G.day&&!NET.wait&&Math.abs(c.t-G.time)>4)G.time=c.t;}));}
   netEmoBtn();}
-function netCode(){return String(1000+Math.floor(Math.random()*9000));}
+function netCode(){return String(100000+Math.floor(Math.random()*900000));}
 async function netHost(){if(NET.on)return;if(!netOK()){popInfo('多人連線','多人連線還沒設定好，\n等 Firebase 設定完成就能用了。','好');return;}
   popInfo('開房間','連線中……','取消');try{NET.tp=await netTransport();}catch(e){popInfo('開房間失敗','連不上伺服器，請確認網路後再試一次。','好',null,'#ff8a80');return;}
   NET.uid=NET.tp.uid;let code;for(let i=0;i<8;i++){code=netCode();if(!(await NET.tp.get(NET_PRE+code+'/meta')))break;}
   NET.code=code;NET.mode='host';NET.on=true;NET.snapV=1;
-  await NET.tp.set(netP(),{meta:{host:NET.uid,name:G.pname||'小農夫',ver:GAME_VER,ts:Date.now()},snap:{v:1,s:JSON.stringify(netSnapObj())},ck:{d:G.day,t:Math.round(G.time)}});
+  // 農場代號存在房主的存檔裡：房主換手機（用存檔碼搬家）後，朋友的金幣和背包還是接得回來
+  if(!G.farmId){G.farmId=Date.now().toString(36)+Math.random().toString(36).slice(2,8);saveGame();}
+  const old={};for(const b of G.bigOld||[])old[b.id]=b;
+  try{await NET.tp.set(netP(),{meta:{host:NET.uid,name:G.pname||'小農夫',ver:GAME_VER,ts:Date.now(),fid:G.farmId},mem:{[NET.uid]:true},snap:{v:1,s:JSON.stringify(netSnapObj())},ck:{d:G.day,t:Math.round(G.time)},st:JSON.stringify(netShareObj()),big:G.big||null,bigold:old});}
+  catch(e){NET.on=false;NET.mode=null;popInfo('開房間失敗','伺服器拒絕開房間。\n請重新整理頁面，更新到最新版再試一次。','好',null,'#ff8a80');return;}
   NET.tp.onDis(netP());netListen();sfx('coin');openNetPanel();setTimeout(bigCheckDay,1500);}
 async function netJoin(code){if(!netOK()){popInfo('多人連線','多人連線還沒設定好，\n等 Firebase 設定完成就能用了。','好');return;}
   const st=document.getElementById('dp');popInfo('加入房間','連線中……','取消',()=>location.reload());
   let t;try{t=await netTransport();}catch(e){popInfo('加入失敗','連不上伺服器，請確認網路後再試一次。','好',null,'#ff8a80');return;}
-  const room=await t.get(NET_PRE+code);
-  if(!room||!room.meta){popInfo('找不到房間','房號 '+code+' 不存在，\n請跟房主確認一下房號。','好',null,'#ff8a80');return;}
+  const no=()=>popInfo('加入失敗','連線被伺服器拒絕，\n請重新整理頁面後再試一次。','好',null,'#ff8a80');
+  const room={};try{room.meta=await t.get(NET_PRE+code+'/meta');}catch(e){no();return;}
+  if(!room.meta){popInfo('找不到房間','房號 '+code+' 不存在，\n請跟房主確認一下房號。','好',null,'#ff8a80');return;}
   if(room.meta.ver!==GAME_VER){popInfo('版本不一樣','房主是 v'+room.meta.ver+'，你是 v'+GAME_VER+'。\n請兩個人都重新整理頁面，更新到最新版。','好',null,'#ff8a80');return;}
-  if(Object.keys(room.pl||{}).length>=NET_MAX){popInfo('房間滿了','一個房間最多 '+NET_MAX+' 個人。','好',null,'#ff8a80');return;}
+  // 先登記成房間成員，才讀得到房間裡的資料
+  try{await t.set(NET_PRE+code+'/mem/'+t.uid,true);room.pl=await t.get(NET_PRE+code+'/pl');room.snap=await t.get(NET_PRE+code+'/snap');}catch(e){no();return;}
+  if(!room.snap){no();return;}
+  if(Object.keys(room.pl||{}).filter(id=>id!==t.uid).length>=NET_MAX){t.del(NET_PRE+code+'/mem/'+t.uid);popInfo('房間滿了','一個房間最多 '+NET_MAX+' 個人。','好',null,'#ff8a80');return;}
   NET.tp=t;NET.uid=t.uid;NET.code=code;NET.mode='guest';NET.on=true;NET.snapV=room.snap.v;NET.hostName=room.meta.name;NET.hostId=room.meta.host;
   // 客人的背包、金幣存在自己手機的另一個存檔，跟自己的農場分開
-  SAVE_KEY='farm-guest-'+room.meta.host;const mine=SAVED,gs=readSave(),S=JSON.parse(room.snap.s);
+  // 用農場代號認農場；舊版是用房主的連線代號存的，第一次進來時搬過來
+  {const ok='farm-guest-'+room.meta.host,nk='farm-guest-'+(room.meta.fid||room.meta.host);try{if(nk!==ok&&!localStorage.getItem(nk)&&localStorage.getItem(ok)){localStorage.setItem(nk,localStorage.getItem(ok));localStorage.removeItem(ok);}}catch(e){}SAVE_KEY=nk;}
+  const mine=SAVED,gs=readSave(),S=JSON.parse(room.snap.s);
   if(gs){loadGame(gs);}else{G.tut=-1;if(mine){G.look=mine.look;G.pname=mine.pname;}G.gold=500;rebuildHero();buildTools(true);}
   netApplySnap(S);G.px=S.hx+TILE;G.py=S.hy;G.dir='down';G.indoor=false;if(G.tut!=null&&G.tut>=0)G.tut=-1;
   st.style.display='none';document.getElementById('st').style.display='none';initAudio();started=true;
@@ -4833,12 +4852,12 @@ function openNetPanel(){const box=document.getElementById('dpbox');box.innerHTML
     const b=el('button','bc',NET.mode==='host'?'關閉房間':'離開，回到自己的農場');b.type='button';b.onclick=()=>{document.getElementById('dp').style.display='none';netClose();};box.appendChild(b);}
   const c=el('button','bc','返回');c.type='button';c.onclick=()=>{document.getElementById('dp').style.display='none';};box.appendChild(c);document.getElementById('dp').style.display='flex';}
 function netPanelRefresh(){const d=document.getElementById('netinfo');if(!d||!NET.on)return;const ps=[(G.pname||'你')+'（你'+(NET.mode==='host'?'・房主':'')+'）',...Object.values(NET.pl).map(p=>p.n+(p.h?'（房主）':''))];
-  d.innerHTML='';if(NET.mode==='host'){const c=el('div',null,NET.code);c.style.cssText='font-size:40px;letter-spacing:8px;color:var(--gold);text-align:center;margin:4px 0';d.appendChild(el('div',null,'房號（給朋友輸入）'));d.appendChild(c);}
+  d.innerHTML='';if(NET.mode==='host'){const c=el('div',null,NET.code);c.style.cssText='font-size:40px;letter-spacing:5px;color:var(--gold);text-align:center;margin:4px 0';d.appendChild(el('div',null,'房號（給朋友輸入）'));d.appendChild(c);}
   else d.appendChild(el('div',null,'在 '+(NET.hostName||'房主')+' 的農場'));d.appendChild(el('div',null,'\n現在在農場的人（'+ps.length+' / '+NET_MAX+'）：\n'+ps.join('\n')));}
 function openNetJoin(){const box=document.getElementById('dpbox');box.innerHTML='';DP=null;const t=el('div','dpn','和朋友一起玩');t.style.color='#9fe0ff';box.appendChild(t);
-  box.appendChild(el('div','dpd','請房主在遊戲裡打開「設定 → 多人連線 → 開房間」，\n再把 4 位數的房號告訴你。'));
-  const inp=document.createElement('input');inp.type='tel';inp.inputMode='numeric';inp.maxLength=4;inp.placeholder='房號';inp.id='netcode';inp.style.cssText='font-family:var(--font-ui);font-size:32px;letter-spacing:8px;width:170px;text-align:center;margin:8px auto;display:block;background:#120c04;color:var(--gold);border:2px solid var(--gold);padding:6px';box.appendChild(inp);
-  const b=el('button','bp','加入');b.type='button';b.onclick=()=>{const v=inp.value.replace(/\D/g,'');if(v.length!==4){inp.focus();return;}netJoin(v);};box.appendChild(b);
+  box.appendChild(el('div','dpd','請房主在遊戲裡打開「設定 → 多人連線 → 開房間」，\n再把 6 位數的房號告訴你。'));
+  const inp=document.createElement('input');inp.type='tel';inp.inputMode='numeric';inp.maxLength=6;inp.placeholder='房號';inp.id='netcode';inp.style.cssText='font-family:var(--font-ui);font-size:32px;letter-spacing:6px;width:230px;max-width:100%;box-sizing:border-box;text-align:center;margin:8px auto;display:block;background:#120c04;color:var(--gold);border:2px solid var(--gold);padding:6px';box.appendChild(inp);
+  const b=el('button','bp','加入');b.type='button';b.onclick=()=>{const v=inp.value.replace(/\D/g,'');if(v.length!==6){msg('房號是 6 位數喔！');inp.focus();return;}netJoin(v);};box.appendChild(b);
   const c=el('button','bc','返回');c.type='button';c.onclick=()=>{document.getElementById('dp').style.display='none';};box.appendChild(c);
   document.getElementById('dp').style.display='flex';setTimeout(()=>inp.focus(),50);}
 // ===== 多人互動：點朋友、送東西、擊掌抱抱、動作、合照、並排坐 =====
@@ -4880,7 +4899,9 @@ function netOnMsg(k,m){NET.tp.del(netP('msg/'+NET.uid+'/'+k));if(!m||Date.now()-
   if(m.t==='no')return msg(m.fn+'：「下次吧！」');
   if(m.t==='busy')return msg(m.fn+' 現在正在忙，等一下再試試');
   if(m.t==='photo')return netPhotoCount(m.fn);
-  if(NET.mode==='host'){if(m.t==='place')return netHostPlace(m);if(m.t==='buyA')return netHostBuyA(m);if(m.t==='anims')return netHostAnims(m);}
+  if(NET.mode==='host'){if(m.t==='place')return netHostPlace(m);if(m.t==='buyA')return netHostBuyA(m);if(m.t==='anims')return netHostAnims(m);if(m.t==='story')return netHostStory(m);if(m.t==='req')return netHostReq(m);}
+  if(m.t==='reqOk')return netReqGot(m.d||{});
+  if(m.t==='reqNo'){NET.reqP=null;return msg('這件委託已經有人先完成了！');}
   if(m.t==='placeNo'){const d=m.d||{};if(!G.mat)G.mat={};if(d.k==='sapling')G.mat.sapling=(G.mat.sapling||0)+1;else G.mat.wood=(G.mat.wood||0)+(d.cost||0);updTB();saveGame();return msg('那裡剛好不能放，\n材料已經還給你了');}
   if(m.t==='buyOk')return msg(ANIMAL_DATA[(m.d||{}).type].n+'已經住進畜欄了！');
   if(m.t==='buyNo'){const d=m.d||{};G.gold+=d.pr||0;updHUD();saveGame();return msg('畜欄已經滿了，\n'+(d.pr||0)+'G 退還給你了');}}
@@ -4982,13 +5003,14 @@ function mgP(s){return netP('game'+(s?'/'+s:''));}
 function mgStart(k){if(!NET.on)return;if(NET.game){msg('已經有人在揪團了，先玩完這一場吧！');return;}if(!Object.keys(NET.pl).length){msg('農場裡只有你一個人，等朋友來再一起玩吧！');return;}
   const z=netZone();if(!z||!z[2].includes(k)){const zz=NET_ZONES.find(o=>o[2].includes(k));msg('「'+MG2[k].n+'」要在'+(zz?zz[1]:'場地')+'才能揪朋友玩');return;}
   NET.tp.set(mgP(),{k,st:'lobby',by:NET.uid,ts:Date.now(),zn:z[1],pl:{[NET.uid]:{n:G.pname||'小農夫',j:Date.now(),arr:1}}});sfx('click');}
-function mgJoin(){const g=NET.game;if(!g)return;NET.tp.upd(mgP('pl/'+NET.uid),{n:G.pname||'小農夫',j:Date.now(),arr:0});NET.mgGo=g.ts;NET.mgGoT=0;G.ph='play';mgGoBar();}
+function mgJoin(){const g=NET.game;if(!g)return;NET.tp.upd(mgP('pl/'+NET.uid),{n:G.pname||'小農夫',j:Date.now(),arr:0});NET.mgGo=g.ts;NET.mgGoAt=Date.now();NET.mgGoT=0;G.ph='play';mgGoBar();}
 function mgLeave(){const g=NET.game;NET.mgGo=0;mgGoBar();if(!g)return;netDpClose();if(G.ph==='market')G.ph='play';if(g.by===NET.uid)NET.tp.del(mgP());else NET.tp.del(mgP('pl/'+NET.uid));}
 // 答應之後：自動走向主辦人，到了才算加入
 function mgGoBar(txt){let b=document.getElementById('mggo');if(!NET.mgGo){if(b)b.remove();return;}if(!b){b=el('div');b.id='mggo';b.style.cssText='position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 64px);transform:translateX(-50%);z-index:31;background:rgba(10,6,2,.9);color:#ffd54f;border:2px solid #c8a050;padding:6px 8px 6px 12px;font-size:12px;font-family:var(--font-ui);display:flex;align-items:center;gap:10px;max-width:92vw';
     const s=el('span');s.style.cssText='white-space:pre;line-height:1.5';b.appendChild(s);const c=el('button','bc','不去了');c.type='button';c.style.cssText='width:auto;margin:0;padding:6px 10px;min-height:0;font-size:11px;flex:none';c.onclick=e=>{e.stopPropagation();clearPath();mgLeave();};b.appendChild(c);document.body.appendChild(b);}
   if(txt)b.firstChild.textContent=txt;}
-function mgGoTick(){if(!NET.mgGo)return;const g=NET.game;if(!g||g.ts!==NET.mgGo||g.st!=='lobby'||!g.pl||!g.pl[NET.uid]){NET.mgGo=0;mgGoBar();return;}
+function mgGoTick(){if(!NET.mgGo)return;const g=NET.game;if(g&&g.ts===NET.mgGo&&g.st==='lobby'&&!(g.pl&&g.pl[NET.uid])&&Date.now()-NET.mgGoAt<5000)return;// 報名還沒傳回來，再等一下
+  if(!g||g.ts!==NET.mgGo||g.st!=='lobby'||!g.pl||!g.pl[NET.uid]){NET.mgGo=0;mgGoBar();return;}
   const h=NET.pl[g.by];if(!h){return;}const who=h.n,zn=g.zn||'場地';
   if(netNear(h,2.2)&&!!roomAt(G.px,G.py)===!!roomAt(h.rx,h.ry)){NET.mgGo=0;mgGoBar();clearPath();faceTo(h.rx,h.ry);NET.tp.upd(mgP('pl/'+NET.uid),{arr:1});sfx('right');return;}
   if(G.ph!=='play'||frameCount<NET.mgGoT)return;NET.mgGoT=frameCount+90;
@@ -5047,6 +5069,9 @@ function mgEndMP(v){if(!GM||GM.ended)return;GM.ended=true;GM.over=true;const r=M
   setTimeout(()=>{if(!GM)return;festPop(MG2[v.k].n+'｜結果',r.text+'\n\n'+(r.gold?'獲得 '+r.gold+'G':'')+'・體力 -5',[['好',()=>{mgClose();}]],'#9fe0ff');},900);
   if(v.by===NET.uid)setTimeout(()=>{if(NET.game&&NET.game.ts===v.ts)NET.tp.del(mgP());},8000);}
 function mgEndSend(o){if(GM)GM.endMsg=o;NET.tp.upd(mgP(),o);}
+// 名次文字：同分並列；第一名有好幾個人時，獎金改成並列獎金（約 2/3）
+function mgTop(v,win1,rest,unit){const r=mgRank(v,'sc',true),top=r[0].v||0,n=r.filter(o=>(o.v||0)===top).length,win=(v.pl[NET.uid].sc||0)===top&&top>0,tie=win&&n>1;
+  return{r,win,tie,gold:win?(tie?Math.round(win1/15)*10:win1):rest,list:r.map(o=>(r.filter(x=>(x.v||0)>(o.v||0)).length+1)+'. '+mgName(v,o.id)+'　'+(o.v||0)+unit).join('\n')};}
 function mgRank(g,key,desc){const ids=mgIds(g);return ids.map(id=>({id,v:g.pl[id][key]})).sort((a,b)=>desc?(b.v||0)-(a.v||0):(a.v||9e9)-(b.v||9e9));}
 const MG2G={
   // ---- 籃球鬥牛：準心在條上來回跑，停在綠色區就進 ----
@@ -5059,7 +5084,7 @@ const MG2G={
       const w=.2-Math.min(9,M.shot)*.01;R(30,192,260,12,'#2a1a0a');R(30+260*(.5-w/2),192,260*w,12,'#4caf50');R(30+260*(.5-w/6),192,260*w/3,12,'#a5ff70');if(!M.anim)R(30+260*M.ph-2,187,4,22,'#fff');
       T('第 '+Math.min(10,M.shot+(M.anim?0:1))+' / 10 球',W/2,20,'#fff',13);if(M.anim&&M.anim.t>38)T(M.anim.ok?(M.anim.perfect?'空心！':'進了！'):'沒進',W/2,150,M.anim.ok?'#ffd54f':'#ffb0a0',20);},
     board(M){const g=M.g;return mgIds(g).map(id=>mgName(g,id)+' '+(id===NET.uid?M.sc:(g.pl[id].sc||0))+' 球'+((id===NET.uid?M.over:g.pl[id].done)?'（投完）':'')).join('　');},
-    result(M,v){const r=mgRank(v,'sc',true),top=r[0].v||0,win=(v.pl[NET.uid].sc||0)===top&&top>0;return{win,gold:win?150:50,text:r.map((o,i)=>(i+1)+'. '+mgName(v,o.id)+'　'+(o.v||0)+' 球').join('\n')+(win?'\n\n你是冠軍！':'')};}},
+    result(M,v){return mgIndivResult(v,' 球',150,50);}},
   // ---- 賽跑：左右腳輪流按 ----
   race:{init(M){M.prog=0;M.last='';const step=f=>{if(M.prog>=100)return;if(M.last===f){M.trip=12;return;}M.last=f;M.prog=Math.min(100,M.prog+2.2);if(M.prog>=100){M.over=true;M.ft=performance.now()-M.t0;M.doneMsg={prog:100,done:1,ft:Math.round(M.ft)};M.put(M.doneMsg);sfx('right');}};M.btn('左腳',()=>step('L'));M.btn('右腳',()=>step('R'));},
     tick(M,now){if(M.trip)M.trip--;if(now-M.lastW>150&&!M.over){M.lastW=now;M.put({prog:Math.round(M.prog)});}},
@@ -5107,7 +5132,7 @@ Object.assign(MG2,{
   hide:{n:'捉迷藏',d:'一個人當鬼，其他人 30 秒內躲起來！\n鬼要在 3 分鐘內找到大家。\n躲的人離鬼遠一點，鬼就看不到你。',min:2,cat:'party',world:1,start:ids=>({seek:ids[Math.floor(Math.random()*ids.length)]})}});
 function mgQuizPool(){return[...QUIZ,...FISH_QUIZ,...HORSE_QUIZ,...CAMP_QUIZ,...GUARD_QUIZ,...JAY_QUIZ,...BALL_QUIZ].filter(q=>q.a&&q.a.length===1&&q.o.length<=4);}
 function mgFin(M,o){M.over=true;M.doneMsg=Object.assign({done:1},o);M.put(M.doneMsg);}
-function mgIndivResult(v,unit,win1,rest){const r=mgRank(v,'sc',true),top=r[0].v||0,win=(v.pl[NET.uid].sc||0)===top&&top>0;return{win,gold:win?win1:rest,text:r.map((o,i)=>(i+1)+'. '+mgName(v,o.id)+'　'+(o.v||0)+unit).join('\n')+(win?'\n\n你是冠軍！':'')};}
+function mgIndivResult(v,unit,win1,rest){const t=mgTop(v,win1,rest,unit);return{win:t.win,gold:t.gold,text:t.list+(t.tie?'\n\n平手！你們並列冠軍！':t.win?'\n\n你是冠軍！':'')};}
 function mgBoard(M,unit){const g=M.g;return mgIds(g).map(id=>mgName(g,id)+' '+(id===NET.uid?M.sc:(g.pl[id].sc||0))+unit+((id===NET.uid?M.over:g.pl[id].done)?'（完成）':'')).join('　');}
 const FISH_POOL=Object.keys(PRODUCT_DATA).filter(k=>/^fish_/.test(k));
 Object.assign(MG2G,{
@@ -5175,7 +5200,7 @@ Object.assign(MG2G,{
     draw(M){const{R,T,W,H}=M;R(0,0,W,H,'#2a6a3a');R(20,40,280,200,'#1f5a2e');const die=(x,y,n)=>{R(x,y,44,44,'#f4f4f4');R(x,y+40,44,4,'#c8c8c8');const P={1:[[1,1]],2:[[0,0],[2,2]],3:[[0,0],[1,1],[2,2]],4:[[0,0],[2,0],[0,2],[2,2]],5:[[0,0],[2,0],[1,1],[0,2],[2,2]],6:[[0,0],[2,0],[0,1],[2,1],[0,2],[2,2]]}[n];for(const[a,b]of P)R(x+6+a*13,y+6+b*13,6,6,n===1?'#c0392b':'#2a1a0a');};
       const g=M.g,ids=mgIds(g),n=ids.length;ids.forEach((id,i)=>{const y=56+i*Math.min(60,180/n),me=id===NET.uid;let d=me?M.d:(g.pl[id].d?g.pl[id].d.split(',').map(Number):null);if(me&&M.roll&&!M.d)d=[1+Math.floor(M.f/3)%6,1+Math.floor(M.f/5)%6];T(mgName(g,id),70,y+28,me?'#ffd54f':'#fff',13);if(d){die(130,y,d[0]);die(184,y,d[1]);T(String(d[0]+d[1]),262,y+28,'#fff',16);}else T('還沒擲……',190,y+28,'#cfe',12);});},
     board(M){return '';},
-    result(M,v){const r=mgRank(v,'sc',true),top=r[0].v||0,low=r[r.length-1],win=(v.pl[NET.uid].sc||0)===top;return{win,gold:win?100:20,text:r.map((o,i)=>(i+1)+'. '+mgName(v,o.id)+'　'+(o.v||0)+' 點').join('\n')+(win?'\n\n你的點數最大！':'')+'\n\n'+(low.id===NET.uid?'你點數最小，要請大家吃熱狗！':mgName(v,low.id)+' 點數最小，要請大家吃熱狗！')};}},
+    result(M,v){const t=mgTop(v,100,20,' 點'),lv=t.r[t.r.length-1].v||0,lo=t.r.filter(o=>(o.v||0)===lv);return{win:t.win,gold:t.gold,text:t.list+(t.tie?'\n\n平手！你們的點數一樣大！':t.win?'\n\n你的點數最大！':'')+(lo.length===t.r.length?'':'\n\n'+lo.map(o=>mgName(v,o.id)).join('、')+' 點數最小，要請大家吃熱狗！')};}},
   hide:{}});
 // ---- 捉迷藏（在村子裡玩）----
 const HIDE_T=30,SEEK_T=180;
@@ -5194,7 +5219,7 @@ function mgHideSee(p,id){const H_=mgHide();if(!H_||!H_.seeker)return true;const 
 function mgHideTap(id){const H_=mgHide();if(!H_)return false;const v=H_.g;if(!H_.seeker||!v.pl[id]||id===v.seek)return true;if((performance.now()-H_.t0)/1000<HIDE_T)return true;if(v.pl[id].caught){msg(mgName(v,id)+' 已經被找到了');return true;}
   const p=NET.pl[id];if(!p||!netNear(p,2.5)){msg('再靠近一點才抓得到！');return true;}NET.tp.upd(mgP('pl/'+id),{caught:1,cby:G.pname||'鬼'});sfx('right');netSay('找到你了！');msg('找到 '+p.n+' 了！');return true;}
 MG2G.hide={sync(M,v){const me=v.pl&&v.pl[NET.uid];if(me&&me.caught&&!M.wasCaught){M.wasCaught=1;msg('被 '+(me.cby||'鬼')+' 找到了！');sfx('wrong');}},result(M,v){const hid=mgIds(v).filter(id=>id!==v.seek),c=hid.filter(id=>v.pl[id].caught).length,me=v.pl[NET.uid]||{};let gold,win;
-  if(M.seeker){gold=c*40;win=c===hid.length;}else{win=!me.caught;gold=win?120:30;}
+  if(M.seeker){gold=Math.max(c*40,Math.round(120*c/Math.max(1,hid.length)));win=c===hid.length;}else{win=!me.caught;gold=win?120:30;}
   return{win,gold,text:'鬼：'+mgName(v,v.seek)+'\n找到 '+c+' / '+hid.length+' 人'+(c===hid.length?'，全部抓到了！':'')+'\n\n'+hid.map(id=>mgName(v,id)+(v.pl[id].caught?'：被找到了':'：躲得很好！')).join('\n')};}};
 // ===== 第四批：畫畫與合作 =====
 // 畫作存成像素格子（每格一個顏色代碼），掛在家裡時直接用色塊畫出來
@@ -5268,21 +5293,93 @@ function bigSum(b){const s={};for(const u in(b&&b.c)||{})for(const k in b.c[u])i
 function bigDone(b){if(!b)return false;const s=bigSum(b);return Object.keys(b.need).every(k=>(s[k]||0)>=b.need[k]);}
 function bigNew(){if(NET.mode!=='host')return;const sc=seasonCrops().slice().sort(()=>Math.random()-.5).slice(0,2),n=1+Object.keys(NET.pl).length,need={};for(const k of sc)need[k]=10+n*5;
   NET.tp.set(netP('big'),{id:G.day+'_'+Date.now().toString(36),need,day:G.day,until:G.day+3});}
-function bigCheckDay(){if(NET.mode!=='host')return;const b=NET.big;if(!b||bigDone(b)||G.day>b.until)bigNew();}
-function bigOnChange(b){NET.big=b;if(!b||!bigDone(b))return;if(!G.bigDone)G.bigDone={};if(G.bigDone[b.id])return;const mine=(b.c&&b.c[NET.uid])||{},cnt=Object.keys(mine).filter(k=>k!=='n').reduce((a,k)=>a+(+mine[k]||0),0);G.bigDone[b.id]=1;if(!cnt){saveGame();return;}
-  const gold=300+cnt*15;G.gold+=gold;if(G.today)G.today.earn+=gold;for(const id of['fruit','clerk','guide'])addRel(id,3);updHUD();saveGame();sfx('coin');
-  popInfo('村子大委託完成！','大家一起把東西都交齊了！\n村民們都很感謝你們。\n\n你交了 '+cnt+' 個\n獲得 '+gold+'G・村民好感上升','太好了！',null,'#9fe0ff');}
+// 換新的大委託前，把舊的（完成或過期）留一份，讓當時不在線上的人下次來還能領獎或退東西
+function bigArchive(b){if(!b||!b.c)return;G.bigOld=(G.bigOld||[]).filter(o=>o.id!==b.id).concat([b]).slice(-6);const o={};for(const x of G.bigOld)o[x.id]=x;NET.tp.set(netP('bigold'),o);}
+function bigCheckDay(){if(NET.mode!=='host')return;const b=NET.big;if(b&&!bigDone(b)&&G.day<=b.until)return;bigArchive(b);bigNew();saveGame();}
+function bigOnChange(b){NET.big=b;if(NET.mode==='host')G.big=b||null;if(b&&bigDone(b))bigSettle(b,false);}
+// 結算：完成→發獎勵；過期沒交齊→東西全部退還（每個人每份只結算一次）
+function bigSettle(b,over){if(!b)return;const done=bigDone(b);if(!done&&!over)return;if(!G.bigDone)G.bigDone={};if(G.bigDone[b.id])return;const mine=(b.c&&b.c[NET.uid])||{},ks=Object.keys(mine).filter(k=>k!=='n'&&ITEM[k]&&+mine[k]>0),cnt=ks.reduce((a,k)=>a+ +mine[k],0);if(!cnt)return;G.bigDone[b.id]=1;
+  if(done){const gold=300+cnt*15;G.gold+=gold;if(G.today)G.today.earn+=gold;for(const id of['fruit','clerk','guide'])addRel(id,3);
+    NET.popQ.push(()=>{sfx('coin');popInfo('村子大委託完成！','大家一起把東西都交齊了！\n村民們都很感謝你們。\n\n你交了 '+cnt+' 個\n獲得 '+gold+'G・村民好感上升','太好了！',null,'#9fe0ff');});}
+  else{for(const k of ks)addHave(k,+mine[k]);
+    NET.popQ.push(()=>popInfo('大委託時間到了','這次沒有交齊，\n你交的東西全部退還：\n\n'+ks.map(k=>ITEM[k].n+' ×'+mine[k]).join('\n')+'\n\n下次再一起加油吧！','好',null,'#ffcf40'));}
+  updHUD();updTB();saveGame();}
 function bigRows(box){const b=NET.big;if(!NET.on||!b)return;const s=bigSum(b),done=bigDone(b);box.appendChild(el('div','shdr','── 村子大委託（大家一起交）──'));
-  const info=el('div','oi',done?'大家一起完成了！獎勵已經發給有交東西的人。':'要在第 '+b.until+' 天前一起交齊（還剩 '+Math.max(0,b.until-G.day+1)+' 天）\n完成後，有交東西的人：300G＋每交 1 個再 15G');info.style.cssText='margin:2px 0 4px;white-space:pre-line;line-height:1.7';box.appendChild(info);
+  const info=el('div','oi',done?'大家一起完成了！獎勵已經發給有交東西的人。':'要在第 '+b.until+' 天前一起交齊（還剩 '+Math.max(0,b.until-G.day+1)+' 天）\n完成後，有交東西的人：300G＋每交 1 個再 15G\n沒交齊的話，過期後東西會全部退還');info.style.cssText='margin:2px 0 4px;white-space:pre-line;line-height:1.7';box.appendChild(info);
   for(const k in b.need){const q=b.need[k],got=s[k]||0,left=Math.max(0,q-got),h=have(k)||0;let bt=null;
     if(left>0&&!done){bt=el('button','bb','交付');bt.type='button';bt.disabled=!h;bt.style.cssText=h?'background:#1b4e6e;border-color:#4ab0e0':'background:#2a2a2a;border-color:#444;opacity:.5';
       bt.onclick=()=>popQty({title:'交'+ITEM[k].n,img:iconDataURL(k,32),desc:'還差 '+left+' 個・背包有 '+h+' 個',price:0,max:Math.min(h,left),verb:'交出',onBack:openRequests,onOk:n=>{const cur=+(((NET.big.c||{})[NET.uid]||{})[k])||0;addHave(k,-n);NET.tp.upd(netP('big/c/'+NET.uid),{n:G.pname||'？',[k]:cur+n});sfx('coin');updTB();saveGame();msg('交出 '+ITEM[k].n+' ×'+n+'！');setTimeout(openRequests,300);}});}
     const rw=bagRow(k,ITEM[k].n,'大家已交 '+got+' / '+q+'｜背包有 '+h+' 個',bt);rw.dataset.tp=left>0?got+'/'+q:'✔ 交齊';box.appendChild(rw);}
   const who=Object.values(b.c||{}).map(c=>c.n+' '+Object.keys(c).filter(x=>x!=='n').reduce((a,x)=>a+(+c[x]||0),0)+' 個');if(who.length){const w=el('div','oi','已經交的人：'+who.join('、'));w.style.margin='4px 0 8px';box.appendChild(w);}}
+// ===== 村民、劇情、委託、行情跟著房主走 =====
+Object.assign(NET,{popQ:[],npcT:0,npcSig:{},npcTo:{},res:{},stT:0,stSig:'',stBase:null,stLast:null,evk:null,sp:1,tPrev:null,reqP:null});
+const netClone=o=>o==null?o:JSON.parse(JSON.stringify(o));
+// 要跳視窗的事先排隊，等玩家回到遊戲畫面再一個一個跳
+function netPopTick(){if(!NET.popQ.length||G.ph!=='play')return;for(const id of['dp','om','os'])if((document.getElementById(id).style.display||'none')!=='none')return;NET.popQ.shift()();}
+// 時間速度＝沒有在看選單的人數比例：兩個人裡有一個在看選單就走一半，全部都在看就暫停
+function netIdle(){return!NET.wait&&!['play','mg2','busy','fest','fish'].includes(G.ph);}
+function netSpeed(){if(NET.mode==='guest')return NET.sp==null?1:NET.sp;const ps=Object.values(NET.pl),idle=ps.filter(p=>p.b&&!p.s).length+(netIdle()?1:0);return 1-idle/(ps.length+1);}
+// 朋友正在跟誰說話（或正走過去找誰）：那位村民會停下來等
+function netTalker(n){if(!NET.on||NET.mode!=='host'||!n||!n.id)return null;for(const id in NET.pl)if(NET.pl[id].tk===n.id)return NET.pl[id];return null;}
+function netPushTile(x,y){const k=x+','+y;NET.tp.push(netP('ed'),{by:NET.uid,x,y,t:G.map[y][x],c:JSON.stringify(G.cr[y][x]||null),st:JSON.stringify((G.stumps||{})[k]??null),pl:(G.planted||[]).includes(k)?1:0,cl:(G.cleared||[]).includes(k)?1:0});}
+// 房主：每 0.25 秒把有變化的村民送出去
+function netNpcSend(now){if(now-NET.npcT<250||!Object.keys(NET.pl).length)return;NET.npcT=now;const out={};let any=false;const put=(k,v)=>{if(NET.npcSig[k]!==v){NET.npcSig[k]=v;out[k]=v;any=true;}};
+  for(const n of NPCS)put(n.id,JSON.stringify([Math.round(n.x),Math.round(n.y),n.dir,n.moving?1:0,n.away?1:0,n.bike?1:0,n.trip||0,n.sit?n.sit.i:-1,n.camp||0,n.sayT>0?n.say:0]));
+  for(const R of RESIDENTS){const S=RS[R.id];if(S)put('r_'+R.id,JSON.stringify([S.at||0,S.sleep?1:0]));}
+  if(any)NET.tp.upd(netP('npc'),out);}
+function netNpcGot(v){for(const k in v||{}){let a;try{a=JSON.parse(v[k]);}catch(e){continue;}if(k.startsWith('r_'))NET.res[k.slice(2)]=a;else NET.npcTo[k]=a;}}
+function netNpcPuppet(){for(const n of NPCS){const t=NET.npcTo[n.id];if(!t)continue;const[x,y,d,m,aw,bk,tr,si,cp,sy]=t;const was=n.away;n.away=!!aw;n.trip=tr||null;n.sit=si>=0?{i:si}:null;n.camp=cp||null;n.bike=!!bk;n.path=null;n.chat=null;n.say=sy||'';n.sayT=sy?20:0;
+    const dx=x-n.x,dy=y-n.y,far=Math.hypot(dx,dy);if(was||aw||n.sit||far>TILE*4){n.x=x;n.y=y;}else{const k=Math.min(1,.14*(G.dtF||1));n.x+=dx*k;n.y+=dy*k;}
+    if(G.talk===n){n.moving=false;faceP(n);continue;}n.dir=d;n.moving=!!m||far>3;if(n.moving)n.anim++;}}
+{const _un=updateNPCs;updateNPCs=function(){if(NET.on&&NET.mode==='guest'){if(G.ph==='play'&&!G.talk)G.holdNpc=null;netNpcPuppet();return;}return _un.apply(this,arguments);};}
+{const _uc=updateChats;updateChats=function(){if(NET.on&&NET.mode==='guest')return;return _uc.apply(this,arguments);};}
+{const _sp=separate;separate=function(){if(!(NET.on&&NET.mode==='guest'))return _sp.apply(this,arguments);const k=NPCS.map(n=>[n.x,n.y]);_sp.apply(this,arguments);NPCS.forEach((n,i)=>{n.x=k[i][0];n.y=k[i][1];});};}
+{const _rw=resWant;resWant=function(R,S){const a=NET.on&&NET.mode==='guest'&&NET.res[R.id];if(!a)return _rw.apply(this,arguments);return a[0]?{room:a[0],sleep:!!a[1]}:null;};}
+// 朋友這邊的村民不能自己跑回店裡，店員在附近就直接服務
+{const _sv=serve;serve=function(id,action){const n=NPCS.find(v=>v.id===id);if(NET.on&&NET.mode==='guest'&&n&&!n.away&&!n.camp&&!atHome(n)){const S=SHOPKEEP[id];if(Math.abs(Math.floor(n.x/TILE)-S.door[0])+Math.abs(Math.floor(n.y/TILE)-S.door[1])<=S.near){doServe(n,action);return;}}return _sv.apply(this,arguments);};}
+// ---- 劇情、委託、行情、當日活動 ----
+const ST_LOCAL={mart:['spBase','spDay'],thief:['watchDay'],lu:[]},ST_RANK={none:0,call:1,hunt:2,active:2,wait:3,result:4,done:5};
+function netStoryClean(){const o=netClone(G.story||{});for(const k in ST_LOCAL)if(o[k])for(const f of ST_LOCAL[k])delete o[k][f];return o;}
+function netShareObj(){const E=G.event;return{d:G.day,story:netStoryClean(),reqs:G.reqs||[],mult:G.market.mult,hot:G.market.hot,ev:E||null,evk:E?(E.id==='lost'?'lost'+E.since:G.day+E.id):G.day+'-'};}
+function netShareSend(now){if(now-NET.stT<500)return;NET.stT=now;const s=JSON.stringify(netShareObj());if(s===NET.stSig)return;NET.stSig=s;NET.tp.set(netP('st'),s);}
+// 原地更新：對話視窗可能還抓著舊的物件，所以不換掉物件本身
+function netStoryPut(N){if(!G.story)G.story={};for(const k in ST_LOCAL){if(!N[k])continue;const X=G.story[k]||(G.story[k]={}),c=netClone(N[k]);for(const f in X)if(!(f in c)&&!ST_LOCAL[k].includes(f))delete X[f];Object.assign(X,c);}}
+function netShareApply(S){netStorySend(true);const P=NET.stBase,N=S.story||{};netStoryPut(N);NET.stBase=netStoryClean();
+  if(P){for(const k in ST_LOCAL){const a=P[k]||{},b=N[k]||{};if(b.st==='done'&&a.st!=='done')NET.popQ.push(()=>netStoryReward(k));if(b.st==='call'&&a.st!=='call')msg(k==='lu'?'小路傳來訊息：\n「救命！！！快來找我！！」':'6-TWELVE 門口貼了一張公告……\n罐罐好像很煩惱？');}
+    if(((N.thief||{}).stolen||0)>((P.thief||{}).stolen||0)&&N.thief.st==='active')msg('田裡的作物又被偷了！\n（已經被偷了 '+N.thief.stolen+' 棵）');
+    if((N.mart||{}).back&&!(P.mart||{}).back)msg('罐罐把店買回來了！\n6-TWELVE 重新開張！');}
+  G.reqs=netClone(S.reqs)||[];Object.assign(G.market.mult,S.mult);G.market.hot=S.hot;
+  if(S.evk!==NET.evk&&S.evk!==G.netEvk){G.event=netClone(S.ev);if(G.event&&G.event.id==='cat'&&!G.cat)G.cat={x:12.5*TILE,y:16.5*TILE,dir:'left',anim:0,path:null,wait:60,adopted:false,petDay:-1};if(G.event)netSayEvent();}
+  NET.evk=G.netEvk=S.evk;updStoryBar();}
+// 劇情解決時，沒有親手解決的人也拿到同樣的獎勵
+function netStoryReward(k){const X=G.story&&G.story[k];if(!X)return;const sv=JSON.stringify(X);try{if(k==='thief'&&X.end!=='C')thiefEnd(X.end);else{X.st='result';if(k==='lu')luResult();else if(k==='thief')thiefMorning();else martMorning();}}
+  finally{const o=JSON.parse(sv);for(const f in X)if(!(f in o))delete X[f];Object.assign(X,o);updStoryBar();saveGame();}}
+// 只送「改了什麼」，幾個人同時推進劇情也不會互相蓋掉
+function netPatch(a,b,p,out){for(const k of new Set([...Object.keys(a||{}),...Object.keys(b||{})])){const x=(a||{})[k],y=(b||{})[k];if(JSON.stringify(x)===JSON.stringify(y))continue;const q=[...p,k],ob=v=>v&&typeof v==='object'&&!Array.isArray(v);
+    if(Array.isArray(x)&&Array.isArray(y)){const h=new Set(x.map(v=>JSON.stringify(v))),hy=new Set(y.map(v=>JSON.stringify(v)));if([...h].every(v=>hy.has(v))){out.push({p:q,add:y.filter(v=>!h.has(JSON.stringify(v)))});continue;}}
+    if(ob(y)&&(ob(x)||p.length<1)){netPatch(x||{},y,q,out);continue;}
+    if((k==='spent'||k==='stolen')&&typeof x==='number'&&typeof y==='number'&&y>x)out.push({p:q,n:y-x});else out.push({p:q,v:y===undefined?null:y,i:x===undefined?1:0});}return out;}
+function netPatchApply(S,L){for(const c of L||[]){const p=c.p;if(!Array.isArray(p)||p.length<2||p.length>4||!(p[0] in ST_LOCAL)||p.some(k=>!/^[A-Za-z]\w*$/.test(k)||k==='constructor'))continue;let o=S;for(const k of p.slice(0,-1)){if(!o[k]||typeof o[k]!=='object')o[k]={};o=o[k];}const k=p[p.length-1];
+    if(c.add){if(!Array.isArray(o[k]))o[k]=[];for(const v of c.add)if(!o[k].some(x=>JSON.stringify(x)===JSON.stringify(v)))o[k].push(v);}
+    else if(c.n)o[k]=(+o[k]||0)+c.n;
+    else if(c.i&&k!=='st'&&o[k]!==undefined)continue;
+    else if(k==='st'&&(ST_RANK[c.v]||0)<(ST_RANK[o[k]]||0))continue;
+    else o[k]=c.v===undefined?null:c.v;}}
+function netStorySend(force){if(NET.mode!=='guest'||!NET.stBase||(!force&&frameCount%15))return;const cur=netStoryClean(),L=netPatch(NET.stBase,cur,[],[]);if(!L.length)return;NET.stBase=cur;netSend(NET.hostId,'story',JSON.stringify(L));}
+function netHostStory(m){let L;try{L=JSON.parse(m.d);}catch(e){return;}if(!G.story)G.story={};const was={};for(const k in ST_LOCAL)was[k]=(G.story[k]||{}).st;netPatchApply(G.story,L);
+  for(const k in ST_LOCAL)if((G.story[k]||{}).st==='done'&&was[k]!=='done'){msg(m.fn+' 解開了突發事件！');NET.popQ.push(()=>netStoryReward(k));}NET.stT=0;updStoryBar();saveGame();}
+// 委託：同一份只能有一個人完成，由房主確認
+function netReqAsk(r){if(NET.reqP&&Date.now()-NET.reqP<4000)return;NET.reqP=Date.now();netSend(NET.hostId,'req',{id:r.id,npc:r.npc,item:r.item});}
+function netHostReq(m){const d=m.d||{},r=(G.reqs||[]).find(x=>x.id===d.id&&x.npc===d.npc&&x.item===d.item);if(!r){netSend(m.f,'reqNo',d);return;}G.reqs=G.reqs.filter(x=>x!==r);NET.stT=0;saveGame();netSend(m.f,'reqOk',r);msg(m.fn+' 完成了'+SHORT[r.npc]+'的委託！');}
+function netReqGot(r){NET.reqP=null;if(have(r.item)<r.qty){msg('東西不夠，委託沒有完成');return;}G.reqs=(G.reqs||[]).filter(x=>!(x.id===r.id&&x.npc===r.npc&&x.item===r.item));reqPay(r);if(document.getElementById('om').style.display==='flex')openRequests();}
+// 朋友這邊不自己跑劇情和活動，等房主的
+{const _sn=storyNight;storyNight=function(){if(NET.on&&NET.mode==='guest')return;return _sn.apply(this,arguments);};}
+{const _st=storyTick;storyTick=function(){if(NET.on&&NET.mode==='guest'){if(frameCount%30===0)updStoryBar();return;}return _st.apply(this,arguments);};}
+let netSayEvent=()=>{};{const _an=announceEvent;netSayEvent=_an;announceEvent=function(){if(NET.on&&NET.mode==='guest')return;return _an.apply(this,arguments);};}
 // ---- 接到原本的遊戲流程 ----
-{const _lg=loadGame;loadGame=function(s){if(s){G.arts=s.arts||[];G.bigDone=s.bigDone||{};artRegisterAll();}const r=_lg.apply(this,arguments);storyDedupe();return r;};}
+{const _lg=loadGame;loadGame=function(s){if(s){G.arts=s.arts||[];G.bigDone=s.bigDone||{};G.farmId=s.farmId;G.netEvk=s.netEvk;G.big=s.big||null;G.bigOld=s.bigOld||[];artRegisterAll();}const r=_lg.apply(this,arguments);storyDedupe();return r;};}
 {const _endDay=endDay;endDay=function(p){_endDay(p);if(!NET.on)return;const bs=[...document.querySelectorAll('#mbox button.bp')],b=bs[bs.length-1];if(b&&/迎接新的一天/.test(b.textContent)){const f=b.onclick;b.onclick=()=>netGate(()=>f());}};}
-{const _nextDay=nextDay;nextDay=function(){const r=_nextDay.apply(this,arguments);if(NET.on){if(NET.mode==='host'){netWriteSnap();NET.tp.upd(netP('ck'),{d:G.day,t:Math.round(G.time)});bigCheckDay();}else if(NET.snap){const hp=[G.px,G.py];netApplySnap(NET.snap);G.px=hp[0];G.py=hp[1];saveGame();}}return r;};}
+{const _nextDay=nextDay;nextDay=function(){const ev=G.event,gs=NET.on&&NET.mode==='guest',r=_nextDay.apply(this,arguments);if(gs)G.event=ev;if(NET.on){if(NET.mode==='host'){netWriteSnap();NET.tp.upd(netP('ck'),{d:G.day,t:Math.round(G.time)});bigCheckDay();}else if(NET.snap){const hp=[G.px,G.py];netApplySnap(NET.snap);G.px=hp[0];G.py=hp[1];if(NET.stLast&&NET.stLast.d<=G.day)netShareApply(NET.stLast);saveGame();}}return r;};}
 {const _useTool=useTool;useTool=function(){if(!NET.on)return _useTool.apply(this,arguments);const[fx,fy]=getFacing(),a=arguments;return netWatch(fx,fy,3,()=>_useTool.apply(this,a));};}
 {const _sl=slaughter;slaughter=function(){if(netGuestBlock('處理動物'))return;return _sl.apply(this,arguments);};}
 {const _or=openRanch;openRanch=function(mode){if((mode==='sell'||mode==='pen')&&netGuestBlock(mode==='sell'?'賣動物':'擴建畜欄'))return;return _or.apply(this,arguments);};}
