@@ -306,7 +306,7 @@ button.ibtn{display:flex!important;align-items:center;justify-content:center;gap
 <script>
 'use strict';
 // 版本號：每次更新往上加，開始畫面和設定頁會顯示
-const GAME_VER='1.23',GAME_DATE='2026-12-26';
+const GAME_VER='1.24',GAME_DATE='2026-12-26';
 const TILE=36,FARMW=30,MW=130,MH=24,SPD=2.2,PSPD=3.6,MAX_E=100;
 const T={G:0,D:1,TI:2,WA:3,HW:4,HF:5,BD:6,WT:7,PA:8,FE:9,SW:10,SF:11,SC:12,CH:13,PF:14,PFLOOR:15,TROUGH:16,BD2:17,TABLE:18,SHELF:19,GS:20,TREE:21,SAND:22,SEA:23,WELL:24,GATE:25,PLAZA:26,STALL:27,STALL2:28,BOARD:29,STOVE:30,SIGN:31,LAMP:34,BARN:38,DOCK:39,BENCH:40,FLOWERB:41,BW:42,BF:43,BPEN:44,RCNT:45,VEND:46,FRIDGE:35,HOTF:36,SEEDC:37,CHALK:32,QBOARD:33,TENT:47,FIRE:48,CTABLE:49,WARDROBE:50,WFENCE:51,SCARE:52,POT:53,STUMP:54,WBENCH:55,WCHEST:56,SPROUT:57,VB:60,COURT:61,VDECO:62,IW:63,IF:64,IFURN:65,IDOOR:66,HFURN:67,DROAD:68};
 const WALK=new Set([T.DROAD,T.IF,T.IDOOR,T.COURT,T.BF,T.DOCK,T.G,T.D,T.TI,T.WA,T.HF,T.PA,T.SF,T.PFLOOR,T.SAND,T.GATE,T.PLAZA]);
@@ -3473,16 +3473,16 @@ function drawFishing(){
 
 // ===== 聲音：背景音樂、海浪、腳步與音效（Web Audio 即時合成）=====
 const SND={ctx:null,on:true,master:null,mus:null,sfx:null,wv:null,step:0,next:0};
-SND.ambV=1.4;try{const av=parseFloat(localStorage.getItem('farm-amb'));if(av>=0&&av<=2)SND.ambV=av;}catch(e){}
+SND.ambV=1.4;SND.musV=1;try{const mv=parseFloat(localStorage.getItem('farm-mus'));if(mv>=0&&mv<=2)SND.musV=mv;const av=parseFloat(localStorage.getItem('farm-amb'));if(av>=0&&av<=2)SND.ambV=av;}catch(e){}
 try{SND.on=localStorage.getItem('farm-sound')!=='off';SND.vol=parseFloat(localStorage.getItem('farm-vol')||'.9')||.9;G.toastMs=parseInt(localStorage.getItem('farm-toast')||'6000')||6000;}catch(e){SND.vol=.9;}
 function initAudio(){
   if(SND.ctx){SND.ctx.resume&&SND.ctx.resume();return;}
   try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const c=new A();SND.ctx=c;
     SND.master=c.createGain();SND.master.gain.value=SND.on?(SND.vol||.9):0;SND.master.connect(c.destination);
-    SND.mus=c.createGain();SND.mus.gain.value=.6;const mlp=c.createBiquadFilter();mlp.type='lowpass';mlp.frequency.value=1300;mlp.Q.value=.4;SND.mus.connect(mlp);mlp.connect(SND.master);SND.mus2=c.createGain();SND.mus2.gain.value=.4;SND.mus2.connect(SND.master);
+    SND.mus=c.createGain();SND.mus.gain.value=.6;const mlp=c.createBiquadFilter();mlp.type='lowpass';mlp.frequency.value=1300;mlp.Q.value=.4;SND.mus.connect(mlp);SND.musOut=c.createGain();SND.musOut.gain.value=SND.musV;SND.musOut.connect(SND.master);mlp.connect(SND.musOut);SND.mus2=c.createGain();SND.mus2.gain.value=.4;SND.mus2.connect(SND.musOut);
     SND.sfx=c.createGain();SND.sfx.gain.value=.9;SND.sfx.connect(SND.master);
     const buf=c.createBuffer(1,c.sampleRate*2,c.sampleRate),d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;SND.noise=buf;
-    const src=c.createBufferSource();src.buffer=buf;src.loop=true;const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=520;SND.wv=c.createGain();SND.wv.gain.value=0;src.connect(lp);lp.connect(SND.wv);SND.amb=c.createGain();SND.amb.gain.value=SND.ambV;SND.amb.connect(SND.master);SND.wv.connect(SND.amb);src.start();initAmbient(c);
+    const src=c.createBufferSource();src.buffer=buf;src.loop=true;const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=520;SND.wvF=lp.frequency;SND.wv=c.createGain();SND.wv.gain.value=0;src.connect(lp);lp.connect(SND.wv);SND.amb=c.createGain();SND.amb.gain.value=SND.ambV;SND.amb.connect(SND.master);SND.wv.connect(SND.amb);src.start();initAmbient(c);
     setInterval(schedMusic,120);
   }catch(e){SND.ctx=null;}
 }
@@ -3624,8 +3624,9 @@ function schedMusic(){
 function updateAudio(){
   const c=SND.ctx;if(!c||frameCount%10)return;
   const prox=zoneOf(G.px)!==0?0:Math.max(0,Math.min(1,1-(SHORE-(cam.x+W2/2+cam.y+H2/2))/(14*TILE))),ph=(frameCount*.0065)%1,reach=Math.max(0,Math.sin(ph*Math.PI*2));
-  SND.wv.gain.setTargetAtTime(SND.on?prox*(.04+.16*reach):0,c.currentTime,.25);
-  SND.mus.gain.setTargetAtTime((G.ph==='busy'?.15:.7)*(xmasDay()&&!G.festOn?2.4:1),c.currentTime,.5);SND.mus2.gain.setTargetAtTime(G.ph==='busy'?.13:.4,c.currentTime,.5);
+  // 浪打上來時變大聲也變亮，退下去時變悶
+  SND.wv.gain.setTargetAtTime(SND.on?prox*(.09+.36*reach):0,c.currentTime,.25);SND.wvF.setTargetAtTime(480+900*reach,c.currentTime,.3);const sea=1-.4*prox;
+  SND.mus.gain.setTargetAtTime((G.ph==='busy'?.15:.7)*(xmasDay()&&!G.festOn?2.4:1)*sea,c.currentTime,.5);SND.mus2.gain.setTargetAtTime((G.ph==='busy'?.13:.4)*sea,c.currentTime,.5);
   updateAmbient(c);
 }
 // ===== 環境音：雨、風、打雷（即時合成）=====
@@ -4220,8 +4221,9 @@ function openRename(){clearPath();G.ph='market';const box=document.getElementByI
   const cc=el('button','bc ibtn','取消');cc.type='button';cc.style.flex='1';cc.onclick=()=>openSettings();g.appendChild(ok);g.appendChild(cc);box.appendChild(g);
   inp.addEventListener('keydown',e=>{if(e.key==='Enter')ok.click();});document.getElementById('om').style.display='flex';setTimeout(()=>{try{inp.focus();inp.select();}catch(e){}},50);}
 function openSettings(){if(G.ph!=='play'&&G.ph!=='market')return;clearPath();G.ph='market';const box=document.getElementById('mbox');box.innerHTML='';box.appendChild(el('div','ot','設定'));
-  setRow(box,'音效',[[true,'開'],[false,'關']],SND.on,v=>{if(SND.on!==v)toggleSound();});
-  setRow(box,'音量',[[.35,'小'],[.6,'中'],[.9,'大']],SND.vol||.9,v=>{SND.vol=v;try{localStorage.setItem('farm-vol',v);}catch(e){}if(SND.master&&SND.on)SND.master.gain.value=v;sfx('coin');});
+  setRow(box,'全部聲音',[[true,'開'],[false,'關']],SND.on,v=>{if(SND.on!==v)toggleSound();});
+  setRow(box,'整體音量',[[.35,'小'],[.6,'中'],[.9,'大']],SND.vol||.9,v=>{SND.vol=v;try{localStorage.setItem('farm-vol',v);}catch(e){}if(SND.master&&SND.on)SND.master.gain.value=v;sfx('coin');});
+  setRow(box,'背景音樂',[[0,'關'],[.5,'小'],[1,'中'],[1.7,'大']],SND.musV,v=>{SND.musV=v;try{localStorage.setItem('farm-mus',v);}catch(e){}if(SND.musOut)SND.musOut.gain.value=v;});
   setRow(box,'環境音',[[0,'關'],[.7,'小'],[1.4,'大']],SND.ambV,v=>{SND.ambV=v;try{localStorage.setItem('farm-amb',v);}catch(e){}if(SND.amb)SND.amb.gain.value=v;});
   setRow(box,'通知停留',[[3000,'短'],[6000,'標準'],[10000,'長']],G.toastMs||6000,v=>{G.toastMs=v;try{localStorage.setItem('farm-toast',v);}catch(e){}});
   const act=(label,cls,fn)=>{const b=el('button',cls,label);b.type='button';b.onclick=fn;box.appendChild(b);return b;};
