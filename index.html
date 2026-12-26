@@ -3628,26 +3628,13 @@ function updateAudio(){
   SND.mus.gain.setTargetAtTime((G.ph==='busy'?.15:.7)*(xmasDay()&&!G.festOn?2.4:1),c.currentTime,.5);SND.mus2.gain.setTargetAtTime(G.ph==='busy'?.13:.4,c.currentTime,.5);
   updateAmbient(c);
 }
-// ===== 環境音：雨、風、打雷、鳥、蟬、蟋蟀、青蛙（全部即時合成）=====
+// ===== 環境音：雨、風、打雷（即時合成）=====
 function initAmbient(c){const n=c.sampleRate*7,b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);let p=0;for(let i=0;i<n;i++){const w=Math.random()*2-1;p=p*.86+w*.14;d[i]=w*.35+p*1.1;}const F=c.sampleRate>>2;for(let i=0;i<F;i++){const k=i/F;d[i]=d[i]*k+d[n-F+i]*(1-k);}
   const loop=(type,f,q)=>{const s=c.createBufferSource(),l=c.createBiquadFilter(),g=c.createGain();s.buffer=b;s.loop=true;s.loopEnd=(n-F)/c.sampleRate;l.type=type;l.frequency.value=f;l.Q.value=q;g.gain.value=0;s.connect(l);l.connect(g);g.connect(SND.amb);s.start(0,Math.random()*5);return{f:l.frequency,g:g.gain};};
-  SND.rainHi=loop('highpass',2400,.3);SND.rainLo=loop('lowpass',620,.5);SND.wind=loop('bandpass',420,1.6);SND.critT=0;}
-function ambBus(p,v){const c=SND.ctx,g=c.createGain();g.gain.value=v;if(c.createStereoPanner){const s=c.createStereoPanner();s.pan.value=p;g.connect(s);s.connect(SND.amb);}else g.connect(SND.amb);return g;}
-function chirp(bus,f0,f1,t,dur,vol,type){const c=SND.ctx,o=c.createOscillator(),g=c.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+Math.min(.015,dur*.3));g.gain.setValueAtTime(vol,t+dur*.6);g.gain.linearRampToValueAtTime(0,t+dur);o.connect(g);g.connect(bus);o.start(t);o.stop(t+dur+.02);}
-const CRIT={
-  bird(b,t){const k=Math.random();if(k<.4){const n=2+Math.floor(Math.random()*3);for(let i=0;i<n;i++)chirp(b,3000+Math.random()*300,4300,t+i*.16,.09,.05);}else if(k<.75){chirp(b,2600,3500,t,.13,.05);chirp(b,3500,2400,t+.16,.2,.045);}else for(let i=0;i<7;i++)chirp(b,i%2?3900:3300,i%2?3500:3700,t+i*.07,.06,.04);},
-  cicada(b,t){const c=SND.ctx,s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain(),l=c.createOscillator(),lg=c.createGain(),D=3.2+Math.random()*2;s.buffer=SND.noise;s.loop=true;f.type='bandpass';f.frequency.value=4300+Math.random()*700;f.Q.value=9;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.24,t+D*.35);g.gain.setValueAtTime(.24,t+D*.7);g.gain.linearRampToValueAtTime(0,t+D);l.type='triangle';l.frequency.value=13;lg.gain.value=.5;const m=c.createGain();m.gain.value=.5;l.connect(lg);lg.connect(m.gain);s.connect(f);f.connect(m);m.connect(g);g.connect(b);s.start(t);l.start(t);s.stop(t+D);l.stop(t+D);},
-  cricket(b,t){const f=4100+Math.random()*500;for(let r=0;r<2+Math.floor(Math.random()*2);r++)for(let i=0;i<4;i++)chirp(b,f,f*.98,t+r*.42+i*.045,.032,.03);},
-  frog(b,t){const f=150+Math.random()*90;for(let r=0;r<2+Math.floor(Math.random()*3);r++)for(let i=0;i<5;i++)chirp(b,f*1.9,f*1.5,t+r*.5+i*.034,.026,.05,'square');}};
-function ambCritter(){const h=G.time/60,s=season(),rain=G.weather==='rainy',day=h>=6&&h<17.5,night=h>=18.5||h<5;
-  if(rain)return night&&s<2||s===1&&h>=16?['frog',2.2]:null;
-  if(s===3)return day&&h<10?['bird',14]:null;
-  if(night)return s===1&&Math.random()<.3?['frog',2.4]:['cricket',1.6];
-  if(day)return s===1?(h>=9&&Math.random()<.6?['cicada',5]:['bird',4]):s===0?['bird',h<10?2.6:5]:['bird',7];return null;}
+  SND.rainHi=loop('highpass',2400,.3);SND.rainLo=loop('lowpass',620,.5);SND.wind=loop('bandpass',420,1.6);}
 function updateAmbient(c){if(!SND.rainHi)return;const t=c.currentTime,rain=G.weather==='rainy'&&season()!==3,ind=G.indoor||zoneOf(G.px)===2,quiet=G.ph==='busy'||G.festOn||!started,q=quiet?.35:1,set=(p,v)=>p.setTargetAtTime(v,t,.8);
   set(SND.rainHi.g,rain?(ind?.004:.05)*q:0);set(SND.rainLo.g,rain?(ind?.13:.1)*q:0);
-  const w=season()===3?.13:season()===2?.06:rain?.03:0;set(SND.wind.g,w*q*(ind?.35:1)*(.6+.4*Math.sin(t*.45)*Math.sin(t*.17+1)));SND.wind.f.setTargetAtTime(420+170*Math.sin(t*.3)+90*Math.sin(t*.77),t,.6);
-  if(quiet||document.hidden||t<SND.critT)return;const k=ambCritter();SND.critT=t+(k?k[1]*(.6+Math.random()*.9):3);if(k&&SND.on&&SND.ambV>0)CRIT[k[0]](ambBus(Math.random()*1.6-.8,(ind?.18:.55)+Math.random()*(ind?.1:.45)),t+.05);}
+  const w=season()===3?.13:season()===2?.06:rain?.03:0;set(SND.wind.g,w*q*(ind?.35:1)*(.6+.4*Math.sin(t*.45)*Math.sin(t*.17+1)));SND.wind.f.setTargetAtTime(420+170*Math.sin(t*.3)+90*Math.sin(t*.77),t,.6);}
 function thunder(delay){const c=SND.ctx;if(!c||!SND.on||!SND.amb)return;const t=c.currentTime+delay,s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=SND.noise;s.loop=true;f.type='lowpass';f.frequency.setValueAtTime(420,t);f.frequency.exponentialRampToValueAtTime(70,t+3);
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.8,t+.12);g.gain.linearRampToValueAtTime(.35,t+.5);g.gain.linearRampToValueAtTime(.6,t+.8);g.gain.exponentialRampToValueAtTime(.001,t+3.4);s.connect(f);f.connect(g);g.connect(SND.amb);s.start(t);s.stop(t+3.5);}
 // 切到別的 App 或鎖定螢幕時不出聲，回來再繼續
