@@ -3520,12 +3520,12 @@ function initAudio(){
     SND.mus=c.createGain();SND.mus.gain.value=.6;const mlp=c.createBiquadFilter();mlp.type='lowpass';mlp.frequency.value=1300;mlp.Q.value=.4;SND.mus.connect(mlp);SND.musOut=c.createGain();SND.musOut.gain.value=SND.musV;SND.musOut.connect(SND.master);mlp.connect(SND.musOut);SND.mus2=c.createGain();SND.mus2.gain.value=.4;SND.mus2.connect(SND.musOut);
     SND.sfx=c.createGain();SND.sfx.gain.value=SND.sfxV;SND.sfx.connect(SND.master);
     const buf=c.createBuffer(1,c.sampleRate*2,c.sampleRate),d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;SND.noise=buf;
-    const src=c.createBufferSource();src.buffer=buf;src.loop=true;const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=520;SND.wvF=lp.frequency;SND.wv=c.createGain();SND.wv.gain.value=0;src.connect(lp);lp.connect(SND.wv);SND.amb=c.createGain();SND.amb.gain.value=SND.ambV;SND.amb.connect(SND.master);SND.wv.connect(SND.amb);src.start();initAmbient(c);
+    const src=c.createBufferSource();src.buffer=buf;src.loop=true;const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=520;SND.wvF=lp.frequency;SND.wv=c.createGain();SND.wv.gain.value=0;src.connect(lp);lp.connect(SND.wv);SND.amb=c.createGain();SND.amb.gain.value=SND.ambV;SND.amb.connect(SND.master);SND.life=c.createGain();SND.life.gain.value=.64;SND.life.connect(SND.amb);SND.wv.connect(SND.amb);src.start();initAmbient(c);
     setInterval(schedMusic,120);
   }catch(e){SND.ctx=null;}
 }
 function note(f,dur,type,vol,when,bus,slide){const c=SND.ctx;if(!c)return;const t0=when||c.currentTime;const o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t0);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(40,f*slide),t0+dur);g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+(bus==='mus'?.06:.012));g.gain.exponentialRampToValueAtTime(.0001,t0+dur);o.connect(g);g.connect(bus==='mus'?SND.mus:SND.sfx);o.start(t0);o.stop(t0+dur+.05);}
-function noiseHit(dur,vol,freq,type,delay){const c=SND.ctx;if(!c||!SND.noise)return;const t0=c.currentTime+(delay||0);const s=c.createBufferSource();s.buffer=SND.noise;const f=c.createBiquadFilter();f.type=type||'lowpass';f.frequency.value=freq;const g=c.createGain();g.gain.setValueAtTime(vol,t0);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);s.connect(f);f.connect(g);g.connect(SND.sfx);s.start(t0,Math.random());s.stop(t0+dur+.02);}
+function noiseHit(dur,vol,freq,type,delay,bus){const c=SND.ctx;if(!c||!SND.noise)return;const t0=c.currentTime+(delay||0);const s=c.createBufferSource();s.buffer=SND.noise;const f=c.createBiquadFilter();f.type=type||'lowpass';f.frequency.value=freq;const g=c.createGain();g.gain.setValueAtTime(vol,t0);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);s.connect(f);f.connect(g);g.connect(bus||SND.sfx);s.start(t0,Math.random());s.stop(t0+dur+.02);}
 function sfx(k){
   const c=SND.ctx;if(!c||!SND.on)return;const n=c.currentTime;
   switch(k){
@@ -3534,7 +3534,7 @@ function sfx(k){
     case'hoe':noiseHit(.09,.35,700);note(110,.1,'sine',.25,n);break;
     case'water':noiseHit(.55,.07,1100,'lowpass');noiseHit(.45,.03,3000,'bandpass',.05);for(let i=0;i<6;i++)note(450+Math.random()*450,.07,'sine',.05,n+.05+i*.08+Math.random()*.03,'sfx',1.9);break;
     case'plant':note(392,.07,'triangle',.1,n);note(330,.09,'triangle',.08,n+.05);break;
-    case'step':noiseHit(.035,.06,1400);break;
+    case'step':noiseHit(.035,.06,1400,'lowpass',0,SND.life);break;
     case'eat':for(let i=0;i<3;i++){const d=i*.18;note(330-i*25,.09,'triangle',.12,n+d,'sfx',.55);noiseHit(.04,.1,700,'lowpass',d);}note(784,.12,'sine',.07,n+.62);note(1047,.22,'sine',.07,n+.72);break;
     case'cook':noiseHit(.9,.05,5200,'highpass');for(let i=0;i<7;i++)noiseHit(.025,.1,2600+Math.random()*1500,'bandpass',Math.random()*.8);note(1319,.4,'sine',.05,n+.95);note(1760,.55,'sine',.04,n+1.05);break;
     case'heart':note(659,.1,'triangle',.1,n);note(784,.1,'triangle',.1,n+.08);note(988,.2,'triangle',.1,n+.16);break;
@@ -3686,7 +3686,7 @@ function voice(f0,f1,dur,type,vol,when,forms,trem){
   o.connect(g);let last=g;
   if(trem){const l=c.createOscillator(),ld=c.createGain(),tg=c.createGain();l.frequency.value=trem[0];ld.gain.value=trem[1];tg.gain.value=1-trem[1];l.connect(ld);ld.connect(tg.gain);g.connect(tg);last=tg;l.start(when);l.stop(when+dur+.05);}
   for(const[ff,q,gain]of forms){const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=ff;bp.Q.value=q;const fg=c.createGain();fg.gain.value=gain;last.connect(bp);bp.connect(fg);fg.connect(out);}
-  out.connect(SND.sfx);o.start(when);o.stop(when+dur+.05);
+  out.connect(SND.life);o.start(when);o.stop(when+dur+.05);
 }
 function animalCall(type,v){
   const c=SND.ctx;if(!c||!SND.on||v<=0)return;const n=c.currentTime+.02;
@@ -3696,7 +3696,7 @@ function animalCall(type,v){
   else if(type==='sheep'){// 咩～～ 帶顫音
     voice(230,[260,250,215],.85,'sawtooth',.22*v,n,[[700,5,1],[1400,7,.7],[2600,9,.3]],[9,.55]);}
   else if(type==='pig'){// 齁、齁齁
-    [0,.22,.36].forEach((d,i)=>{voice(95+i*8,[130,85],.13,'square',.2*v,n+d,[[300,3,1],[700,5,.4]]);noiseHit(.1,.04*v,450,'lowpass',d+.02);});}
+    [0,.22,.36].forEach((d,i)=>{voice(95+i*8,[130,85],.13,'square',.2*v,n+d,[[300,3,1],[700,5,.4]]);noiseHit(.1,.04*v,450,'lowpass',d+.02,SND.life);});}
   else if(type==='cow'){// 哞～～～
     voice(118,[124,112,96],1.3,'sawtooth',.26*v,n,[[260,4,1],[520,5,.6],[900,6,.25]],[3,.15]);}
   else if(type==='cat'){// 喵～
@@ -4287,7 +4287,7 @@ function openSettings(tab){if(G.ph!=='play'&&G.ph!=='market')return;clearPath();
   const act=(label,cls,fn)=>{const b=el('button',cls,label);b.type='button';b.onclick=fn;pg.appendChild(b);return b;},note=t=>pg.appendChild(el('div','setnote',t));
   if(SETTAB==='snd'){
     const r=el('div','volr');r.appendChild(el('div','voln','聲音'));const sw=el('button','setsw'+(SND.on?' on':''),SND.on?'開啟':'關閉');sw.type='button';sw.setAttribute('aria-pressed',SND.on);sw.onclick=()=>{toggleSound();sfx('coin');openSettings();};r.appendChild(sw);pg.appendChild(r);
-    const g=el('div','vols'+(SND.on?'':' voff'));for(const v of VOLS)volRow(g,v);pg.appendChild(g);note('環境音：海浪、雨、風、打雷\n音效：收成、金幣、腳步、動物叫聲');
+    const g=el('div','vols'+(SND.on?'':' voff'));for(const v of VOLS)volRow(g,v);pg.appendChild(g);note('環境音：海浪、雨、風、打雷、動物叫聲、腳步\n音效：收成、金幣、澆水、按鈕');
   }else if(SETTAB==='game'){
     const r=el('div','setr');r.appendChild(el('div','setl','名字'));const nm=el('span','setnm',G.pname||'小農夫');r.appendChild(nm);const b=el('button','bb','改名字');b.type='button';b.style.cssText='background:#1b5e20;border-color:#4caf50;color:#fff';b.onclick=openRename;r.appendChild(b);pg.appendChild(r);
     setRow(pg,'日期顯示',[['season','春 5 日'],['day','第 5 天']],DATE_MODE,v=>{if(v!==DATE_MODE)toggleDate();});
