@@ -3479,7 +3479,7 @@ function initAudio(){
   if(SND.ctx){SND.ctx.resume&&SND.ctx.resume();return;}
   try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const c=new A();SND.ctx=c;
     SND.master=c.createGain();SND.master.gain.value=SND.on?(SND.vol||.9):0;SND.master.connect(c.destination);
-    SND.mus=c.createGain();SND.mus.gain.value=.6;const mlp=c.createBiquadFilter();mlp.type='lowpass';mlp.frequency.value=1300;mlp.Q.value=.4;SND.mus.connect(mlp);mlp.connect(SND.master);
+    SND.mus=c.createGain();SND.mus.gain.value=.6;const mlp=c.createBiquadFilter();mlp.type='lowpass';mlp.frequency.value=1300;mlp.Q.value=.4;SND.mus.connect(mlp);mlp.connect(SND.master);SND.mus2=c.createGain();SND.mus2.gain.value=.4;SND.mus2.connect(SND.master);
     SND.sfx=c.createGain();SND.sfx.gain.value=.9;SND.sfx.connect(SND.master);
     const buf=c.createBuffer(1,c.sampleRate*2,c.sampleRate),d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;SND.noise=buf;
     const src=c.createBufferSource();src.buffer=buf;src.loop=true;const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=520;SND.wv=c.createGain();SND.wv.gain.value=0;src.connect(lp);lp.connect(SND.wv);SND.amb=c.createGain();SND.amb.gain.value=SND.ambV;SND.amb.connect(SND.master);SND.wv.connect(SND.amb);src.start();initAmbient(c);
@@ -3510,13 +3510,86 @@ function sfx(k){
     case'night':note(784,.3,'sine',.08,n);note(659,.3,'sine',.08,n+.25);note(523,.6,'sine',.08,n+.5);break;
   }
 }
-const PROG=[[48,52,55],[45,48,52],[41,45,48],[43,47,50]],PENTA=[0,2,4,7,9];
-let mseed=7;function mrnd(){mseed=(mseed*16807)%2147483647;return mseed/2147483647;}
-const MEL=[0,1].map(()=>PROG.map(ch=>Array.from({length:8},(_,s)=>mrnd()<(s%2?.55:.22)?null:(mrnd()<.6?ch[Math.floor(mrnd()*3)]+24:72+PENTA[Math.floor(mrnd()*5)]))));
-const SMUS=[{prog:PROG,mel:MEL,bpm:[72,62],lead:'triangle'},
- {prog:[[48,52,55],[43,47,50],[45,48,52],[41,45,48]],bpm:[88,70],lead:'square',seed:23,scale:[0,2,4,7,9],base:72,pluck:true},
- {prog:[[45,48,52],[41,45,48],[48,52,55],[43,47,50]],bpm:[64,56],lead:'sine',seed:91,scale:[0,3,5,7,10],base:69,arp:true}];
-for(const P of SMUS)if(!P.mel){mseed=P.seed;P.mel=[0,1].map(()=>P.prog.map(ch=>Array.from({length:8},(_,s)=>mrnd()<(s%2?.6:.25)?null:(mrnd()<.55?ch[Math.floor(mrnd()*3)]+24:P.base+P.scale[Math.floor(mrnd()*5)]))));}
+// ===== 四季主題曲 =====
+// 旋律一小節一段，寫法是「音名 拍數」，r 是休止；和弦同一小節可以放兩個
+const MUSIC=(()=>{
+const NN={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+const n2m=s=>{const m=/^([A-G])([#b]?)(\d)$/.exec(s);return NN[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0)+12*(+m[3]+1);};
+const CH=s=>{const m=/^([A-G])([#b]?)(m7|m|7|)(?:\/([A-G][#b]?))?$/.exec(s),pc=(NN[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0)+12)%12,min=m[3][0]==='m';
+  const bs=m[4]?(NN[m[4][0]]+(m[4][1]==='#'?1:m[4][1]==='b'?-1:0)+12)%12:pc,tones=[pc,pc+(min?3:4),pc+7].concat(/7/.test(m[3])?[pc+10]:[]);return{bass:48+bs-(bs>8?12:0),tones:tones.map(t=>t%12)};};
+// 把和弦排進某個音域，由低到高
+const voic=(c,lo,n)=>{const o=[];for(let m=lo;o.length<n;m++)if(c.tones.includes(m%12))o.push(m);return o;};
+const SONGS=[
+ {name:'晨光田埂',bpm:[92,74],beats:4,intro:'C|F/C|C|G',form:'iAaBa',
+  A:{ch:'C|G/B|Am|F|C|Am|Dm|G',me:'E5 1 G5 1 A5 .5 G5 .5 E5 1|D5 1.5 E5 .5 D5 1 B4 1|C5 1 E5 1 A5 1 G5 1|F5 1.5 E5 .5 C5 2|E5 1 G5 1 A5 .5 G5 .5 E5 1|C6 1.5 B5 .5 A5 1 G5 1|F5 1 A5 1 G5 .5 F5 .5 D5 1|G5 3 r 1'},
+  a:{ch:'C|G/B|Am|F|C|Am|Dm G7|C',me:'E5 1 G5 1 A5 .5 G5 .5 E5 1|D5 1.5 E5 .5 D5 1 B4 1|C5 1 E5 1 A5 1 G5 1|F5 1.5 E5 .5 C5 2|E5 1 G5 1 A5 .5 G5 .5 E5 1|C6 1.5 B5 .5 A5 1 G5 1|F5 1 A5 1 G5 .5 F5 .5 D5 1|C5 3 r 1'},
+  B:{ch:'F|G|Em|Am|F|G|C|G',me:'A5 1.5 C6 .5 A5 2|G5 1.5 B5 .5 G5 2|G5 1 E5 1 B4 1 E5 1|C5 1 E5 1 A5 2|A5 1 C6 1 A5 .5 G5 .5 F5 1|G5 1 B5 1 D6 1 B5 1|C6 2 G5 1 E5 1|D5 3 r 1'}},
+ {name:'海風單車',bpm:[106,80],beats:4,intro:'G|C|G|D',form:'iAaBa',
+  A:{ch:'G|Em|C|D|G|Em|C|D',me:'B4 .5 D5 .5 G5 1 F#5 .5 G5 1.5|E5 .5 G5 .5 B5 1 A5 .5 G5 1.5|E5 .5 G5 .5 C6 1 B5 .5 A5 .5 G5 1|A5 1 F#5 .5 D5 1.5 r 1|B5 1 A5 .5 G5 .5 D5 1 G5 1|B5 1 A5 .5 G5 .5 E5 1 G5 1|E5 1 G5 .5 A5 .5 C6 1 B5 1|A5 3 r 1'},
+  a:{ch:'G|Em|C|D|G|Em|Am D|G',me:'B4 .5 D5 .5 G5 1 F#5 .5 G5 1.5|E5 .5 G5 .5 B5 1 A5 .5 G5 1.5|E5 .5 G5 .5 C6 1 B5 .5 A5 .5 G5 1|A5 1 F#5 .5 D5 1.5 r 1|B5 1 A5 .5 G5 .5 D5 1 G5 1|B5 1 A5 .5 G5 .5 E5 1 G5 1|C6 1 B5 .5 A5 .5 F#5 1 A5 1|G5 3 r 1'},
+  B:{ch:'C|D|Bm|Em|C|D|G|D',me:'E5 1 G5 1 C6 1.5 B5 .5|A5 1 F#5 1 A5 2|D6 1 B5 1 F#5 1 B5 1|G5 1 B5 1 E5 2|G5 .5 A5 .5 C6 1 E6 1 D6 1|D6 1 A5 1 F#5 1 A5 1|B5 2 D6 1 B5 1|A5 3 r 1'}},
+ {name:'麥浪黃昏',bpm:[100,82],beats:3,intro:'Am|F|C|E',form:'iABA',
+  A:{ch:'Am|Am|F|F|C|C|G|G|Am|Am|Dm|Dm|E|E7|Am|Am',me:'E5 2 D5 1|C5 2 A4 1|C5 2 D5 1|C5 3|E5 2 F5 1|G5 2 E5 1|D5 2 B4 1|D5 3|E5 2 D5 1|C5 1 E5 1 A5 1|A5 2 G5 1|F5 1 E5 1 D5 1|E5 2 G#4 1|B4 1 D5 1 B4 1|C5 1 B4 1 A4 1|A4 2 r 1'},
+  B:{ch:'F|G|C|Am|F|G|Am|Am|F|G|C|Am|Dm|E|Am|E7',me:'A5 2 C6 1|B5 2 G5 1|G5 2 E5 1|C5 1 E5 1 A5 1|A5 1 G5 1 F5 1|G5 1 F5 1 D5 1|E5 3|r 1 C5 1 E5 1|A5 2 C6 1|D6 2 B5 1|C6 2 G5 1|A5 1 E5 1 C5 1|D5 1 F5 1 A5 1|G#5 2 E5 1|A5 3|r 3'}},
+ {name:'初雪的窗',bpm:[74,62],beats:4,intro:'F|Bb/F|F|C',form:'iABA',
+  A:{ch:'F|C/E|Dm|Bb|F|C|Bb C|F',me:'C6 1 A5 1 F5 1 A5 1|G5 1.5 A5 .5 G5 1 E5 1|F5 1 A5 1 D6 1 C6 1|D6 1 Bb5 1 F5 2|A5 1 C6 1 F6 1 C6 1|C6 1.5 Bb5 .5 G5 2|F5 1 Bb5 1 G5 1 E5 1|F5 3 r 1'},
+  B:{ch:'Bb|C|Am|Dm|Gm|C|F|C7',me:'D6 2 Bb5 1 F5 1|E6 1.5 C6 .5 G5 2|C6 2 A5 1 E5 1|F5 1 A5 1 D6 2|Bb5 1 D6 1 G5 1 Bb5 1|C6 1 Bb5 .5 A5 .5 G5 2|A5 3 F5 1|G5 3 r 1'}}];
+// 編曲：鋼琴＋音樂盒，後半段弦樂墊底。回傳整首的音符 [拍, 樂器, 音高, 長度, 力度, 左右]
+function arrange(si,night){
+  const S=SONGS[si],B=S.beats,ev=[],add=(t,i,m,d,v,p)=>ev.push([t,i,m,d,v*.74,p||0]);let t0=0;
+  const secs=[...S.form];
+  secs.forEach((k,sn)=>{const P=k==='i'?{ch:S.intro,me:''}:S[k],chs=P.ch.split('|'),me=P.me?P.me.split('|'):[],full=sn>1&&!night;
+    chs.forEach((cs,b)=>{const T=t0+b*B,cl=cs.split(' ').map(CH),next=B/cl.length,last=sn===secs.length-1&&b===chs.length-1;
+      cl.forEach((c,ci)=>{const t=T+ci*next,v=voic(c,55,4);
+        add(t,'pno',c.bass,next,.2,-.12);
+        if(last){v.forEach((m,i)=>add(t+i*.05,'pno',m,4,.3,.05));return;}
+        if(B===3){for(const q of[1,2])for(const i of[0,1,2])if(!night||q===1)add(t+q,'pno',v[i],1,.2,.05);}
+        else if(si===1&&!night)[[1,0],[1,2],[1.5,1],[2.5,0],[2.5,2],[3,1],[3.5,3]].forEach(([q,i])=>{if(q<next)add(t+q,'pno',v[i],.9,.21,.05);});
+        else [null,0,2,1,3,1,2,0].forEach((i,q)=>{const u=q*.5;if(i!=null&&u<next&&(!night||q%2===0))add(t+u,'pno',v[i],1.6,.2,.05);});
+        if(full||night)for(const m of voic(c,55,3))add(t,'pad',m,next,night?.05:.038,0);});
+      if(me[b]){let q=0;const w=me[b].split(' ');for(let i=0;i<w.length;i+=2){const d=+w[i+1];if(w[i]!=='r'){const m=n2m(w[i]);
+        if(night||si===3)add(T+q,'box',m+(si===3||m>84?0:12),2,night?.17:.24,.2);
+        if(!night)add(T+q,'pno',si===3?m-12:m,Math.max(d,1),si===3?.26:.46,si===3?.08:.12);
+        if(full&&si!==3&&k==='B')add(T+q,'box',m+(m>81?0:12),1.6,.09,.25);}
+        q+=d;}
+      }else if(k==='i'&&!night&&b%2)add(T+B-1,'box',voic(CH(cs),76,1)[0],1.5,.16,.2);
+    });t0+=chs.length*B;});
+  ev.sort((a,b)=>a[0]-b[0]);return{ev,len:t0+(night?B:0),bpm:S.bpm[night?1:0]};
+}
+// 樂器：鋼琴、音樂盒先算成聲音波形存起來，之後重複使用
+const RATE=22050;
+function addv(f,sec,parts,atk){const n=Math.round(RATE*sec),o=new Float32Array(n);for(const[r,a,dec]of parts){const w=2*Math.PI*f*r/RATE;if(f*r>RATE*.45)continue;const c=2*Math.cos(w);let y1=-Math.sin(w),y2=-Math.sin(2*w),e=a;const g=Math.exp(-1/(RATE*dec));for(let i=0;i<n;i++){const y=c*y1-y2;y2=y1;y1=y;o[i]+=y*e;e*=g;}}
+  const A=Math.max(1,Math.round(RATE*atk));for(let i=0;i<A;i++)o[i]*=i/A;return o;}
+const fin=o=>{let mx=0;for(const v of o)mx=Math.max(mx,Math.abs(v));const F=Math.round(RATE*.08);for(let i=0;i<o.length;i++){o[i]*=.9/(mx||1);const r=o.length-1-i;if(r<F)o[i]*=r/F;}return o;};
+const hz=m=>440*Math.pow(2,(m-69)/12);
+const WAVE={pno:m=>{const f=hz(m),d=Math.min(2.2,1.1*Math.pow(262/f,.45)),b=.0004;return addv(f,2.8,[1,2,3,4,5,6,7].map(h=>[h*Math.sqrt(1+b*h*h),[1,.42,.22,.1,.06,.035,.02][h-1],d/(.6+h*.4)]).concat([[1.0018,.35,d*1.6]]),.006);},
+  box:m=>addv(hz(m),2.2,[[1,1,.75],[2.01,.12,.4],[3.98,.2,.16],[6.6,.06,.06]],.002)};
+function engine(c,out){// c：AudioContext；out：接出去的節點
+  const bus=c.createGain(),wet=c.createGain(),cv=c.createConvolver(),cp=c.createDynamicsCompressor();
+  const n=Math.round(c.sampleRate*1.9),ir=c.createBuffer(2,n,c.sampleRate);for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);let p=0;for(let i=0;i<n;i++){const k=i/n;p+=((Math.random()*2-1)-p)*(.5-.35*k);d[i]=p*Math.pow(1-k,2.6);}}
+  cv.buffer=ir;wet.gain.value=.55;cp.threshold.value=-14;cp.ratio.value=3;cp.attack.value=.01;cp.release.value=.25;
+  bus.connect(cp);bus.connect(cv);cv.connect(wet);wet.connect(cp);const hp=c.createBiquadFilter();hp.type='highpass';hp.frequency.value=120;hp.Q.value=.6;const lv=c.createGain();lv.gain.value=.8;cp.connect(hp);hp.connect(lv);lv.connect(out);
+  const cache={};
+  const pan=(p)=>{if(!p||!c.createStereoPanner)return bus;const s=c.createStereoPanner();s.pan.value=p;s.connect(bus);return s;};
+  function play(t,ins,m,d,v,p){const g=c.createGain(),o=pan(p);g.connect(o);
+    if(WAVE[ins]){const k=ins+m;if(!cache[k]){const w=fin(WAVE[ins](m)),b=c.createBuffer(1,w.length,RATE);b.getChannelData(0).set(w);cache[k]=b;}
+      const s=c.createBufferSource();s.buffer=cache[k];const e=t+Math.min(d,2.4);g.gain.setValueAtTime(v,t);g.gain.setValueAtTime(v,e);g.gain.exponentialRampToValueAtTime(.0005,e+.28);s.connect(g);s.start(t);s.stop(e+.3);return;}
+    // 弦樂墊底
+    const f=hz(m),a=Math.min(.5,d*.3),e=t+d;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.setValueAtTime(v,Math.max(t+a,e-.08));g.gain.linearRampToValueAtTime(0,e+.5);
+    for(const det of[-5,5]){const q=c.createOscillator(),h=c.createGain();q.type='triangle';q.frequency.value=f;q.detune.value=det;h.gain.value=.6;q.connect(h);h.connect(g);q.start(t);q.stop(e+.7);}
+  }
+  // 播放器：一直排接下來半秒的音；換曲時舊的淡出
+  const P={cur:null,i:0,t0:0,key:'',
+    set(si,night){const k=si+'-'+(night?1:0);if(P.key===k)return;P.key=k;P.cur=arrange(si,night);P.i=0;P.t0=c.currentTime+.15;},
+    stop(){P.key='';P.cur=null;},
+    tick(ahead){if(!P.cur)return;const S=P.cur,sp=60/S.bpm,end=c.currentTime+(ahead||.5);
+      if(P.t0+(S.ev[Math.min(P.i,S.ev.length-1)][0])*sp<c.currentTime-1){P.t0=c.currentTime+.1-(S.ev[P.i]?S.ev[P.i][0]:0)*sp;}
+      for(;;){if(P.i>=S.ev.length){const nx=P.t0+S.len*sp;if(nx>end)return;P.t0=nx;P.i=0;}
+        const e=S.ev[P.i],t=P.t0+e[0]*sp;if(t>end)return;play(Math.max(t,c.currentTime),e[1],e[2],e[3]*sp,e[4],e[5]);P.i++;}}};
+  return P;
+}
+return{SONGS,arrange,engine};
+})();
 function mtof(m){return 440*Math.pow(2,(m-69)/12);}
 const XMAS=(()=>{const N={C4:60,D4:62,E4:64,F4:65,G4:67,A4:69,B4:71,C5:72,D5:74,E5:76,F5:77,Fs5:78,G5:79,A5:81,B5:83,C6:84},C=[48,52,55],F=[41,45,48],Gc=[43,47,50],G7=[43,47,53],D7=[50,54,57];
   const mk=(bars,chords,bar,unit)=>{const ev=[];let t=0;bars.forEach(b=>{for(const[n,d]of b){if(n)ev.push({t,m:N[n],d});t+=d;}});return{ev,len:t,bar,unit,chAt:chords};};
@@ -3536,26 +3609,23 @@ const XMAS=(()=>{const N={C4:60,D4:62,E4:64,F4:65,G4:67,A4:69,B4:71,C5:72,D5:74,
 function schedXmas(night){const c=SND.ctx;const song=XMAS[SND.xs||0],u=song.unit*(night?1.15:1);
   if(SND.next<c.currentTime)SND.next=c.currentTime+.05;
   while(SND.next<c.currentTime+.45){const st=SND.xstep||0,tt=SND.next,bar=Math.floor(st/song.bar),ch=song.chAt[bar];
-    if(ch&&st%song.bar===0)note(mtof(ch[0]-12),u*song.bar*.95,'sine',.08,tt,'mus');
+    if(ch&&st%song.bar===0)note(mtof(ch[0]),u*song.bar*.95,'sine',.022,tt,'mus');
     if(ch&&st%2===0)note(mtof(ch[(st/2)%3]),u*1.8,'sine',.016,tt,'mus');
     for(const e of song.ev)if(e.t===st){note(mtof(e.m),u*e.d*1.05,'triangle',night?.03:.042,tt,'mus');note(mtof(e.m+12),u*Math.min(e.d,2),'sine',night?.008:.012,tt,'mus');}
     SND.xstep=st+1;if(SND.xstep>=song.len){SND.xstep=0;SND.xs=((SND.xs||0)+1)%XMAS.length;}
     SND.next+=u;}}
+// 冬天第 10～12 天是聖誕週，播聖誕歌；其他日子播當季主題曲，晚上換成安靜的版本
+function xmasDay(){const d=(G.day-1)%SEASON_LEN+1;return season()===3&&d>=10&&d<=12;}
 function schedMusic(){
-  const c=SND.ctx;if(!c||!SND.on||!started)return;if(G.festOn){schedFest();return;}if(season()===3){schedXmas(G.time>=19*60||G.time<6.5*60);return;}const night=G.time>=19*60||G.time<6.5*60,P=SMUS[season()]||SMUS[0],spb=60/(night?P.bpm[1]:P.bpm[0])/2;
-  if(SND.next<c.currentTime)SND.next=c.currentTime+.05;
-  while(SND.next<c.currentTime+.45){const st=SND.step,bar=Math.floor(st/8)%4,s=st%8,v=Math.floor(st/32)%2,ch=P.prog[bar],tt=SND.next;
-    if(s===0)note(mtof(ch[0]-12),spb*7,'sine',.09,tt,'mus');if(s===4)note(mtof(ch[0]-5),spb*3,'sine',.05,tt,'mus');
-    if(P.arp)note(mtof(ch[s%3]+12),spb*1.4,'sine',.016,tt,'mus');else if(s%2===0)note(mtof(ch[(s/2)%3]),spb*1.7,'triangle',.022,tt,'mus');
-    if(P.pluck&&s%2===1&&!night){note(mtof(ch[1]+12),spb*.45,'triangle',.02,tt,'mus');note(mtof(ch[2]+12),spb*.45,'triangle',.016,tt,'mus');}
-    const m=P.mel[v][bar][s];if(m&&!night)note(mtof(m-12),spb*(P.lead==='square'?1.2:2.2),P.lead,P.lead==='square'?.014:.035,tt,'mus');else if(m&&night&&s%4===0)note(mtof(m),spb*3,'sine',.03,tt,'mus');
-    SND.step++;SND.next+=spb;}
+  const c=SND.ctx;if(!c||!SND.on||!started||c.state!=='running')return;const night=G.time>=19*60||G.time<6.5*60,own=G.festOn||xmasDay();
+  if(own){if(SND.eng)SND.eng.stop();if(G.festOn)schedFest();else schedXmas(night);return;}
+  if(!SND.eng)SND.eng=MUSIC.engine(c,SND.mus2);SND.eng.set(season(),night);SND.eng.tick(.6);
 }
 function updateAudio(){
   const c=SND.ctx;if(!c||frameCount%10)return;
   const prox=zoneOf(G.px)!==0?0:Math.max(0,Math.min(1,1-(SHORE-(cam.x+W2/2+cam.y+H2/2))/(14*TILE))),ph=(frameCount*.0065)%1,reach=Math.max(0,Math.sin(ph*Math.PI*2));
   SND.wv.gain.setTargetAtTime(SND.on?prox*(.04+.16*reach):0,c.currentTime,.25);
-  SND.mus.gain.setTargetAtTime(G.ph==='busy'?.15:.7,c.currentTime,.5);
+  SND.mus.gain.setTargetAtTime((G.ph==='busy'?.15:.7)*(xmasDay()&&!G.festOn?2.4:1),c.currentTime,.5);SND.mus2.gain.setTargetAtTime(G.ph==='busy'?.13:.4,c.currentTime,.5);
   updateAmbient(c);
 }
 // ===== 環境音：雨、風、打雷、鳥、蟬、蟋蟀、青蛙（全部即時合成）=====
