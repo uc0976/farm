@@ -96,8 +96,14 @@ button.ibtn{display:flex!important;align-items:center;justify-content:center;gap
 .volr.mute .voln,.vols.voff{opacity:.5}
 .setsw{min-width:96px;padding:0;display:flex;align-items:center;justify-content:center;height:44px;border:0;background:#3b0000;color:#fff;font:22px var(--font-ui);cursor:pointer}.setsw.on{background:#1b5e20}
 .setnote{white-space:pre-line;font-size:11px;line-height:1.9;color:var(--muted);margin-top:10px}.setnote.big{font-size:22px;line-height:1.5;color:var(--ink);margin:0 0 8px}
-.setnm{flex:1;font-size:22px;color:var(--gold)}
-.setpg .bp,.setpg .bc{min-height:48px}
+.setnm{flex:1;min-width:0;overflow-wrap:anywhere;font-size:22px;color:var(--gold)}
+.setpg .setr{min-height:56px;padding:0;border:0;gap:6px}
+.setpg .setg{gap:6px}
+.setpg .setg button,.setpg .setr .bb,.setpg .bp,.setpg .bc{height:44px;min-height:44px;padding:0 10px;border:0!important;border-image:none!important;border-radius:0!important;clip-path:none!important;box-shadow:none;font:22px var(--font-ui);display:flex;align-items:center;justify-content:center}
+.setpg .setg button{min-width:44px;background:#2e240a;color:var(--muted)}
+.setpg .setg button[aria-pressed="true"],.setpg .setg button.act,.setpg .setg button.on{background:var(--gold);color:#1a0e06}
+.setpg .bp,.setpg .bc{margin-top:12px}.setpg .bp,.setpg .setr .bb{background:#1b5e20!important}.setpg .bc{background:#5a1010!important}
+.setpg .setg button:focus-visible,.setpg .bb:focus-visible{outline:3px solid #fff;outline-offset:-3px}
 .setdz{margin-top:18px;padding-top:4px;border-top:2px dashed #5a2a20}
 .setft{margin-top:14px;text-align:center;white-space:pre-line;font-size:11px;line-height:1.8;color:#9a8868}
 .settabs button:focus-visible,.volb:focus-visible,.setsw:focus-visible,.setx:focus-visible{outline:3px solid #fff;outline-offset:-3px}
@@ -4272,7 +4278,7 @@ function openSettings(tab){if(G.ph!=='play'&&G.ph!=='market')return;clearPath();
     const r=el('div','volr');r.appendChild(el('div','voln','聲音'));const sw=el('button','setsw'+(SND.on?' on':''),SND.on?'開啟':'關閉');sw.type='button';sw.setAttribute('aria-pressed',SND.on);sw.onclick=()=>{toggleSound();sfx('coin');openSettings();};r.appendChild(sw);pg.appendChild(r);
     const g=el('div','vols'+(SND.on?'':' voff'));for(const v of VOLS)volRow(g,v);pg.appendChild(g);note('環境音：海浪、雨、風、打雷\n音效：收成、金幣、腳步、動物叫聲');
   }else if(SETTAB==='game'){
-    const r=el('div','setr');r.appendChild(el('div','setl','名字'));const nm=el('span','setnm',G.pname||'小農夫');r.appendChild(nm);const b=el('button','bb','改名字');b.type='button';b.style.cssText='background:#1b5e20;border-color:#4caf50;color:#fff';b.onclick=openRename;r.appendChild(b);pg.appendChild(r);
+    const r=el('div','setr');r.appendChild(el('div','setl','名字'));const nm=el('span','setnm',G.pname||'小農夫');if(nm.textContent.length>5)nm.style.fontSize='11px';r.appendChild(nm);const b=el('button','bb','改名字');b.type='button';b.style.cssText='background:#1b5e20;border-color:#4caf50;color:#fff';b.onclick=openRename;r.appendChild(b);pg.appendChild(r);
     setRow(pg,'日期顯示',[['season','春 5 日'],['day','第 5 天']],DATE_MODE,v=>{if(v!==DATE_MODE)toggleDate();});
     setRow(pg,'通知停留',[[3000,'短'],[6000,'標準'],[10000,'長']],G.toastMs||6000,v=>{G.toastMs=v;try{localStorage.setItem('farm-toast',v);}catch(e){}});
     act('重看新手教學','bp',()=>{closeOm();startTutorial();});
@@ -4282,7 +4288,7 @@ function openSettings(tab){if(G.ph!=='play'&&G.ph!=='market')return;clearPath();
   }else{
     const d=LAST_SAVE?new Date(LAST_SAVE):null,info=()=>'第 '+G.day+' 天　'+G.gold+'G\n'+(d?'上次存檔 '+String(new Date(LAST_SAVE).getHours()).padStart(2,'0')+':'+String(new Date(LAST_SAVE).getMinutes()).padStart(2,'0'):'還沒存檔')+'\n遊戲會自動存檔';const nt=note(info());nt.classList.add('big');
     const svb=act('立刻存檔','bp',()=>{saveGame();sfx('coin');nt.textContent=info();svb.textContent='存檔完成！';setTimeout(()=>{if(svb.isConnected)svb.textContent='立刻存檔';},1800);});
-    if(NET.mode!=='guest'){act('換手機、換瀏覽器（存檔碼）','bp',()=>openSaveCode());
+    if(NET.mode!=='guest'){act('換手機用的存檔碼','bp',()=>openSaveCode());
       const dz=el('div','setdz');dz.appendChild(el('div','setnote','重新開始會清除所有進度'));const b=el('button','bc','重新開始遊戲');b.type='button';b.onclick=()=>confirmRestart('第 '+G.day+' 天・'+G.gold+'G',()=>{try{localStorage.removeItem(SAVE_KEY);}catch(e){}started=false;location.reload();});dz.appendChild(b);pg.appendChild(dz);}
     else note('你在朋友的農場，這裡存的是你自己的金幣和背包。');
   }
