@@ -77,6 +77,30 @@ button.ibtn{display:flex!important;align-items:center;justify-content:center;gap
 .qopt.bad .mk{background:var(--bad);border-color:var(--bad)}
 .mrow{padding:10px 0;border-bottom:1px solid #2a1a0a}
 .mbtns{display:flex;gap:6px;margin-top:8px}
+/* 設定選單 */
+.sethd{display:flex;align-items:center;justify-content:space-between;font-size:22px;color:var(--gold);margin:-4px 0 12px}
+.setx{width:44px;height:44px;margin:-6px -6px -6px 0;background:none;border:0;color:var(--muted);font:22px var(--font-ui);cursor:pointer}
+.settabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:3px solid var(--gold)}
+.settabs button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 0 8px;background:#1c1208;border:0;color:var(--muted);font:11px var(--font-ui);cursor:pointer}
+.settabs button.act{background:#3a2a10;color:var(--gold)}
+.settabs canvas{width:30px;height:24px;image-rendering:pixelated}
+.setpg{min-height:356px;padding-top:12px}.setpg .setl{font-size:22px}
+.volr{display:flex;align-items:center;gap:6px;min-height:56px}
+.voln{flex:1;font-size:22px;white-space:nowrap}
+.volb{width:44px;height:44px;flex:none;background:#2e240a;border:0;color:var(--gold);font:22px var(--font-ui);padding:0;cursor:pointer}
+.volb:disabled{color:#5a4630;background:#1c1208;cursor:default}
+.vbars{display:flex;align-items:flex-end;gap:3px;height:44px}
+.vbars i{width:12px;height:100%;cursor:pointer;background:linear-gradient(#3a2a18,#3a2a18) bottom/100% 14px no-repeat}
+.vbars i:nth-child(2){background-size:100% 20px}.vbars i:nth-child(3){background-size:100% 26px}.vbars i:nth-child(4){background-size:100% 32px}.vbars i:nth-child(5){background-size:100% 38px}
+.vbars i.on{background-image:linear-gradient(var(--gold),var(--gold))}
+.volr.mute .voln,.vols.voff{opacity:.5}
+.setsw{min-width:96px;padding:0;display:flex;align-items:center;justify-content:center;height:44px;border:0;background:#3b0000;color:#fff;font:22px var(--font-ui);cursor:pointer}.setsw.on{background:#1b5e20}
+.setnote{white-space:pre-line;font-size:11px;line-height:1.9;color:var(--muted);margin-top:10px}.setnote.big{font-size:22px;line-height:1.5;color:var(--ink);margin:0 0 8px}
+.setnm{flex:1;font-size:22px;color:var(--gold)}
+.setpg .bp,.setpg .bc{min-height:48px}
+.setdz{margin-top:18px;padding-top:4px;border-top:2px dashed #5a2a20}
+.setft{margin-top:14px;text-align:center;white-space:pre-line;font-size:11px;line-height:1.8;color:#9a8868}
+.settabs button:focus-visible,.volb:focus-visible,.setsw:focus-visible,.setx:focus-visible{outline:3px solid #fff;outline-offset:-3px}
 .mbtns .bb{flex:1;padding:8px 6px}
 .mbtns .bb:disabled{opacity:.35;cursor:default}
 .hot{display:inline-block;background:#7a2010;color:#ffd8b0;font-size:11px;padding:1px 6px;border-radius:4px;margin-left:4px;font-weight:700}
@@ -2889,7 +2913,7 @@ function drawStallFront(tx,ty,kind){
 const MAIN_SAVE_KEY='farm-story-save-v3';let SAVE_KEY=MAIN_SAVE_KEY;
 function fixNums(){if(G.products)for(const k in PRODUCT_DATA)if(G.products[k]==null)G.products[k]=0;for(const o of [G.seeds,G.hv,G.products,G.food,G.mat,G.stashB])if(o)for(const k in o){const v=o[k];if(v===null||v===undefined||(typeof v==='number'&&!isFinite(v)))o[k]=0;}if(!isFinite(G.gold))G.gold=0;}
 function saveGame(){fixNums();
-  if(!started)return;
+  if(!started)return;LAST_SAVE=Date.now();
   try{localStorage.setItem(SAVE_KEY,JSON.stringify({v:3,mw:MW,mh:MH,map:G.map,cr:G.cr,px:G.px,py:G.py,dir:G.dir,tool:G.tool,seeds:G.seeds,hv:G.hv,gold:G.gold,en:G.en,day:G.day,time:G.time,products:G.products,weather:G.weather,water:G.water,quizDay:G.quizDay,hay:G.hay,trough:G.trough,full:G.full,food:G.food,rel:G.rel,relGift:G.relGift,sport:G.sport,fridge:G.fridge,plantW:G.plantW,yuAsk:G.yuAsk,talked:G.talked,gifted:G.gifted,reqs:G.reqs,today:G.today,lastHike:G.lastHike,discount:G.discount,rod:G.rod,helper:G.helper,helpDay:G.helpDay,penLv:G.penLv,seen:G.seen,stats:G.stats,ach:G.ach,fishQuizDay:G.fishQuizDay,store:G.store,loot:G.loot||[],mat:G.mat,builds:G.placeMove?[...G.builds,G.placeMove]:G.builds,stumps:G.stumps,removed:G.removed,benchMerged:G.benchMerged,lampMerged:G.lampMerged,potMerged:G.potMerged,homeMig:G.homeMig,vlampMerged:G.vlampMerged,homeFurn:G.homeFurn,riSeen:G.riSeen,floors:G.floors||{},road2:G.road2,mv3:G.mv3,wellB:G.wellB,aptV3:G.aptV3,suFix:G.suFix,benchUp:G.benchUp,boardMerged:G.boardMerged,stashB:G.stashB,cleared:G.cleared,fixBench1:G.fixBench1,saplings:G.saplings,planted:G.planted,bbase:G.bbase,look:G.look,owned:G.owned,orders:G.orders,pname:G.pname,tut:G.tut,curSeed:G.curSeed,tdays:G.tdays,lastCampTrip:G.lastCampTrip,fq:G.fq,akDay:G.akDay,akCat:G.akCat,songCat:G.songCat,argueDay:G.argueDay,horseQuizDay:G.horseQuizDay,campQuizDay:G.campQuizDay,hatBack:G.hatBack,lastSea:G.lastSea,lastRide:G.lastRide,campMealDay:G.campMealDay,campGuest:G.campGuest,campGuestDay:G.campGuestDay,campStay:G.campStay,campNight:G.campNight,knife:G.knife,tl:G.tl,wish:G.wish,cal:G.cal,story:G.story,arts:G.arts||[],bigDone:G.bigDone||{},farmId:G.farmId,netEvk:G.netEvk,big:G.big,bigOld:G.bigOld,drops:G.drops,event:G.event,cat:G.cat?{adopted:G.cat.adopted,x:G.cat.x,y:G.cat.y,petDay:G.cat.petDay,fishDay:G.cat.fishDay}:null,
     market:{mult:G.market.mult,hot:G.market.hot,stall:G.market.stall,rep:G.market.rep,price:G.market.price||{}},
     animals:G.animals.map(a=>({type:a.type,x:a.x,y:a.y,daysLeft:a.daysLeft,readyProduct:a.readyProduct,love:a.love,fed:a.fed,petDay:a.petDay,bonus:a.bonus,treatDay:a.treatDay,baby:a.baby}))}));}catch(e){}
@@ -3473,14 +3497,14 @@ function drawFishing(){
 
 // ===== 聲音：背景音樂、海浪、腳步與音效（Web Audio 即時合成）=====
 const SND={ctx:null,on:true,master:null,mus:null,sfx:null,wv:null,step:0,next:0};
-SND.ambV=1.4;SND.musV=1;try{const mv=parseFloat(localStorage.getItem('farm-mus'));if(mv>=0&&mv<=2)SND.musV=mv;const av=parseFloat(localStorage.getItem('farm-amb'));if(av>=0&&av<=2)SND.ambV=av;}catch(e){}
+SND.ambV=1.4;SND.musV=1;SND.sfxV=.9;try{const sv=parseFloat(localStorage.getItem('farm-sfx'));if(sv>=0&&sv<=2)SND.sfxV=sv;const mv=parseFloat(localStorage.getItem('farm-mus'));if(mv>=0&&mv<=2)SND.musV=mv;const av=parseFloat(localStorage.getItem('farm-amb'));if(av>=0&&av<=2)SND.ambV=av;}catch(e){}
 try{SND.on=localStorage.getItem('farm-sound')!=='off';SND.vol=parseFloat(localStorage.getItem('farm-vol')||'.9')||.9;G.toastMs=parseInt(localStorage.getItem('farm-toast')||'6000')||6000;}catch(e){SND.vol=.9;}
 function initAudio(){
   if(SND.ctx){SND.ctx.resume&&SND.ctx.resume();return;}
   try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const c=new A();SND.ctx=c;
     SND.master=c.createGain();SND.master.gain.value=SND.on?(SND.vol||.9):0;SND.master.connect(c.destination);
     SND.mus=c.createGain();SND.mus.gain.value=.6;const mlp=c.createBiquadFilter();mlp.type='lowpass';mlp.frequency.value=1300;mlp.Q.value=.4;SND.mus.connect(mlp);SND.musOut=c.createGain();SND.musOut.gain.value=SND.musV;SND.musOut.connect(SND.master);mlp.connect(SND.musOut);SND.mus2=c.createGain();SND.mus2.gain.value=.4;SND.mus2.connect(SND.musOut);
-    SND.sfx=c.createGain();SND.sfx.gain.value=.9;SND.sfx.connect(SND.master);
+    SND.sfx=c.createGain();SND.sfx.gain.value=SND.sfxV;SND.sfx.connect(SND.master);
     const buf=c.createBuffer(1,c.sampleRate*2,c.sampleRate),d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;SND.noise=buf;
     const src=c.createBufferSource();src.buffer=buf;src.loop=true;const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=520;SND.wvF=lp.frequency;SND.wv=c.createGain();SND.wv.gain.value=0;src.connect(lp);lp.connect(SND.wv);SND.amb=c.createGain();SND.amb.gain.value=SND.ambV;SND.amb.connect(SND.master);SND.wv.connect(SND.amb);src.start();initAmbient(c);
     setInterval(schedMusic,120);
@@ -4220,23 +4244,50 @@ function openRename(){clearPath();G.ph='market';const box=document.getElementByI
   ok.onclick=()=>{const v=inp.value.trim();if(!v){msg('名字不能是空的喔！');return;}G.pname=v;saveGame();sfx('heart');closeOm();msg('好的！以後大家都會叫你「'+v+'」');};
   const cc=el('button','bc ibtn','取消');cc.type='button';cc.style.flex='1';cc.onclick=()=>openSettings();g.appendChild(ok);g.appendChild(cc);box.appendChild(g);
   inp.addEventListener('keydown',e=>{if(e.key==='Enter')ok.click();});document.getElementById('om').style.display='flex';setTimeout(()=>{try{inp.focus();inp.select();}catch(e){}},50);}
-function openSettings(){if(G.ph!=='play'&&G.ph!=='market')return;clearPath();G.ph='market';const box=document.getElementById('mbox');box.innerHTML='';box.appendChild(el('div','ot','設定'));
-  setRow(box,'全部聲音',[[true,'開'],[false,'關']],SND.on,v=>{if(SND.on!==v)toggleSound();});
-  setRow(box,'整體音量',[[.35,'小'],[.6,'中'],[.9,'大']],SND.vol||.9,v=>{SND.vol=v;try{localStorage.setItem('farm-vol',v);}catch(e){}if(SND.master&&SND.on)SND.master.gain.value=v;sfx('coin');});
-  setRow(box,'背景音樂',[[0,'關'],[.5,'小'],[1,'中'],[1.7,'大']],SND.musV,v=>{SND.musV=v;try{localStorage.setItem('farm-mus',v);}catch(e){}if(SND.musOut)SND.musOut.gain.value=v;});
-  setRow(box,'環境音',[[0,'關'],[.7,'小'],[1.4,'大']],SND.ambV,v=>{SND.ambV=v;try{localStorage.setItem('farm-amb',v);}catch(e){}if(SND.amb)SND.amb.gain.value=v;});
-  setRow(box,'通知停留',[[3000,'短'],[6000,'標準'],[10000,'長']],G.toastMs||6000,v=>{G.toastMs=v;try{localStorage.setItem('farm-toast',v);}catch(e){}});
-  const act=(label,cls,fn)=>{const b=el('button',cls,label);b.type='button';b.onclick=fn;box.appendChild(b);return b;};
-  {const r=el('div','setr');r.appendChild(el('div','setl','名字'));const nm=el('span',null,G.pname||'小農夫');nm.style.cssText='flex:1;color:var(--gold)';r.appendChild(nm);const b=el('button','bb','改名字');b.type='button';b.style.cssText='background:#1b5e20;border-color:#4caf50;color:#fff';b.onclick=openRename;r.appendChild(b);box.appendChild(r);}
-  act(NET.on?'多人連線（'+(NET.mode==='host'?'房號 '+NET.code:'在朋友的農場')+'）':'多人連線（邀請朋友來玩）','bp',()=>{closeOm();openNetPanel();});
-  act('重看新手教學','bp',()=>{closeOm();startTutorial();});
-  const svb=act('立刻存檔','bp',()=>{saveGame();sfx('coin');svb.textContent='✔ 存檔完成！';svb.style.background='#2e7d32';svb.style.borderColor='#a5d6a7';setTimeout(()=>{if(svb.isConnected){svb.textContent='立刻存檔';svb.style.background='';svb.style.borderColor='';}},1800);msg('存檔完成！\n遊戲也會每隔幾秒自動存檔');});
-  if(NET.mode!=='guest')act('搬家用存檔碼（換手機、換瀏覽器）','bp',()=>openSaveCode());
-  if(NET.mode!=='guest')act('重新開始遊戲','bc',()=>{confirmRestart('第 '+G.day+' 天・'+G.gold+'G',()=>{try{localStorage.removeItem(SAVE_KEY);}catch(e){}started=false;location.reload();});});
-  act('關閉','bc',closeOm);
-  {const c=el('div','qhint','版本 v'+GAME_VER+'（'+GAME_DATE+'）\n人物素材：Farming RPG Character by CrowCatcher');c.style.cssText='text-align:center;margin-top:10px;white-space:pre-line;line-height:1.8';box.appendChild(c);}
+// ===== 設定選單：聲音／遊戲／多人／存檔 四個分頁 =====
+let SETTAB='snd',LAST_SAVE=0;
+const SET_TABS=[['snd','聲音',['....X.....','...XX..X..','XXXXX...X.','XXXXX.X.X.','XXXXX.X.X.','XXXXX...X.','...XX..X..','....X.....']],
+ ['game','遊戲',['..XXXXXX..','.XXXXXXXX.','XX.XXXX.XX','X...XXXXXX','XX.XXXX.XX','XXXXXXXXXX','XXX....XXX','.X......X.']],
+ ['net','多人',['..XX......','.XXXX.XX..','.XXXX.XXX.','..XX..XX..','.XXXX.....','XXXXXX.XX.','XXXXXX.XXX','XXXXXX.XXX']],
+ ['save','存檔',['XXXXXXXXX.','XX.....XXX','XX.....XXX','XXXXXXXXXX','XXXXXXXXXX','XX......XX','XX......XX','XXXXXXXXXX']]];
+// 五格音量：[記憶用的名字, 每一格的值, 讀目前值, 套用]
+const VOLS=[['整體音量','farm-vol',[.2,.35,.5,.7,.9],1,()=>SND.vol||.9,v=>{SND.vol=v;if(SND.master&&SND.on)SND.master.gain.value=v;}],
+ ['背景音樂','farm-mus',[0,.3,.6,1,1.35,1.7],0,()=>SND.musV,v=>{SND.musV=v;if(SND.musOut)SND.musOut.gain.value=v;}],
+ ['環境音','farm-amb',[0,.35,.7,1.05,1.4,1.8],0,()=>SND.ambV,v=>{SND.ambV=v;if(SND.amb)SND.amb.gain.value=v;}],
+ ['音效','farm-sfx',[0,.3,.6,.9,1.2,1.5],0,()=>SND.sfxV,v=>{SND.sfxV=v;if(SND.sfx)SND.sfx.gain.value=v;}]];
+function volRow(box,[name,key,lv,min,get,put]){
+  const r=el('div','volr'),near=()=>{const c=get();let b=0;lv.forEach((v,i)=>{if(Math.abs(v-c)<Math.abs(lv[b]-c))b=i;});return b+min;};
+  const mk=(t,al)=>{const b=el('button','volb',t);b.type='button';b.setAttribute('aria-label',name+al);return b;},dn=mk('－','調小'),up=mk('＋','調大'),bars=el('div','vbars'),seg=[];
+  const draw=()=>{const n=near();seg.forEach((s,i)=>s.classList.toggle('on',i<n));dn.disabled=n<=min;up.disabled=n>=5;r.classList.toggle('mute',n===0);bars.setAttribute('aria-label',name+' '+n+' / 5');};
+  const to=n=>{n=Math.max(min,Math.min(5,n));put(lv[n-min]);try{localStorage.setItem(key,lv[n-min]);}catch(e){}draw();if(name==='音效'||name==='整體音量')sfx('coin');};
+  for(let i=1;i<=5;i++){const s=el('i');s.onclick=()=>to(i);seg.push(s);bars.appendChild(s);}
+  dn.onclick=()=>to(near()-1);up.onclick=()=>to(near()+1);r.appendChild(el('div','voln',name));r.appendChild(dn);r.appendChild(bars);r.appendChild(up);draw();box.appendChild(r);}
+function openSettings(tab){if(G.ph!=='play'&&G.ph!=='market')return;clearPath();G.ph='market';if(typeof tab==='string')SETTAB=tab;
+  const box=document.getElementById('mbox');box.innerHTML='';
+  const hd=el('div','sethd');hd.appendChild(el('div',null,'設定'));const x=el('button','setx','✕');x.type='button';x.setAttribute('aria-label','關閉設定');x.onclick=closeOm;hd.appendChild(x);box.appendChild(hd);
+  const tb=el('div','settabs');for(const[k,n,art]of SET_TABS){const b=el('button',k===SETTAB?'act':'');b.type='button';b.setAttribute('aria-pressed',k===SETTAB);const c=document.createElement('canvas');c.width=10;c.height=8;const q=c.getContext('2d');q.fillStyle=k===SETTAB?'#f9c74f':'#bba98c';art.forEach((l,y)=>{for(let a=0;a<l.length;a++)if(l[a]==='X')q.fillRect(a,y,1,1);});b.appendChild(c);b.appendChild(el('span',null,n));b.onclick=()=>{sfx('click');openSettings(k);};tb.appendChild(b);}box.appendChild(tb);
+  const pg=el('div','setpg');box.appendChild(pg);
+  const act=(label,cls,fn)=>{const b=el('button',cls,label);b.type='button';b.onclick=fn;pg.appendChild(b);return b;},note=t=>pg.appendChild(el('div','setnote',t));
+  if(SETTAB==='snd'){
+    const r=el('div','volr');r.appendChild(el('div','voln','聲音'));const sw=el('button','setsw'+(SND.on?' on':''),SND.on?'開啟':'關閉');sw.type='button';sw.setAttribute('aria-pressed',SND.on);sw.onclick=()=>{toggleSound();sfx('coin');openSettings();};r.appendChild(sw);pg.appendChild(r);
+    const g=el('div','vols'+(SND.on?'':' voff'));for(const v of VOLS)volRow(g,v);pg.appendChild(g);note('環境音：海浪、雨、風、打雷\n音效：收成、金幣、腳步、動物叫聲');
+  }else if(SETTAB==='game'){
+    const r=el('div','setr');r.appendChild(el('div','setl','名字'));const nm=el('span','setnm',G.pname||'小農夫');r.appendChild(nm);const b=el('button','bb','改名字');b.type='button';b.style.cssText='background:#1b5e20;border-color:#4caf50;color:#fff';b.onclick=openRename;r.appendChild(b);pg.appendChild(r);
+    setRow(pg,'日期顯示',[['season','春 5 日'],['day','第 5 天']],DATE_MODE,v=>{if(v!==DATE_MODE)toggleDate();});
+    setRow(pg,'通知停留',[[3000,'短'],[6000,'標準'],[10000,'長']],G.toastMs||6000,v=>{G.toastMs=v;try{localStorage.setItem('farm-toast',v);}catch(e){}});
+    act('重看新手教學','bp',()=>{closeOm();startTutorial();});
+  }else if(SETTAB==='net'){
+    if(!NET.on){note('開一個房間，把房號給朋友，\n朋友在開頭畫面按「和朋友一起玩」，\n就能來你的農場一起種田！\n\n最多 '+NET_MAX+' 個人，朋友的金幣和背包是各自的。');act('開房間','bp',()=>{closeOm();netHost();});}
+    else{const old=document.getElementById('netinfo');if(old)old.remove();const d=el('div','setnote');d.id='netinfo';pg.appendChild(d);netPanelRefresh();act(NET.mode==='host'?'關閉房間':'離開，回到自己的農場','bc',()=>{closeOm();netClose();});}
+  }else{
+    const d=LAST_SAVE?new Date(LAST_SAVE):null,info=()=>'第 '+G.day+' 天　'+G.gold+'G\n'+(d?'上次存檔 '+String(new Date(LAST_SAVE).getHours()).padStart(2,'0')+':'+String(new Date(LAST_SAVE).getMinutes()).padStart(2,'0'):'還沒存檔')+'\n遊戲會自動存檔';const nt=note(info());nt.classList.add('big');
+    const svb=act('立刻存檔','bp',()=>{saveGame();sfx('coin');nt.textContent=info();svb.textContent='存檔完成！';setTimeout(()=>{if(svb.isConnected)svb.textContent='立刻存檔';},1800);});
+    if(NET.mode!=='guest'){act('換手機、換瀏覽器（存檔碼）','bp',()=>openSaveCode());
+      const dz=el('div','setdz');dz.appendChild(el('div','setnote','重新開始會清除所有進度'));const b=el('button','bc','重新開始遊戲');b.type='button';b.onclick=()=>confirmRestart('第 '+G.day+' 天・'+G.gold+'G',()=>{try{localStorage.removeItem(SAVE_KEY);}catch(e){}started=false;location.reload();});dz.appendChild(b);pg.appendChild(dz);}
+    else note('你在朋友的農場，這裡存的是你自己的金幣和背包。');
+  }
+  box.appendChild(el('div','setft','版本 v'+GAME_VER+'（'+GAME_DATE+'）\n人物素材：Farming RPG Character by CrowCatcher'));
   document.getElementById('om').style.display='flex';}
-
 
 // ===== 砍樹與建造 =====
 const BUILDS={fence:{n:'木柵欄',cost:2,d:'圍出自己的小花園',t:T.WFENCE},pot:{n:'花盆',cost:3,d:'讓農場更漂亮',t:T.POT},scare:{n:'稻草人',cost:5,d:'附近作物有機會多收一個',t:T.SCARE},bench:{n:'木頭長椅',cost:6,d:'可以坐下來休息回體力',t:T.WBENCH},lamp:{n:'路燈',cost:6,d:'晚上會亮起來',t:T.LAMP},chest:{n:'木箱',cost:8,d:'放東西的倉庫（每個木箱分開放，每種最多 64 個）',t:T.WCHEST},qboard:{n:'委託告示板',cost:0,d:'村民的委託都貼在這裡',t:T.QBOARD,fixed:true},chalk:{n:'今日行情看板',cost:0,d:'看今天市集的熱門商品',t:T.CHALK,fixed:true},
@@ -4988,7 +5039,7 @@ function netPanelRefresh(){const d=document.getElementById('netinfo');if(!d||!NE
   d.innerHTML='';if(NET.mode==='host'){const c=el('div',null,NET.code);c.style.cssText='font-size:40px;letter-spacing:5px;color:var(--gold);text-align:center;margin:4px 0';d.appendChild(el('div',null,'房號（給朋友輸入）'));d.appendChild(c);}
   else d.appendChild(el('div',null,'在 '+(NET.hostName||'房主')+' 的農場'));d.appendChild(el('div',null,'\n現在在農場的人（'+ps.length+' / '+NET_MAX+'）：\n'+ps.join('\n')));}
 function openNetJoin(){const box=document.getElementById('dpbox');box.innerHTML='';DP=null;const t=el('div','dpn','和朋友一起玩');t.style.color='#9fe0ff';box.appendChild(t);
-  box.appendChild(el('div','dpd','請房主在遊戲裡打開「設定 → 多人連線 → 開房間」，\n再把 6 位數的房號告訴你。'));
+  box.appendChild(el('div','dpd','請房主在遊戲裡打開「設定 → 多人 → 開房間」，\n再把 6 位數的房號告訴你。'));
   const inp=document.createElement('input');inp.type='tel';inp.inputMode='numeric';inp.maxLength=6;inp.placeholder='房號';inp.id='netcode';inp.style.cssText='font-family:var(--font-ui);font-size:32px;letter-spacing:6px;width:230px;max-width:100%;box-sizing:border-box;text-align:center;margin:8px auto;display:block;background:#120c04;color:var(--gold);border:2px solid var(--gold);padding:6px';box.appendChild(inp);
   const b=el('button','bp','加入');b.type='button';b.onclick=()=>{const v=inp.value.replace(/\D/g,'');if(v.length!==6){msg('房號是 6 位數喔！');inp.focus();return;}netJoin(v);};box.appendChild(b);
   const c=el('button','bc','返回');c.type='button';c.onclick=()=>{document.getElementById('dp').style.display='none';};box.appendChild(c);
