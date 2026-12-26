@@ -5,7 +5,7 @@
     "rooms": {
       "$code": {
         ".read": "auth != null && (data.child('meta/host').val() === auth.uid || data.child('mem').child(auth.uid).exists())",
-        ".write": "auth != null && ((!data.exists() && newData.child('meta/host').val() === auth.uid) || data.child('meta/host').val() === auth.uid)",
+        ".write": "auth != null && ((!data.exists() && newData.child('meta/host').val() === auth.uid) || data.child('meta/host').val() === auth.uid) || (auth != null && !newData.exists() && data.child('meta/off').isNumber() && data.child('meta/off').val() < now - 600000)",
         ".validate": "$code.matches(/^[0-9]{6}$/) && newData.child('meta/host').isString()",
         "meta": {
           ".read": "auth != null"
@@ -19,9 +19,15 @@
         "pl": {
           "$uid": {
             ".write": "auth != null && auth.uid === $uid && root.child('rooms').child($code).child('mem').child(auth.uid).exists()",
-            "n": { ".validate": "newData.isString() && newData.val().length <= 20" },
-            "e": { ".validate": "newData.isString() && newData.val().length <= 40" },
-            "lk": { ".validate": "newData.isString() && newData.val().length <= 2000" }
+            "n": {
+              ".validate": "newData.isString() && newData.val().length <= 20"
+            },
+            "e": {
+              ".validate": "newData.isString() && newData.val().length <= 40"
+            },
+            "lk": {
+              ".validate": "newData.isString() && newData.val().length <= 2000"
+            }
           }
         },
         "ed": {
@@ -45,6 +51,35 @@
               ".write": "auth != null && auth.uid === $uid && root.child('rooms').child($code).child('mem').child(auth.uid).exists()"
             }
           }
+        }
+      }
+    },
+    "saves": {
+      "$c": {
+        ".read": "auth != null",
+        ".write": "auth != null && (!data.exists() || data.child('own').val() === auth.uid) && (!newData.exists() || newData.child('own').val() === auth.uid)",
+        ".validate": "$c.matches(/^[A-HJ-NP-Z2-9]{12}$/) && newData.hasChildren(['own','ts','d','g','n','s'])",
+        "own": {
+          ".write": "auth != null && data.exists() && newData.val() === auth.uid",
+          ".validate": "newData.isString()"
+        },
+        "ts": {
+          ".validate": "newData.isNumber()"
+        },
+        "d": {
+          ".validate": "newData.isNumber()"
+        },
+        "g": {
+          ".validate": "newData.isNumber()"
+        },
+        "n": {
+          ".validate": "newData.isString() && newData.val().length <= 20"
+        },
+        "s": {
+          ".validate": "newData.isString() && newData.val().length <= 1000000"
+        },
+        "$other": {
+          ".validate": false
         }
       }
     }
