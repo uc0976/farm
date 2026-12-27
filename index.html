@@ -6962,12 +6962,14 @@ function mgField(P,gy,seed){const p=TPAL();mgSkyDay(P,gy);tHills(P,gy-6,30,.034,
 const mgWood=P=>{for(let y=0;y<150;y++)for(let x=0;x<160;x++)P.d(x,y,y%19===0?'#40260f':(x*3+(y>>1)*17)%53<3?'#523218':(x+y*31)%67===0?'#744a26':'#603c1e');};
 // 排球：旋轉的色片。小鐘和多人用黃藍，阿樂的特訓用黃白藍
 const VBC={Y:['#f6c62e','#ffe57a','#c98d18'],W:['#f4f1e8','#ffffff','#b9bccb'],B:['#3f74c8','#7aa8ea','#28509a']};
-function mgVB(P,r,cs){const c=(P.w-1)/2,T=Math.PI*2;for(let y=0;y<P.h;y++)for(let x=0;x<P.w;x++){const X=x-c,Y=y-c,d=Math.hypot(X,Y);if(d>r+.25)continue;
+function mgVB(P,r,cs){const c=(P.w-1)/2,T=Math.PI*2;for(let y=0;y<P.h;y++)for(let x=0;x<P.w;x++){const X=x-c,Y=y-c,d=Math.hypot(X,Y);if(d>r+.5)continue;
   const h=(Math.atan2(Y,X)+.4+.9*d/r+T*2)%T,k=Math.floor(h/(T/3)),s=Math.floor(d*Math.sin(Math.min(h-k*T/3,T/4))/(r*.45)),q=(X*.6+Y*.8)/r;P.d(x,y,VBC[cs[(k+s)%cs.length]][q<-.42?1:q>.5?2:0]);}}
-const mgBall=(k)=>k==='s'||k==='m'?mgSp('b'+k,9,9,P=>{P.o(4,4,2.9,2.9,k==='m'?['#f05890','#ffa8c8','#48b8f0']:['#e07830','#f8a860','#b05018']);if(k==='s')P.r(4,1,1,7,'#5c2810');else P.r(1,4,7,1,'#ffffff');}):
-  k==='M'?mgSp('bM',12,12,P=>{P.o(5.5,5.5,4.4,4.4,['#f05890','#ffa8c8','#48b8f0']);P.r(1,5,9,1,'#ffffff');P.r(5,1,1,9,'#ffffff');}):
-  k==='b'?mgSp('bb',12,12,P=>{P.o(5.5,5.5,4.4,4.4,['#e07830','#f8a860','#b05018']);P.r(5,1,1,9,'#5c2810');P.r(1,5,9,1,'#5c2810');P.d(3,2,'#5c2810');P.d(2,3,'#5c2810');P.d(8,2,'#5c2810');P.d(9,3,'#5c2810');P.d(3,8,'#5c2810');P.d(8,8,'#5c2810');}):
-  k==='V'?mgSp('vb2',19,19,P=>mgVB(P,7.2,'YB')):k==='w'?mgSp('vb3',15,15,P=>mgVB(P,6,'YWB')):mgSp('vb',15,15,P=>mgVB(P,6,'YB'));
+// 籃球（b 大、s 小）和彩球（M 大、m 小）：先畫正圓再畫紋路，線不會凸出去
+function mgBB(P,r,C,l){const c=(P.w-1)/2;for(let y=0;y<P.h;y++)for(let x=0;x<P.w;x++){const X=x-c,Y=y-c;if(Math.hypot(X,Y)>r+.68)continue;const q=(X*.6+Y*.8)/r,a=Math.abs(X),b=Math.abs(Y);
+  P.d(x,y,!X||r>4&&!Y||(r>4&&C.length===3&&a===(b>3?2:3)&&b)?l:q<-.4?C[1]:q>.45?C[2]:C[0]);}}
+const mgBall=(k)=>k==='b'||k==='s'?mgSp('b'+k,k==='b'?13:9,k==='b'?13:9,P=>mgBB(P,k==='b'?5:3,['#e07830','#f8a860','#b05018'],'#5c2810')):
+  k==='M'||k==='m'?mgSp('b'+k,k==='M'?13:9,k==='M'?13:9,P=>mgBB(P,k==='M'?5:3,['#f05890','#ffa8c8','#48b8f0',0],'#ffffff')):
+  k==='V'?mgSp('vb2',19,19,P=>mgVB(P,7,'YB')):k==='w'?mgSp('vb3',15,15,P=>mgVB(P,6,'YWB')):mgSp('vb',15,15,P=>mgVB(P,6,'YB'));
 // 自己玩的小遊戲：側面看的球場。o 是球場往下移幾格，腳踩在 170 那條線
 function mgSolo(M,k){const h=M.cv.height,o=M.oy/2,key=k+season()+h;if(M._bk!==key){M._bk=key;const P=pxGrid(160,h/2),H=h/2,gy=o+58,p=mgField(P,gy,k==='bad'?2:k==='vol'?5:3),Y=v=>Math.round(o+v/2);
     if(o>30)tCloud(P,120,Math.round(gy*.42),.9);
