@@ -126,12 +126,13 @@ button.ibtn{display:flex!important;align-items:center;justify-content:center;gap
 #placebar{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));width:min(360px,calc(100% - 24px));background:rgba(20,12,4,.95);border:2px solid #6fdc74;padding:8px 12px 10px;z-index:24;color:var(--ink);pointer-events:auto}.stbtn{display:flex;flex-direction:column;gap:4px}.stbtn button{font-family:var(--font-ui);font-size:11px;padding:5px 8px;background:#1b4e6e;color:#fff;border:2px solid #4ab0e0;cursor:pointer;min-width:62px}.stbtn button:disabled{background:#1c1208;border-color:#4a3520;color:#666;cursor:default}
 .pbbtn{display:flex;gap:8px;align-items:center;margin-top:6px}.pbbtn .tutok{margin-top:0;flex:1}
 #tut{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));width:min(360px,calc(100% - 24px));background:rgba(20,12,4,.95);border:2px solid #c8a050;padding:8px 12px 10px;z-index:24;color:var(--ink);pointer-events:auto}
-#tut.done{border-color:#6fdc74}
+#tut{display:grid;grid-template-columns:72px minmax(0,1fr);gap:4px 12px;--fl:#fbf0d0;--bd:#8a5a30;background:#fbf0d0;border-color:#8a5a30;color:#4a2c14;padding:12px}#tut[hidden]{display:none}#tut .rqf{margin:0;width:68px;height:68px}#tut .tuth{color:#4a2c14;margin:0 0 2px}.tutn{font-size:22px;line-height:1.3}#tut .tutsk{color:#6a4c2c;background:none;border-color:#a88858;align-self:flex-start;min-height:30px;padding:0 10px}#tut .tutt{line-height:1.6}#tut .tutok{grid-column:1/-1;margin-top:4px}
+.tuts{display:flex;align-items:center;gap:6px;font-size:11px;line-height:1.5;padding:2px 0;color:#a08860}.tuts i{font-style:normal;width:16px;height:16px;line-height:16px;text-align:center;background:#d0b888;color:#fff;flex:none}.tuts.on{color:#4a2c14}.tuts.on i{background:#d07820}.tuts.ok i{background:#4c9a48}.tutd{grid-column:1/-1;display:flex;gap:4px;margin-top:4px}.tutd i{flex:1;height:6px;background:#dcc698}.tutd i.ok{background:#58b858}.tutd i.on{background:#e89030}
+#tut.done{--bd:#4c9a48}
 .tuth{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--gold);margin-bottom:4px}
 .tutsk{font-family:var(--font-ui);font-size:11px;color:#bbb;background:none;border:1px solid #666;padding:2px 8px;cursor:pointer}
 .tutok{display:block;width:100%;margin-top:8px;font-family:var(--font-ui);font-size:11px;padding:8px;background:#1b5e20;color:#fff;border:2px solid #4caf50;cursor:pointer}
 .tutt{font-size:11px;line-height:1.8;white-space:pre-line}
-#tut.done .tutt{color:#6fdc74}
 @keyframes tutpulse{0%,100%{border-color:#f9c74f;box-shadow:0 0 0 0 rgba(249,199,79,.0)}50%{border-color:#fff3b0;box-shadow:0 0 0 3px rgba(249,199,79,.55)}}
 .ts.tuthl{animation:tutpulse 1s steps(2) infinite;border-color:#f9c74f}
 .lookhead{position:sticky;top:-18px;background:var(--panel);z-index:3;margin:-18px -16px 6px;padding:18px 16px 8px;border-bottom:2px solid #4a3520}
@@ -202,7 +203,7 @@ button.ibtn{display:flex!important;align-items:center;justify-content:center;gap
 .mgscore{font-size:22px;color:#fff;text-align:center;min-height:28px;line-height:28px}
 .mgx{font-family:var(--font-ui);font-size:22px;color:#fff;background:#3b0000;border:2px solid #c0392b;padding:8px 14px;min-height:52px;cursor:pointer}
 .sttile .tq.full{color:#ff8a80}.qhint.bagfull{color:#ff8a80}
-.mgtl{position:absolute;pointer-events:none;overflow:hidden}.mgtl>div{position:absolute;transform:translate(-50%,-50%);background:rgba(26,14,6,.88);font-family:var(--font-ui);font-size:11px;line-height:13px;padding:3px 7px;white-space:nowrap;clip-path:polygon(2px 0,calc(100% - 2px) 0,100% 2px,100% calc(100% - 2px),calc(100% - 2px) 100%,2px 100%,0 calc(100% - 2px),0 2px)}.mgtl>div.pl{background:none;padding:0}.mgtl>div.big{font-size:22px;line-height:26px;padding:6px 14px;color:#f9c74f}
+.mgtl{position:absolute;pointer-events:none;overflow:hidden}.mgtl>div{position:absolute;transform:translate(-50%,-50%);background:rgba(26,14,6,.88);font-family:var(--font-ui);font-size:11px;line-height:13px;padding:3px 7px;white-space:nowrap;clip-path:polygon(2px 0,calc(100% - 2px) 0,100% 2px,100% calc(100% - 2px),calc(100% - 2px) 100%,2px 100%,0 calc(100% - 2px),0 2px)}.mgtl>div.pl{background:none;padding:0}.mgtl>div.wr{white-space:normal;width:74%;font-size:var(--fs);line-height:1.5}.mgtl>div.big{font-size:22px;line-height:26px;padding:6px 14px;color:#f9c74f}
 .mgcv{width:100%;flex:1 1 auto;min-height:0;object-fit:contain;image-rendering:pixelated;touch-action:none;display:block}
 .mginfo{font-size:11px;white-space:pre-line;min-height:52px;text-align:center}
 .mghit{font-size:22px!important;padding:18px!important;min-height:76px;margin:0!important}
@@ -217,7 +218,7 @@ button.ibtn{display:flex!important;align-items:center;justify-content:center;gap
 /* 全遊戲按鈕共用一種字級 --fs（約 16px，依螢幕取像素字最清楚的大小）；物品格和下方工具列的小標籤維持 11px */
 :root{--fs:16px}
 .setpg .bp,.setpg .bc,.setpg .bb,.setsw{font-weight:700!important}.ccard,.accard{text-wrap:balance}
-.tuton #netemo{bottom:calc(env(safe-area-inset-bottom) + 230px)}
+.tuton #netemo{bottom:calc(env(safe-area-inset-bottom,0px) + 96px + var(--tuth,134px))}
 .bc,.bp,.bb,.bg,.tutok,.tutsk,.bagtabs button,.tab,.settabs button,.setg button,.setsw,.qopt,#st-go,#st-mp,#st-cloud,#st-new,#rshold,.mgx,.mghit,.shopcard button,.stbtn button,.qb.s,.ccard,.accard,.setpg .setl,.voln,.setnm,.setnote.big{font-size:var(--fs)!important;line-height:1.3}
 .ob input,.ob textarea,.nameinp,.hikeart,.qfb,.pxcv,.ob canvas[style*="border"]{clip-path:polygon(2px 0,calc(100% - 2px) 0,calc(100% - 2px) 2px,100% 2px,100% calc(100% - 2px),calc(100% - 2px) calc(100% - 2px),calc(100% - 2px) 100%,2px 100%,2px calc(100% - 2px),0 calc(100% - 2px),0 2px,2px 2px)}
 .ob{--u:3px;--bd:#c8a050;--fl:var(--panel)}
@@ -2205,7 +2206,7 @@ function drawHintLabel(text,x,y){
 
 function getFacing(){const tx=Math.floor(G.px/TILE),ty=Math.floor(G.py/TILE);return G.dir==='up'?[tx,ty-1]:G.dir==='down'?[tx,ty+1]:G.dir==='left'?[tx-1,ty]:[tx+1,ty];}
 function npcAtTile(x,y){return NPCS.find(n=>!n.away&&(n.id!=='clerk'||!isInStore(n))&&Math.floor(n.x/TILE)===x&&Math.floor(n.y/TILE)===y);}
-function getHint(tx,ty){if(tx<0||ty<0||tx>=MW||ty>=MH)return null;const n=npcAtTile(tx,ty);if(n)return n.hint;{const f=getFacing(),a=f[0]===tx&&f[1]===ty&&!isWalk(tx,ty)?ranchNear():null;if(a)return'摸摸'+RCH_N[a.type].replace('牧場的','');}if(bikeAt(tx,ty))return'阿辰的公路車';if(tx>=RX){const rt=G.map[ty][tx];if(rt===T.IFURN){const bd=buildAt(tx,ty);return bd?BUILDS[bd.k].n:null;}if(rt===T.IW||rt===T.IF||rt===T.IDOOR||(rt===T.HF&&!buildAt(tx,ty)))return null;}if(tx>=VX){const vt=G.map[ty][tx];if(vt===T.COURT){const c=courtAt(tx,ty);if(c)return c.n;}if(vt===T.VB){const h=houseAt(tx,ty);if(h)return VHOUSE_N[h];}if(vt===T.VDECO){const lx=tx-VX;if(VLAMPS.some(([a,b])=>a===lx&&b===ty))return null;return'看看';}}const t=G.map[ty][tx],c=G.cr[ty][tx],tool=TOOLS[G.tool].id;if(t===T.TREE&&tool==='axe')return'砍樹';if(t===T.STUMP)return tool==='axe'?'挖樹根':'樹墩';{const bd=buildAt(tx,ty);if(bd)return BUILDS[bd.k].n;}if(t===T.SHELF)return'看書';if(t===T.BD||t===T.BD2)return'睡覺';if(t===T.SC)return'和老闆對話';if(t===T.HOTF)return'熟食櫃台';if(t===T.FRIDGE)return'飲料櫃';if(t===T.SEEDC)return'種子農具櫃台';if(t===T.CH)return'出貨';if(t===T.TROUGH)return'餵飼料';if(t===T.TABLE)return'圖鑑';if(t===T.WARDROBE)return'衣櫃';if(t===T.BENCH)return tool==='axe'?'長椅':'坐下';if(t===T.LAMP)return'路燈';if(t===T.SPROUT)return'樹苗';if(t===T.VEND)return'販賣機';if(t===T.RCNT)return'牧場櫃台';if(t===T.TENT)return'帳篷';if(t===T.FIRE)return'營火';if(t===T.CTABLE)return'露營桌';if(t===T.STOVE)return'煮飯';if(t===T.WELL&&tool==='water')return G.water<G.maxWater?'裝水':'水桶已滿';if(t===T.STALL)return'擺攤';if(t===T.SEA&&tool==='rod')return'釣魚';if(t===T.CHALK)return'今日行情';if(t===T.QBOARD)return'看委託';if(t===T.D&&tool==='hoe')return'翻土';if((t===T.TI||t===T.WA)&&c&&tool==='hoe')return'鏟起';if((t===T.TI||t===T.WA)&&!!CROPS[tool]&&!c)return'播種';if((t===T.TI||t===T.WA)&&tool==='water'&&c&&!c.watered)return'澆水';if(c&&c.stage===3&&tool==='basket')return'收穫';return null;}
+function getHint(tx,ty){if(tx<0||ty<0||tx>=MW||ty>=MH)return null;const n=npcAtTile(tx,ty);if(n)return n.hint;{const f=getFacing(),a=f[0]===tx&&f[1]===ty&&!isWalk(tx,ty)?ranchNear():null;if(a)return'摸摸'+RCH_N[a.type].replace('牧場的','');}if(bikeAt(tx,ty))return'阿辰的公路車';if(tx>=RX){const rt=G.map[ty][tx];if(rt===T.IFURN){const bd=buildAt(tx,ty);return bd?BUILDS[bd.k].n:null;}if(rt===T.IW||rt===T.IF||rt===T.IDOOR||(rt===T.HF&&!buildAt(tx,ty)))return null;}if(tx>=VX){const vt=G.map[ty][tx];if(vt===T.COURT){const c=courtAt(tx,ty);if(c)return c.n;}if(vt===T.VB){const h=houseAt(tx,ty);if(h)return VHOUSE_N[h];}if(vt===T.VDECO){const lx=tx-VX;if(VLAMPS.some(([a,b])=>a===lx&&b===ty))return null;return'看看';}}const t=G.map[ty][tx],c=G.cr[ty][tx],tool=TOOLS[G.tool].id;if(t===T.TREE&&tool==='axe')return'砍樹';if(t===T.STUMP)return tool==='axe'?'挖樹根':'樹墩';{const bd=buildAt(tx,ty);if(bd)return BUILDS[bd.k].n;}if(t===T.SHELF)return'看書';if(t===T.BD||t===T.BD2)return'睡覺';if(t===T.SC)return'和老闆對話';if(t===T.HOTF)return'熟食櫃台';if(t===T.FRIDGE)return'飲料櫃';if(t===T.SEEDC)return'種子農具櫃台';if(t===T.CH)return'出貨';if(t===T.TROUGH)return'餵飼料';if(t===T.TABLE)return'圖鑑';if(t===T.WARDROBE)return'衣櫃';if(t===T.BENCH)return tool==='axe'?'長椅':'坐下';if(t===T.LAMP)return'路燈';if(t===T.SPROUT)return'樹苗';if(t===T.VEND)return'販賣機';if(t===T.RCNT)return'牧場櫃台';if(t===T.TENT)return'帳篷';if(t===T.FIRE)return'營火';if(t===T.CTABLE)return'露營桌';if(t===T.STOVE)return'煮飯';if(t===T.WELL&&tool==='water')return G.water<G.maxWater?'裝水':'水桶已滿';if(t===T.STALL)return'擺攤';if(t===T.SEA&&tool==='rod')return'釣魚';if(t===T.CHALK)return'今日行情';if(t===T.QBOARD)return'看委託';if(t===T.D&&tool==='hoe')return'翻土';if((t===T.TI||t===T.WA)&&c&&tool==='hoe')return'鏟起';if((t===T.TI||t===T.WA)&&!!CROPS[tool]&&!c)return'播種';if((t===T.TI||t===T.WA)&&tool==='water'&&c&&!c.watered)return'澆水';if(c&&c.stage>=3&&tool==='hand')return'收穫';return null;}
 function getNearbyAnimal(){let cl=null,cd=TILE*2.2;for(const a of G.animals){const d=Math.hypot(a.x-G.px,a.y-G.py);if(d<cd){cl=a;cd=d;}}return cl;}
 
 function render(){
@@ -2254,7 +2255,7 @@ function render(){
   drawCloudShade();if(!FLY.kind||FLY.kind!=='bug')drawFloaters();
   drawTint();if(FLY.kind==='bug')drawFloaters();drawFestSky();drawFestDeco();drawFestSay();
   drawRain();
-  drawTips();
+  drawTips();drawTutArrow();
   if(G.zfade>0){ctx.fillStyle=`rgba(10,6,2,${Math.min(1,G.zfade).toFixed(2)})`;ctx.fillRect(0,0,W2,H2);G.zfade-=.05;}
   const nearA=getNearbyAnimal();
   if(nearA){drawAnimalPanel(nearA);}
@@ -2879,7 +2880,7 @@ function useTool(){if(G.ph!=='play'||G.act)return;const[fx,fy]=getFacing();if(fx
   if(tool==='water'&&t===T.SEA){msg('海水太鹹了，不能拿來澆菜！\n去農場的水井裝水吧。');return;}
   if(tool==='water'&&t===T.WELL){if(G.water>=G.maxWater){msg('水桶已裝滿！\n（'+G.maxWater+'/'+G.maxWater+'）');return;}G.water=G.maxWater;playAct('water');sfx('water');msg('水桶裝滿了！\n可以澆灌 '+G.maxWater+' 格作物。');updTB();return;}
   if(G.en<=0){msg('體力耗盡！\n去睡覺恢復體力吧。');return;}
-  if(tool==='hand'){const na=getNearbyAnimal();if(na){interactAnimal(na);return;}if(!c){msg(t===T.TI||t===T.WA?'這格還沒有種東西。':'這裡沒有可以拿的東西。');return;}if(c.stage<3){msg('還沒成熟！再等幾天。');return;}if(c.type!=='grass'&&bagRoom('hv',c.type)<1){bagFullMsg();return;}if(c.type==='grass')G.hay+=3;else{G.hv[c.type]++;seen('crops',c.type);if(nearScare(fx,fy)&&Math.random()<.25){G.hv[c.type]++;setTimeout(()=>msg('稻草人保佑！'+CROPS[c.type].n+'多收了一個'),300);}}tutEvent('harvest');G.stats.harvest++;bump(G.today.harv,c.type==='grass'?'hay':c.type,c.type==='grass'?3:1);sfx('harvest');if(c.type==='grass'){c.stage=1;c.daysLeft=1;spendE(1);msg('割了牧草，牧草 +3！\n根還在，兩天後又能再割');}else{G.cr[fy][fx]=null;G.map[fy][fx]=T.TI;spendE(1);msg('收穫'+CROPS[c.type].n+'！');}updTB();return;}
+  if(tool==='hand'){const na=c&&c.stage>=3?null:getNearbyAnimal();if(na){interactAnimal(na);return;}if(!c){msg(t===T.TI||t===T.WA?'這格還沒有種東西。':'這裡沒有可以拿的東西。');return;}if(c.stage<3){msg('還沒成熟！再等幾天。');return;}if(c.type!=='grass'&&bagRoom('hv',c.type)<1){bagFullMsg();return;}if(c.type==='grass')G.hay+=3;else{G.hv[c.type]++;seen('crops',c.type);if(nearScare(fx,fy)&&Math.random()<.25){G.hv[c.type]++;setTimeout(()=>msg('稻草人保佑！'+CROPS[c.type].n+'多收了一個'),300);}}tutEvent('harvest');G.stats.harvest++;bump(G.today.harv,c.type==='grass'?'hay':c.type,c.type==='grass'?3:1);sfx('harvest');if(c.type==='grass'){c.stage=1;c.daysLeft=1;spendE(1);msg('割了牧草，牧草 +3！\n根還在，兩天後又能再割');}else{G.cr[fy][fx]=null;G.map[fy][fx]=T.TI;spendE(1);msg('收穫'+CROPS[c.type].n+'！');}updTB();return;}
   if(tool==='hoe'&&(t===T.TI||t===T.WA)&&c){if(G.digArm&&G.digArm[0]===fx&&G.digArm[1]===fy&&frameCount-G.digArm[2]<300){G.digArm=null;G.cr[fy][fx]=null;G.map[fy][fx]=T.D;if(G.tdays)delete G.tdays[fx+','+fy];G.seeds[c.type]=(G.seeds[c.type]||0)+1;playAct('hoe');sfx('hoe');buildTools();updTB();msg('把'+CROPS[c.type].n+'鏟起來了\n種子 ×1 已經放回物品欄\n這格變回泥土，要再翻土才能種');saveGame();}else{G.digArm=[fx,fy,frameCount];msg('這裡種了'+CROPS[c.type].n+'。\n再用鋤頭點一次，就會鏟起來並歸還種子');}return;}
   if(tool==='hoe'){if(t!==T.D){msg('只能在農地使用鋤頭！');return;}const cs=toolArea(fx,fy,tlv('hoe')).filter(([x,y],i)=>!i||(G.map[y][x]===T.D&&!(G.cr[y]&&G.cr[y][x])&&!buildAt(x,y)));playAct('hoe');sfx('hoe');for(const[x,y]of cs){G.map[y][x]=T.TI;if(G.tdays)delete G.tdays[x+','+y];}spendE(1+cs.length);msg(cs.length>1?'翻土完成！×'+cs.length+' 格':'翻土完成！');tutEvent('till');}
   else if(tool==='water'){if(G.water<=0){msg('水桶空了！\n去水井裝水。');return;}const cs=toolArea(fx,fy,tlv('water')).filter(([x,y])=>(G.map[y][x]===T.TI||G.map[y][x]===T.WA)&&G.cr[y][x]&&!G.cr[y][x].watered).slice(0,G.water);if(!cs.length){if(t!==T.TI&&t!==T.WA){msg('先翻土再澆水！');return;}if(!c){msg('先種下種子！');return;}msg('已澆過水了。');return;}playAct('water');sfx('water');for(const[x,y]of cs){G.cr[y][x].watered=true;G.map[y][x]=T.WA;}G.water-=cs.length;spendE(1+cs.length);if(G.water<=0)msg('水桶的水用完了！\n去水井裝水吧。');else if(cs.length>1)msg('澆了 '+cs.length+' 格！');updTB();tutEvent('water');}
@@ -5602,16 +5603,33 @@ function openLook(mode){if(mode)LOOKMODE=mode;G.look=normLook(G.look||{});if(!G.
 function openWardrobe(){LOOKTAB='wear';LOOKTMP=null;openLook.reset=1;openLook('wardrobe');}
 // ===== 新手教學 =====
 const TUT=[
- {k:'walk',t:'點一下地面，人物就會走過去。\n點農地、水井、床、攤位，會走過去直接使用。'},
- {k:'harvest',tool:'hand',t:'田裡已經有一排成熟的蘿蔔了！\n選物品欄的「手」，點成熟的作物收成。'},
- {k:'pickup',t:'路邊掉了一包種子（閃閃發亮的小袋子），\n走過去碰到就會自動撿起來。'},
- {k:'collect',t:'雞舍裡的雞下蛋了！\n走過去點那隻雞，按「收集」就能拿到雞蛋。'},
- {k:'till',tool:'hoe',t:'選下方物品欄的「鋤頭」，\n再點農場裡咖啡色的農地翻土。'},
- {k:'plant',tool:'seed',t:'選物品欄的「種子」，\n點剛翻好的土把種子種下去。'},
- {k:'water',tool:'water',t:'選「水壺」，點剛種下的種子澆水。\n水用完了要去水井裝。'},
- {k:'bag',tool:'bag',t:'點物品欄最右邊的「背包」，看看你帶了什麼。\n肚子餓了在背包裡吃東西，家裡的爐子可以煮飯。'},
- {k:'talk',t:'點村民就能聊天。往右走是市集和村子，\n收成可以擺攤賣；找阿方答題還有獎勵！'},
- {k:'ok',btn:'我知道了，開始種田！',t:'最後提醒：晚上記得回家點「床」睡覺，\n有澆水的作物隔天就會長大。太晚不睡會累倒喔！'}];
+ {k:'walk',n:'走走看',t:'嗨，我是小丁！點一下地面，\n你就會走過去喔。'},
+ {k:'harvest',n:'收成蘿蔔',tool:'hand',tn:'手',t:'點成熟的蘿蔔'},
+ {k:'pickup',n:'撿種子',t:'路邊有一包發亮的種子，\n走過去碰到就會撿起來。'},
+ {k:'collect',n:'收雞蛋',t:'雞下蛋了！點那隻雞，\n再按「收集」。'},
+ {k:'till',n:'翻土',tool:'hoe',tn:'鋤頭',t:'點咖啡色的農地'},
+ {k:'plant',n:'播種',tool:'seed',tn:'種子',t:'點翻好的土'},
+ {k:'water',n:'澆水',tool:'water',tn:'水壺',t:'點剛種下的種子'},
+ {k:'bag',n:'打開背包',tool:'bag',t:'點最右邊的「背包」。\n肚子餓了，也是從這裡拿東西吃。'},
+ {k:'talk',n:'認識鄰居',t:'點村民就能聊天。\n往右邊走就是市集和村子。'},
+ {k:'ok',n:'都學會了！',btn:'開始種田！',t:'有澆水的作物，睡一覺就會長大。\n晚上記得回家點「床」睡覺喔！\n市集可以擺攤，公布欄有村民的委託，\n海邊還能找海伯學釣魚。'}];
+// 現在這一步要去哪裡：回傳世界座標，畫面上會有箭頭指著
+function tutSpot(){const S=TUT[G.tut];if(!S||G.tutDoneT||zoneOf(G.px)===2)return null;const near=f=>{let b=null,bd=1e9;for(let y=0;y<MH;y++)for(let x=0;x<FARMW;x++)if(f(x,y)){const d=Math.hypot((x+.5)*TILE-G.px,(y+.5)*TILE-G.py);if(d<bd){bd=d;b=[(x+.5)*TILE,y*TILE+4];}}return b;},soil=(x,y)=>G.map[y][x]===T.TI||G.map[y][x]===T.WA,cr=(x,y)=>G.cr[y]&&G.cr[y][x];
+  if(S.k==='harvest')return near((x,y)=>cr(x,y)&&cr(x,y).stage>=3);
+  if(S.k==='pickup'){const d=G.drops.find(d=>d.tut)||G.drops[0];return d?[d.x,d.y-14]:null;}
+  if(S.k==='collect'){const a=G.animals.find(a=>a.readyProduct);return a?[a.x,a.y-40]:null;}
+  if(S.k==='till')return near((x,y)=>G.map[y][x]===T.D&&!buildAt(x,y));
+  if(S.k==='plant')return near((x,y)=>soil(x,y)&&!cr(x,y));
+  if(S.k==='water')return G.water<=0?near((x,y)=>G.map[y][x]===T.WELL):near((x,y)=>soil(x,y)&&cr(x,y)&&!cr(x,y).watered&&cr(x,y).stage<3);
+  if(S.k==='talk'){const L=NPCS.filter(n=>!n.away&&n.x<RX*TILE&&!isInStore(n)).sort((a,b)=>Math.hypot(a.x-G.px,a.y-G.py)-Math.hypot(b.x-G.px,b.y-G.py));return L[0]?[L[0].x,L[0].y-52]:null;}
+  return null;}
+let TUTP=null;
+function drawTutArrow(){if(G.tut==null||G.tut<0||G.festOn)return;if(!TUTP||frameCount%15===0||TUTP.k!==G.tut+'|'+G.tutDoneT)TUTP={k:G.tut+'|'+G.tutDoneT,p:tutSpot()};const p=TUTP.p;if(!p)return;
+  const[th,bh]=HUDH||[44,72],bx=document.getElementById('tut'),tb=bx&&!bx.hidden?(bx.offsetHeight+16)/Z:0,X=p[0]-cam.x,Y=p[1]-cam.y,x0=20,x1=W2-20,y0=th+20,y1=H2-bh-tb-12,off=X<x0||X>x1||Y<y0||Y>y1+20;
+  const bob=Math.round(Math.abs(Math.sin(frameCount*.09))*4)*2,cx=Math.max(x0,Math.min(x1,X)),cy=Math.max(y0,Math.min(y1,Y));
+  let d=0;if(off){const dx=X-cx,dy=Y-cy;d=Math.abs(dx)>=Math.abs(dy)?(dx>0?3:1):(dy>0?0:2);}
+  const M=['...#####...','...#yyw#...','...#yyw#...','...#yyw#...','####yyw####','#yyyyyyyyy#','.#yyyyyyy#.','..#yyyyy#..','...#yyy#...','....#y#....','.....#.....'],C={'#':'#4a2c14',y:'#ffd040',w:'#fff4b0'};
+  ctx.save();ctx.translate(Math.round(cx),Math.round(cy));ctx.rotate(d*Math.PI/2);ctx.translate(-11,-24-bob);M.forEach((r,j)=>[...r].forEach((q,i)=>{if(C[q]){ctx.fillStyle=C[q];ctx.fillRect(i*2,j*2,2,2);}}));ctx.restore();}
 function startTutorial(fresh){G.tut=0;G.tutPos=null;G.tutDoneT=0;
   {for(let x=10;x<=12;x++){if(!G.cr[7][x]){G.map[7][x]=T.TI;G.cr[7][x]={type:'turnip',stage:3,watered:false,daysLeft:1};}}
    if(!G.drops.some(d=>d.tut))G.drops.push({x:8.5*TILE,y:10.4*TILE,crop:'potato',qty:2,tut:true});
@@ -5624,10 +5642,15 @@ function updTut(){let w=document.getElementById('tut');const on=G.tut!=null&&G.t
   document.querySelectorAll('#tb .ts.tuthl').forEach(e=>e.classList.remove('tuthl'));
   if(!on){if(w)w.hidden=true;return;}
   if(!w){w=document.createElement('div');w.id='tut';document.getElementById('G').appendChild(w);}
-  w.hidden=false;w.innerHTML='';const S=TUT[G.tut];
-  const h=el('div','tuth');h.appendChild(el('span',null,'新手教學 '+(G.tut+1)+' / '+TUT.length));const sk=el('button','tutsk','略過');sk.type='button';sk.onclick=e=>{e.stopPropagation();G.tut=-1;updTut();msg('已略過新手教學\n之後可以在「設定」裡重看');saveGame();};h.appendChild(sk);w.appendChild(h);
-  w.appendChild(el('div','tutt',G.tutDoneT?'完成！':S.t));if(S.btn&&!G.tutDoneT){const ob=el('button','tutok',S.btn);ob.type='button';ob.onclick=e=>{e.stopPropagation();tutEvent(S.k);};w.appendChild(ob);}if(G.tutDoneT)w.classList.add('done');else w.classList.remove('done');
-  if(S.tool&&!G.tutDoneT){const i=TOOLS.findIndex(t=>S.tool==='seed'?!!CROPS[t.id]:t.id===S.tool);const el2=document.querySelectorAll('#tb .ts')[i];if(el2)el2.classList.add('tuthl');}}
+  w.hidden=false;w.innerHTML='';const S=TUT[G.tut],dn=!!G.tutDoneT,cur=TOOLS[G.tool]?TOOLS[G.tool].id:'',has=S.tool==='seed'?!!CROPS[cur]:cur===S.tool;w.classList.toggle('done',dn);
+  w.appendChild(porFace('yu',dn||S.k==='walk'||S.k==='ok'?1:0));const bd=el('div','tutb');w.appendChild(bd);
+  const h=el('div','tuth');h.appendChild(el('span','tutn',dn?'做得好！':S.n));const sk=el('button','tutsk','略過');sk.type='button';sk.onclick=e=>{e.stopPropagation();G.tut=-1;updTut();msg('已略過新手教學\n之後可以在「設定」裡重看');saveGame();};if(!S.btn)h.appendChild(sk);bd.appendChild(h);
+  if(S.tn){const row=(n,t,ok,on)=>{const r=el('div','tuts'+(ok?' ok':on?' on':''));r.appendChild(el('i',null,ok?'✓':n));r.appendChild(el('span',null,t));bd.appendChild(r);};const wl=S.k==='water'&&G.water<=0;row('1','選下面的「'+S.tn+'」',has||dn,!has);row('2',wl?'水用完了，先點水井裝水':S.t,dn,has);}
+  else bd.appendChild(el('div','tutt',S.t));
+  const ds=el('div','tutd');for(let i=0;i<TUT.length;i++)ds.appendChild(el('i',i<G.tut||i===G.tut&&dn?'ok':i===G.tut?'on':''));w.appendChild(ds);
+  if(S.btn&&!dn){const ob=el('button','tutok',S.btn);ob.type='button';ob.onclick=e=>{e.stopPropagation();tutEvent(S.k);};w.appendChild(ob);}
+  document.documentElement.style.setProperty('--tuth',w.offsetHeight+'px');
+  if(S.tool&&!has&&!dn){const i=TOOLS.findIndex(t=>S.tool==='seed'?!!CROPS[t.id]:t.id===S.tool);const el2=document.querySelectorAll('#tb .ts')[i];if(el2)el2.classList.add('tuthl');}}
 function openLog(){if(G.ph!=='play')return;clearPath();G.ph='market';G.logNew=false;updLogBtn();const seen=G.logSeen||0;G.logSeen=G.logSeq||0;const box=document.getElementById('mbox');box.innerHTML='';
   box.appendChild(el('div','ot','今天的通知'));const L=G.log||[];
   if(!L.length)box.appendChild(el('div','msgtxt','今天還沒有通知喔！'));
@@ -7339,7 +7362,7 @@ function mgPut(M,cv,cx,cy,flip){const X=M.x,w=cv.width*2,h=cv.height*2;X.save();
 function mgLayer(M){const L=el('div','mgtl');M.cv.parentNode.appendChild(L);M.lq=[];M.lt=L;}
 function mgLay(M){const L=M.lt,c=M.cv,Q=M.lq;if(!L)return;const H=c.height,s=Math.min(c.clientWidth/320,c.clientHeight/H),ox=(c.clientWidth-320*s)/2,oy=(c.clientHeight-H*s)/2,b=c.clientLeft||0;
   L.style.left=c.offsetLeft+b+'px';L.style.top=c.offsetTop+b+'px';L.style.width=c.clientWidth+'px';L.style.height=c.clientHeight+'px';while(L.children.length<Q.length)L.appendChild(document.createElement('div'));
-  for(let i=0;i<L.children.length;i++){const d=L.children[i],q=Q[i];if(!q){d.style.display='none';continue;}d.style.display='';if(d.textContent!==q[0])d.textContent=q[0];d.style.color=q[3]||'#fff';const k=(q[4]?'big':'')+(q[5]?' pl':'');if(d.className!==k)d.className=k;const hw=d.offsetWidth/2;d.style.left=Math.round(Math.max(hw+2,Math.min(c.clientWidth-hw-2,ox+q[1]*s)))+'px';d.style.top=Math.round(oy+q[2]*s)+'px';}
+  for(let i=0;i<L.children.length;i++){const d=L.children[i],q=Q[i];if(!q){d.style.display='none';continue;}d.style.display='';if(d.textContent!==q[0])d.textContent=q[0];d.style.color=q[3]||'#fff';const k=(q[4]?'big':'')+(q[5]?' pl':'')+(q[6]?' wr':'');if(d.className!==k)d.className=k;const hw=d.offsetWidth/2;d.style.left=Math.round(Math.max(hw+2,Math.min(c.clientWidth-hw-2,ox+q[1]*s)))+'px';d.style.top=Math.round(oy+q[2]*s)+'px';}
   Q.length=0;}
 function mgTag(M,t,cx,cy,col,sz){if(M.lq){M.lq.push([t,cx,cy,col,(sz||11)>14]);return;}const X=M.x;sz=sz||11;X.font=sz+'px Cubic11,"Noto Sans TC",sans-serif';const w=Math.ceil(X.measureText(t).width/2)*2+(sz>14?20:12),h=sz>14?32:18,x=Math.max(2,Math.min(M.W-w-2,Math.round((cx-w/2)/2)*2)),y=Math.round((cy-h/2)/2)*2;
   X.fillStyle='rgba(28,18,10,.84)';X.fillRect(x+2,y,w-4,h);X.fillRect(x,y+2,2,h-4);X.fillRect(x+w-2,y+2,2,h-4);X.textAlign='center';X.fillStyle=col||'#fff';X.fillText(t,x+w/2,y+(sz>14?24:13));X.textAlign='left';}
@@ -7712,7 +7735,7 @@ MG2G.quiz.draw=function(M,now){const{R,W}=M,g=M.g,ids=mgIds(g);
   const n=ids.length;ids.forEach((id,i)=>{const x=W-34-(n-1-i)*58,me=id===NET.uid,on=me&&M.ans!=null;mgMe(M,id,x,278-(me&&ok?Math.round(Math.abs(Math.sin(M.f*.2))*4)*2:0));mgPut(M,mgSp('desk'+(on?ok?1:2:0),26,20,P=>{fbx(P,1,4,24,15,['#4878b8','#80a8e0','#30548c']);P.r(3,1,20,3,'#e8dcc4');P.o(12.5,11,3.4,3.4,on?(ok?['#8cf060','#e0ffc0','#50a838']:['#f05848','#ffa898','#a83428']):['#f0d060','#fff4b0','#b89030']);}),x,282);mgNm(M,id,x,210);});
   if(!q){mgTag(M,'答完了！等其他人……',W/2,116,'#fff',22);return;}mgTag(M,'第 '+(M.i+1)+' / '+M.qs.length+' 題',W/2,34,'#ffd54f');
   const left=M.qT&&M.ans==null?Math.max(0,1-(now-M.qT)/10000):0;R(44,54,232,6,'#1c3830');R(44,54,Math.round(116*left)*2,6,left<.3?'#f08050':'#a5ff70');
-  const X=M.x;X.font='14px Cubic11,"Noto Sans TC",sans-serif';X.fillStyle='#f4f8f0';X.textAlign='left';let line='',y=82;for(const ch of q.q){if(X.measureText(line+ch).width>236){X.fillText(line,42,y);line='';y+=21;}line+=ch;}X.fillText(line,42,y);
+  M.lq.push([q.q,160,108,'#f4f8f0',0,1,1]);
   if(M.ans!=null)mgTag(M,M.ans<0?'時間到！':ok?'答對了！':'答錯了……',W/2,172,ok?'#a5ff70':'#ffb0a0',22);};
 
 // 營火旁的夜晚：猜拳
