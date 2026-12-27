@@ -1164,7 +1164,7 @@ const FURN_P=(()=>{const R=(x,y,w,h,col)=>{if(w<=0||h<=0)return;ctx.fillStyle=co
        for(const[i,j]of[[9,0],[11,1],[4,19],[1,12]]){R(X+5+i*2,Y-22+j*2,3,3,'#f9c74f');R(X+6+i*2,Y-21+j*2,1,1,'#ffffff');}},
      mask:(X,Y)=>{R(X+6,Y+14,24,14,'#2a2a30');R(X+8,Y+16,9,10,'#9fd8f0');R(X+19,Y+16,9,10,'#9fd8f0');R(X+28,Y+4,3,20,'#f9c74f');R(X+26,Y+2,7,4,'#f9c74f');},
      milktea:(X,Y)=>{for(let i=0;i<3;i++){const x=X+4+i*10;R(x,Y+14,9,16,'#f4f0e8');R(x+1,Y+18,7,11,'#c8946a');R(x+1,Y+26,7,3,'#3a2414');R(x+4,Y+6,2,9,'#e53935');}},
-     bike:(X,Y,w)=>{R(X+8,Y-2,w-16,3,'#7a7a84');R(X+12,Y+1,2,6,'#7a7a84');R(X+w-14,Y+1,2,6,'#7a7a84');const o2=cam.x,o3=cam.y;cam.x=0;cam.y=0;try{drawBike({x:X+w/2,y:Y+4,dir:'right',moving:false,anim:0});}finally{cam.x=o2;cam.y=o3;}},
+     bike:(X,Y,w)=>{R(X+8,Y-2,w-16,3,'#7a7a84');R(X+12,Y+1,2,6,'#7a7a84');R(X+w-14,Y+1,2,6,'#7a7a84');const o2=cam.x,o3=cam.y;cam.x=0;cam.y=0;try{drawBike({x:X+w/2,y:Y+9,dir:'right',moving:false,anim:0});}finally{cam.x=o2;cam.y=o3;}},
      sofa:(X,Y,w,h,col,d)=>{col=col||'#5a9a5a';const S='rgba(0,0,0,.2)',S2='rgba(0,0,0,.28)',HL='rgba(255,255,255,.3)',Lg='#4a2a14';
        if(d==='left'||d==='right'){ctx.save();if(d==='left'){ctx.translate(2*X+w,0);ctx.scale(-1,1);}R(X+4,Y-2,10,h-2,col);R(X+4,Y-2,10,h-2,S2);R(X+12,Y+2,18,h-10,col);R(X+12,Y+2,3,h-10,HL);R(X+27,Y+2,3,h-10,S);for(let i=1;i<h/TILE;i++)R(X+13,Y+i*TILE-2,15,1,S);
          R(X+4,Y-6,27,9,col);R(X+4,Y-6,27,9,S);R(X+4,Y-6,27,2,HL);R(X+4,Y+h-12,27,9,col);R(X+4,Y+h-12,27,9,S);R(X+4,Y+h-12,27,2,HL);R(X+16,Y+6,10,12,'#f9c74f');R(X+5,Y+h-3,4,4,Lg);R(X+26,Y+h-3,4,4,Lg);ctx.restore();return;}
@@ -1617,7 +1617,7 @@ function drawBarnWall(sx,sy,x,y){const R_=(a,b,w,h,c)=>{ctx.fillStyle=c;ctx.fill
 function drawBarnFloor(sx,sy,x,y){const R_=(a,b,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(sx+a,sy+b,w,h);};R_(0,0,TILE,TILE,'#a8844e');for(let k=0;k<4;k++)R_(0,k*9,TILE,1,'#8a6a3a');for(let i=0;i<6;i++){R_(Math.floor(hash(x,y,i+30)*32),Math.floor(hash(y,x,i+40)*32),4,1,'#e8cc60');}}
 function drawPenStraw(sx,sy,x,y){const R_=(a,b,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(sx+a,sy+b,w,h);};for(let i=0;i<12;i++)R_(Math.floor(hash(x,y,i+60)*32),Math.floor(hash(y,x,i+70)*32),5,1,'#f0d070');
   if(x===11){R_(TILE-6,0,4,TILE,'#8a5a30');R_(TILE-7,6,6,3,'#c8925a');R_(TILE-7,22,6,3,'#c8925a');}}
-function drawRanchCounter(sx,sy){OP(ctx,'ranch',18,18,sx,sy,null,null,0);ctx.fillStyle='#ffffff';ctx.font='11px Cubic11';ctx.textAlign='center';ftx('櫃台',sx+18,sy-5);ctx.textAlign='left';}
+function drawRanchCounter(sx,sy){OP(ctx,'ranch',18,18,sx,sy,null,null,0);}
 
 function drawDock(){
   const y0=Math.round(17*TILE-cam.y),x0=Math.round(25*TILE-cam.x),L=4*TILE;if(x0>W2||x0+L<0||y0>H2+40||y0<-40)return;
@@ -2189,9 +2189,10 @@ function riding(n){return!!(n.bike&&n.moving&&!n.trip);}
 function drawNPC(n){if(n.x>=RX*TILE)return;
   const sx=Math.round(n.x-cam.x);let sy=Math.round(n.y+15-cam.y);
   // 騎車時紙娃娃坐在座墊上：側面座墊比較高
-  if(riding(n)&&npcSheet(n))sy-=n.dir==='left'||n.dir==='right'?14:10;
+  const rd=riding(n)&&npcSheet(n);if(rd)sy-=14;
   if(sx<-60||sx>W2+60||sy<-80||sy>H2+40)return;
   if(n.sit){const seatY=Math.round(18*TILE+20-cam.y);drawSitter(n,sx,seatY);sy=Math.round(seatY+7+10*NS);}
+  else if(rd)drawBike(n,rd);
   else{if(n.state!=='sit')pixShadow(sx,sy-1,20);const[col,flip]=npcFrame(n);drawNPCSprite(n,col,flip,sx,sy);}
   const busyHead=n.sayT>0||!!n.chat||(n.id==='cust'&&(n.state==='think'||n.state==='haggle'));
   const atStall=n.static&&!n.trip;
@@ -2347,7 +2348,7 @@ function render(){
   const insideShop=curT===T.SF||(ptx===22&&pty===5);const insideBarn=curT===T.BF||(ptx===12&&pty===21);G.indoor=insideHouse||insideShop||insideBarn||zoneOf(G.px)===2;
   if(y0===0)for(let tx=x0;tx<=x1;tx++)if(G.map[0][tx]===T.TREE)drawTree(tx*TILE-cam.x,-cam.y,tx,0);
   if(!insideShop){[...NPCS.filter(n=>!n.away&&isInStore(n)),...G.cust.filter(isInStore)].sort((a,b)=>a.y-b.y).forEach(e=>e.id==='cust'?drawCust(e):drawNPC(e));drawShopFacade(19*TILE-cam.x,1*TILE-cam.y);}
-  const ents=NPCS.filter(n=>!G.festOn&&!n.away&&(insideShop||!isInStore(n))&&(insideBarn||!isInBarn(n))).map(n=>({y:n.y,f:()=>{if(n.bike&&n.moving&&!n.trip)drawBike(n);drawNPC(n);if(n.trip==='fishing')drawRod(n.x,n.y,n.dir);}}));
+  const ents=NPCS.filter(n=>!G.festOn&&!n.away&&(insideShop||!isInStore(n))&&(insideBarn||!isInBarn(n))).map(n=>({y:n.y,f:()=>{drawNPC(n);if(n.trip==='fishing')drawRod(n.x,n.y,n.dir);}}));
   ents.push({y:G.sitting!=null?(typeof G.sitting==='object'?sitSortY():15*TILE):G.py,f:()=>{if(!(G.lying&&G.lyingAt))drawPlayer();}});if(G.lying&&G.lyingAt)ents.push({y:lyingSortY(G.lyingAt.s),f:()=>drawLying(G.lyingAt.s,'hero',0,G.lyingAt.col)});if(G.lying&&!G.lyingAt)ents.push({y:G.py+2,f:()=>{const bx=Math.round(Math.floor(G.px/TILE)*TILE-cam.x),by=Math.round(G.py-cam.y-2);ctx.fillStyle='#d94848';ctx.fillRect(bx+2,by,TILE-4,20);ctx.fillStyle='#f0f0f0';ctx.fillRect(bx+2,by,TILE-4,3);ctx.fillStyle='rgba(0,0,0,.15)';ctx.fillRect(bx+2,by+17,TILE-4,3);ctx.fillStyle='rgba(255,255,255,.14)';ctx.fillRect(bx+6,by+8,TILE-12,2);}});
   for(const[sx0,kind]of[[17,'fruit'],[20,'mine'],[24,'fish']]){ents.push({y:11*TILE-20,f:()=>drawStallBack(sx0,11,kind)});ents.push({y:12*TILE-4,f:()=>drawStallFront(sx0,11,kind)});}
   for(const c of G.cust)if(insideShop||!isInStore(c))ents.push({y:c.state==='sit'&&c.seat?(c.seat[1]+1)*TILE:c.y,f:()=>{drawCust(c);if(c.state==='buddy'&&!c.path.length)drawRod(c.x,c.y,c.dir);}});
@@ -3254,7 +3255,7 @@ const OUTP={
     fbx(P,2,5,14,11,FW2);P.r(2,5,14,4,FW1[0]);P.r(2,5,14,1,FW1[1]);P.r(3,4,12,1,FW1[1]);P.r(2,9,14,1,'#3a2210');P.r(4,12,10,1,FW2[2]);for(const x of[2,14]){P.r(x,5,2,11,FIRON[0]);P.r(x,5,1,11,FIRON[1]);}if(d==='up'){for(const x of[5,11])P.r(x,8,2,3,FIRON[0]);}else{P.r(7,8,4,4,'#f0b838');P.r(7,8,4,1,'#ffe890');P.r(8,10,2,1,'#5a3c10');}},
   binG(P,c){const q=fc3(c);P.r(1,3,7,11,q[0]);P.r(1,3,1,11,q[1]);P.r(7,3,1,11,q[2]);P.r(3,4,1,9,q[2]);P.r(5,4,1,9,q[2]);P.r(0,1,9,2,q[0]);P.r(0,1,9,1,q[1]);P.r(3,0,3,1,q[2]);P.r(3,7,3,3,'#f4f8f4');P.d(4,8,q[2]);P.r(1,14,7,1,q[2]);},
   stump(P,g){P.r(3,14,2,2,FW2[2]);P.r(13,14,2,2,FW2[2]);fbx(P,4,9,10,6,FW2);for(const x of[6,9,12])P.r(x,11,1,4,FW2[2]);P.o(8.5,9,5,2.2,['#dcb078','#f4d4a0','#b88448']);P.o(8.5,9,3,1.2,['#c0904c']);P.o(8.5,9,1.4,.5,['#f4d4a0']);if(g){P.r(9,4,1,4,FLEAF[2]);P.r(6,4,3,2,FLEAF[0]);P.r(6,4,2,1,FLEAF[1]);P.r(10,3,3,2,FLEAF[0]);P.r(10,3,2,1,FLEAF[1]);}},
-  ranch(P){for(const x of[3,13]){P.r(x,-3,2,8,FW2[0]);P.r(x,-3,1,8,FW2[1]);}fbx(P,1,4,16,13,FW1);for(const x of[6,11]){P.r(x,7,1,9,FW1[2]);P.r(x+1,7,1,9,FW1[1]);}P.r(0,2,18,3,FW3[0]);P.r(0,2,18,1,FW3[1]);P.r(0,4,18,1,FW3[2]);fbx(P,1,-8,16,7,['#3f8f4a','#78c478','#28602f']);P.r(2,-1,5,3,'#f4f6fa');P.r(2,-1,5,1,'#4a8ad8');P.r(11,-1,5,3,'#e8c860');P.r(11,-1,5,1,'#f8e898');P.r(11,1,5,1,'#b08c30');},
+  ranch(P){fbx(P,1,4,16,13,FW1);for(const x of[6,11]){P.r(x,7,1,9,FW1[2]);P.r(x+1,7,1,9,FW1[1]);}P.r(0,2,18,3,FW3[0]);P.r(0,2,18,1,FW3[1]);P.r(0,4,18,1,FW3[2]);P.r(2,-1,5,3,'#f4f6fa');P.r(2,-1,5,1,'#4a8ad8');P.r(11,-1,5,3,'#e8c860');P.r(11,-1,5,1,'#f8e898');P.r(11,1,5,1,'#b08c30');},
   // 朝右的籃球架（從上方看）
   hoop(P){P.r(0,8,5,3,FIRON[0]);P.r(0,8,5,1,FIRON[1]);fbx(P,4,0,3,20,['#e8ecf2','#ffffff','#a8b0bc']);P.r(6,6,1,8,'#e44c40');for(let y=7;y<13;y++)for(const x of[9,10,11,12])if((x+y)%2)P.d(x,y,'#ffffff');P.r(7,9,2,2,'#c04018');P.r(8,6,6,1,'#f07048');P.r(8,13,6,1,'#b03818');P.r(8,6,1,8,'#e85830');P.r(13,6,1,8,'#e85830');},
   woodpile(P){for(let r=0;r<3;r++)for(let k=0;k<4-r;k++){const x=2.5+k*5+r*2.5,y=13-r*4.4;P.o(x,y,2.4,2.2,FW2);P.o(x,y,1.5,1.4,['#ecc890','#fff0d0','#c89860']);P.d(x,y,'#b07c40');}},
@@ -6784,16 +6785,54 @@ function openArgue(){if(G.argueDay===G.day){popInfo('饅頭','今天吵夠了，
     argueOpts(argueBox('饅頭',o1[2]),S.b,o2=>{const key=o1[0]+o2[0],E=ARGUE_END[key]||ARGUE_END.def;E[3]();addRel('ak',E[4]);saveGame();
       popInfo(E[0],'饅頭：「'+o2[2].replace(/\n/g,'\n')+'」\n\n'+E[1]+'\n\n（'+E[2]+'）','……謝謝');});});}
 let PENSPOT=null;function penSpot(){if(PENSPOT)return PENSPOT;const cx=(PEN_X1+PEN_X2)/2/TILE,cy=(PEN_Y1+PEN_Y2)/2/TILE;let best=null,bd=1e9;for(let y=1;y<MH-1;y++)for(let x=1;x<MW-1;x++){if(!travelAllowed(x,y))continue;const d=Math.hypot(x-cx,y-cy);if(d<bd){bd=d;best=[x,y];}}PENSPOT=best;return best;}
-function drawBike(n){const sx=Math.round(n.x-cam.x),sy=Math.round(n.y+15-cam.y),side=n.dir==='left'||n.dir==='right',f=n.dir==='left'?-1:1;const P=(x,y,c)=>{ctx.fillStyle=c;ctx.fillRect(sx+f*x-(f<0?1:0),sy+y,1,1);};
-  const L=(x0,y0,x1,y1,c,w)=>{const st=Math.max(Math.abs(x1-x0),Math.abs(y1-y0));for(let i=0;i<=st;i++){const x=Math.round(x0+(x1-x0)*i/st),y=Math.round(y0+(y1-y0)*i/st);for(let k=0;k<(w||1);k++)P(x,y+k,c);}};
-  if(side){const wheel=(cx,cy)=>{for(let a=0;a<64;a++){const t=a/64*Math.PI*2;P(Math.round(cx+Math.cos(t)*9),Math.round(cy+Math.sin(t)*9),'#1c1c22');P(Math.round(cx+Math.cos(t)*8),Math.round(cy+Math.sin(t)*8),'#2a2a32');P(Math.round(cx+Math.cos(t)*7),Math.round(cy+Math.sin(t)*7),'#c8ccd6');}
-      for(let k=0;k<6;k++){const t=k/6*Math.PI+(n.anim||0)*.12;L(Math.round(cx-Math.cos(t)*6),Math.round(cy-Math.sin(t)*6),Math.round(cx+Math.cos(t)*6),Math.round(cy+Math.sin(t)*6),'#9aa0ac');}P(cx,cy,'#f0f0f0');P(cx+1,cy,'#606068');};
-    const Rx=-15,Fx=16,Wy=-7,Bx=0,By=-5,Sx=-6,Sy=-19,Hx=11,Hy=-20,H2x=12,H2y=-15;wheel(Rx,Wy);wheel(Fx,Wy);
-    const C='#ff4d2e',CL='#ffa07a';L(Rx,Wy,Bx,By,C,2);L(Rx,Wy,Sx,Sy,C);L(Bx,By,Sx,Sy,C,2);L(Sx,Sy,Hx,Hy,C,2);L(Bx,By,H2x,H2y,C,2);L(Sx+1,Sy,Hx-1,Hy,CL);L(H2x,H2y,Fx,Wy,'#3a3a44',2);L(Hx,Hy,H2x,H2y,'#3a3a44',2);
-    L(Rx,Wy-1,Bx,By-1,'#8a8a94');for(let dy=-3;dy<=2;dy++)for(let dx=-3;dx<=2;dx++)if(Math.abs(dx+.5)+Math.abs(dy+.5)<4)P(Bx+dx,By+dy,'#b8bcc6');P(Bx,By,'#505058');
-    const ph=Math.floor((n.anim||0)/6)%2;L(Bx,By,Bx+(ph?3:-3),By+(ph?3:-2),'#3a3a44');P(Bx+(ph?3:-3),By+(ph?4:-3),'#111');P(Bx+(ph?4:-2),By+(ph?4:-3),'#111');
-    L(Sx-1,Sy,Sx-2,Sy-3,'#3a3a44');L(Sx-6,Sy-4,Sx+1,Sy-4,'#111',2);L(Hx,Hy,Hx+2,Hy-4,'#3a3a44');L(Hx+1,Hy-4,Hx+5,Hy-4,'#111',2);L(Hx+5,Hy-4,Hx+5,Hy-1,'#111');}
-  else{const R_=(a,b,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(sx+a,sy+b,w,h);};R_(-2,-14,4,17,'#1c1c22');R_(-1,-13,2,15,'#c8ccd6');R_(-10,-25,20,2,'#111');R_(-1,-24,2,6,'#ff4d2e');R_(-3,-5,6,2,'#3a3a44');}}
+// ===== 公路車和騎車的人：頭和身體沿用同一個紙娃娃，只換成短短的騎車手腳，比例跟大家一樣 =====
+const BIKEC={},BKW=46,BKH=56,BKG=53,INK='#283633';
+function bikeLayer(P,sideV,ph,back){
+  const F='#e8442c',FL='#ff9a78',FD='#a82818',K='#24282e',S='#c4ccd6',S2='#8892a0';
+  if(sideV){
+    const wheel=(cx,cy)=>{for(let y=-6;y<=6;y++)for(let x=-6;x<=6;x++){const d=Math.hypot(x,y);if(d>3.6&&d<=4.7)P.d(cx+x,cy+y,K);else if(d>2.7&&d<=3.6)P.d(cx+x,cy+y,S);}
+      const t=ph/8*Math.PI;P.l(cx-Math.cos(t)*2,cy-Math.sin(t)*2,cx+Math.cos(t)*2,cy+Math.sin(t)*2,S2);P.d(cx,cy,'#f4f6f8');};
+    wheel(13,48);wheel(32,48);
+    P.l(13,48,22,48,S2);P.l(13,48,19,43,FD);P.l(22,48,19,43,F,1);P.l(19,43,29,43,F);P.l(19,42,29,42,FL);P.l(22,48,29,44,F,1);P.l(29,41,32,48,K);P.l(28,40,29,42,K,1);
+    P.r(17,41,5,1,K);P.r(28,39,5,1,K);P.r(32,39,1,2,K);P.o(22,48,1.5,1.5,[S]);P.d(22,48,K);
+  }else{
+    P.r(21,42,3,11,K);P.r(22,43,1,9,S2);for(let y=43+ph%3;y<52;y+=3)P.d(22,y,S);
+    if(back){P.r(20,40,5,2,K);P.r(21,43,3,2,'#ff4040');P.d(21,43,'#ffb0a0');}
+    else{P.r(15,41,15,1,K);P.r(21,41,3,3,F);P.r(21,41,3,1,FL);P.r(21,39,3,2,'#ffffff');}
+  }
+}
+function inkOn(dst,src){for(let y=0;y<src.h;y++)for(let x=0;x<src.w;x++)if(!src.g[y][x]&&((src.g[y-1]&&src.g[y-1][x])||(src.g[y+1]&&src.g[y+1][x])||src.g[y][x-1]||src.g[y][x+1]))dst.d(x,y,INK);for(let y=0;y<src.h;y++)for(let x=0;x<src.w;x++)if(src.g[y][x])dst.d(x,y,src.g[y][x]);}
+function gridCv(P){const c=document.createElement('canvas');c.width=P.w;c.height=P.h;const x=c.getContext('2d');for(let j=0;j<P.h;j++)for(let i=0;i<P.w;i++)if(P.g[j][i]){x.fillStyle=P.g[j][i];x.fillRect(i,j,1,1);}return c;}
+function riderCv(ls,view,ph){
+  const key=(ls?(ls._bk||(ls._bk='s'+Math.random())):'-')+view+ph;if(BIKEC[key])return BIKEC[key];
+  const P=pxGrid(BKW,BKH),side=view==='side',up=view==='up',L=()=>pxGrid(BKW,BKH);
+  if(!ls){bikeLayer(P,side,ph,up);return BIKEC[key]=gridCv(P);}
+  const fd=frameCv(ls,0,up?7:0).getContext('2d').getImageData(0,0,FW,FH).data,on=(x,y)=>fd[(y*FW+x)*4+3]>20,px=(x,y)=>{const i=(y*FW+x)*4;return'#'+[fd[i],fd[i+1],fd[i+2]].map(v=>v.toString(16).padStart(2,'0')).join('');};
+  const J=px(12,42),SH=px(10,44),SK=px(18,41),SKD=px(7,42);
+  // 短短的腿：上面兩排褲子，下面是腳
+  const leg=(Q,x0,y0,x1,y1,far)=>{const n=Math.max(1,Math.round(y1-y0));for(let i=0;i<=n;i++){const x=Math.round(x0+(x1-x0)*i/n);Q.r(x,y0+i,3,1,i<2?(far?pxMix(SH,'#000000',.25):SH):(far?SKD:SK));}Q.r(Math.round(x1),y0+n,side?4:3,1,far?SKD:SK);};
+  const copy=(ox,oy,y0,y1,x0,x1)=>{for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++)if(on(x,y))P.d(x+ox,y+oy,px(x,y));};
+  if(side){
+    const a=ph/8*Math.PI*2,foot=t=>[21+Math.cos(t)*2,48+Math.sin(t)*1.7];
+    let Q=L(),f=foot(a+Math.PI);leg(Q,20,42,f[0],f[1],1);inkOn(P,Q);bikeLayer(P,true,ph);
+    Q=L();f=foot(a);leg(Q,19,42,f[0],f[1],0);inkOn(P,Q);
+    // 身體只拿中間的衣服，手另外畫成往前握把手
+    Q=L();for(let y=40;y<44;y++)for(let x=9;x<17;x++){const c=px(x,y);Q.d(x+9+(y<42?1:0),y-2,c===INK?J:c);}Q.r(18,42,6,2,SH);inkOn(P,Q);copy(11,-2,0,40,0,FW);
+    Q=L();Q.r(25,39,4,2,SK);Q.r(24,39,2,2,J);Q.r(28,38,2,2,SK);inkOn(P,Q);
+  }else{
+    const k=Math.sin(ph/8*Math.PI*2);
+    if(!up)bikeLayer(P,false,ph,false);
+    const Q=L();leg(Q,18,41,18,47+Math.round(k*1.5),0);leg(Q,24,41,24,47-Math.round(k*1.5),0);inkOn(P,Q);
+    if(up)bikeLayer(P,false,ph,true);
+    copy(10,-3,0,44,0,FW);
+    if(!up){P.r(15,41,15,1,'#24282e');P.r(21,41,3,2,'#e8442c');P.r(21,40,3,2,'#fff4c0');P.r(21,40,3,1,'#ffffff');}
+  }
+  return BIKEC[key]=gridCv(P);
+}
+function drawBike(n,ls){
+  const sx=Math.round(n.x-cam.x),sy=Math.round(n.y+16-cam.y),side=n.dir==='left'||n.dir==='right',v=riderCv(ls||null,side?'side':n.dir==='up'?'up':'down',ls?Math.floor((n.anim||0)/4)%8:0);
+  ctx.save();ctx.imageSmoothingEnabled=false;ctx.fillStyle='rgba(0,0,0,.2)';ctx.fillRect(sx-(side?23:10),sy-3,side?46:20,4);ctx.translate(sx,sy);if(n.dir==='left')ctx.scale(-1,1);ctx.drawImage(v,-22.5*HS,-BKG*HS,BKW*HS,BKH*HS);ctx.restore();
+}
 
 function startSleep(){hideOv('oz');clearPath();G.ph='busy';G.sleepPrev=[G.px,G.py];G.lying=true;const b=G.sleepBed||(G.builds||[]).find(v=>v.k==='h_bed');G.sleepWith=G.sleepBed?'ak':null;G.lyingAt=null;if(b){const sl=bedSlots(b),s=G.sleepBed?sl[sl.length-1]:sl[0];G.lyingAt={s,col:bedColor(b)};const[hx,hy]=slotHead(s);G.px=hx;G.py=hy;}else{const hb=homeBed();G.px=(hb[0]+.5)*TILE;G.py=(hb[1]+.75)*TILE;}G.dir='down';setTimeout(()=>endDay(false),700);}
 function sleepBlink(onDark,onDone){const host=document.getElementById('G');const o=document.createElement('div');o.id='lids';o.innerHTML='<div class="lid lt"></div><div class="lid lb"></div><div class="zz"></div>';host.appendChild(o);
