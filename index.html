@@ -2539,8 +2539,9 @@ function onTap(wx,wy){
   let goals,act=null,mark={tx,ty};
   const pcur=G.map[pty]?.[ptx],inShop=pcur===T.SF||(ptx===21&&pty===5);
   const so=storyObjs().find(o=>Math.hypot(wx-o.x,wy-o.y)<22),hitS=!!so,eo=G.event&&G.event.obj,hitObj=eo&&Math.hypot(wx-eo.x,wy-eo.y)<22,hitCat=G.cat&&Math.hypot(wx-G.cat.x,wy-G.cat.y)<20;
-  const inBarn=false,rHit=ranchHit(wx,wy);const hitNPC=NPCS.find(n=>(n.id!=='clerk'||inShop===isInStore(n))&&(n.id!=='rancher'||inBarn===isInBarn(n))&&!n.away&&n.x<RX*TILE&&(!npcBusy(n)||n.trip==='out')&&Math.abs(wx-n.x)<18&&wy>n.y+15-66&&wy<n.y+20);const hitCust=G.cust.find(c=>c.alpha>=1&&c.x<RX*TILE&&!['think','haggle','leave'].includes(c.state)&&inShop===isInStore(c)&&Math.abs(wx-c.x)<18&&wy>c.y+15-66&&wy<c.y+20);
-  const an=G.animals.find(a=>Math.hypot(a.x-wx,a.y-wy)<24);const hitRes=resAtTap(wx,wy);
+  const rc=G.cr[ty]&&G.cr[ty][tx],ripe=!!rc&&rc.stage>=3&&TOOLS[G.tool].id==='hand'&&!npcAtTile(tx,ty);/* 拿著手點成熟作物：就算有人或動物站在前面也先採收 */
+  const inBarn=false,rHit=ranchHit(wx,wy);const hitNPC=ripe?null:NPCS.find(n=>(n.id!=='clerk'||inShop===isInStore(n))&&(n.id!=='rancher'||inBarn===isInBarn(n))&&!n.away&&n.x<RX*TILE&&(!npcBusy(n)||n.trip==='out')&&Math.abs(wx-n.x)<18&&wy>n.y+15-66&&wy<n.y+20);const hitCust=ripe?null:G.cust.find(c=>c.alpha>=1&&c.x<RX*TILE&&!['think','haggle','leave'].includes(c.state)&&inShop===isInStore(c)&&Math.abs(wx-c.x)<18&&wy>c.y+15-66&&wy<c.y+20);
+  const an=ripe?null:G.animals.find(a=>Math.hypot(a.x-wx,a.y-wy)<24);const hitRes=resAtTap(wx,wy);
   // 點到家具、物件「畫出來」的部分（床頭、冰箱上半部…）就算點到它，不是點到後面的格子
   if(!hitS&&!hitObj&&!hitCat&&!hitNPC&&!hitCust&&!hitRes&&!an){const hb=buildHitAt(wx,wy);if(hb){const cs=cellsOf(hb);if(!cs.some(([a,c])=>a===tx&&c===ty)){const best=cs.reduce((p,c)=>Math.hypot((c[0]+.5)*TILE-wx,(c[1]+.5)*TILE-wy)<Math.hypot((p[0]+.5)*TILE-wx,(p[1]+.5)*TILE-wy)?c:p);tx=best[0];ty=best[1];mark={tx,ty};}}}
   if(hitS){const ox=Math.floor(so.x/TILE),oy=Math.floor(so.y/TILE);goals=new Set([oy*MW+ox,...neighborGoals(ox,oy)]);act={sobj:so};mark={tx:ox,ty:oy};}
