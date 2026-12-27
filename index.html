@@ -347,7 +347,7 @@ button.ibtn{display:flex!important;align-items:center;justify-content:center;gap
 <script>
 'use strict';
 // 版本號：每次更新往上加，開始畫面和設定頁會顯示
-const GAME_VER='1.28',GAME_DATE='2026-12-27';
+const GAME_VER='1.29',GAME_DATE='2026-12-27';
 const TILE=36,FARMW=30,MW=130,MH=24,SPD=2.2,PSPD=3.6,MAX_E=100;
 const T={G:0,D:1,TI:2,WA:3,HW:4,HF:5,BD:6,WT:7,PA:8,FE:9,SW:10,SF:11,SC:12,CH:13,PF:14,PFLOOR:15,TROUGH:16,BD2:17,TABLE:18,SHELF:19,GS:20,TREE:21,SAND:22,SEA:23,WELL:24,GATE:25,PLAZA:26,STALL:27,STALL2:28,BOARD:29,STOVE:30,SIGN:31,LAMP:34,BARN:38,DOCK:39,BENCH:40,FLOWERB:41,BW:42,BF:43,BPEN:44,RCNT:45,VEND:46,FRIDGE:35,HOTF:36,SEEDC:37,CHALK:32,QBOARD:33,TENT:47,FIRE:48,CTABLE:49,WARDROBE:50,WFENCE:51,SCARE:52,POT:53,STUMP:54,WBENCH:55,WCHEST:56,SPROUT:57,VB:60,COURT:61,VDECO:62,IW:63,IF:64,IFURN:65,IDOOR:66,HFURN:67,DROAD:68};
 const WALK=new Set([T.DROAD,T.IF,T.IDOOR,T.COURT,T.BF,T.DOCK,T.G,T.D,T.TI,T.WA,T.HF,T.PA,T.SF,T.PFLOOR,T.SAND,T.GATE,T.PLAZA]);
@@ -1231,7 +1231,7 @@ function furnUse(b,x,y){const B=BUILDS[b.k];if(B.sit&&(B.home||B.room)){sitNear(
   if(b.k==='h_stove'||B.act==='cook'){openKitchen();return;}
   if(b.k==='h_table'){openAlmanac();return;}
   if(b.k==='h_wardrobe'){openWardrobe();return;}
-  if(b.k==='h_bed'){showOv('oz');return;}
+  if(b.k==='h_bed'){if(NET.on&&NET.mode==='guest'&&futonSlots().length){futonAsk();return;}showOv('oz');return;}
   if(b.k==='h_shelf'){const L=['《新手農夫手冊》：作物每天都要澆水，下雨天就不用啦。','《台灣小吃大全》：滷肉飯、蚵仔煎、鹹酥雞……越看越餓。','《釣魚入門》：浮標一沉就要馬上收竿！','一本相簿，裡面是剛搬來農場時拍的照片。'];popInfo('書櫃',L[Math.floor(Math.random()*L.length)],'好');return;}
   if(B.act==='fridge'){openFridge('home',B.n,'');return;}
   if(B.act==='water'){roomAct(['home',b.x,b.y,1,1,B.n,B.d,'plant','water'],x,y);return;}
@@ -2337,7 +2337,7 @@ function render(){
   ctx.fillStyle=zoneOf(G.px)===2?'#140a04':(WX_SKY[G.weather]||'#2a1a0a');ctx.fillRect(0,0,W2,H2);G.lights=[];G.bub=[];{let best=null,bd=TILE*2.6;for(const e of[...NPCS.filter(n=>!n.away),...G.cust]){if(e.sayT>0||e.chat||(e.static&&!e.trip)||(e.id==='cust'&&(e.state==='think'||e.state==='haggle')))continue;const d=Math.hypot(e.x-G.px,e.y-G.py);if(d<bd){bd=d;best=e;}}G.labelFor=best;}
   const[ZX0,ZY0,ZX1,ZY1]=zoneRect(),x0=Math.max(ZX0/TILE,Math.floor(cam.x/TILE)),x1=Math.min(ZX1/TILE-1,Math.ceil((cam.x+W2)/TILE));
   const y0=Math.max(ZY0/TILE,Math.floor(cam.y/TILE)),y1=Math.min(ZY1/TILE-1,Math.ceil((cam.y+H2)/TILE));
-  drawRoomGround();drawGround(x0,y0,x1,y1);drawSea();drawDock();drawVillageGround();drawWet(x0,y0,x1,y1);
+  drawRoomGround();drawGround(x0,y0,x1,y1);drawFutons();drawSea();drawDock();drawVillageGround();drawWet(x0,y0,x1,y1);
   const[fx,fy]=getFacing();
   if(!G.path&&!G.moving&&!G.indoor&&fx>=0&&fy>=0&&fx<MW&&fy<MH){ctx.strokeStyle='rgba(255,255,255,.3)';ctx.lineWidth=2;ctx.strokeRect(fx*TILE-cam.x+1,fy*TILE-cam.y+1,TILE-2,TILE-2);}
   for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)if(G.cr[y][x])drawCrop(x,y,G.cr[y][x]);
@@ -2349,7 +2349,7 @@ function render(){
   if(y0===0)for(let tx=x0;tx<=x1;tx++)if(G.map[0][tx]===T.TREE)drawTree(tx*TILE-cam.x,-cam.y,tx,0);
   if(!insideShop){[...NPCS.filter(n=>!n.away&&isInStore(n)),...G.cust.filter(isInStore)].sort((a,b)=>a.y-b.y).forEach(e=>e.id==='cust'?drawCust(e):drawNPC(e));drawShopFacade(19*TILE-cam.x,1*TILE-cam.y);}
   const ents=NPCS.filter(n=>!G.festOn&&!n.away&&(insideShop||!isInStore(n))&&(insideBarn||!isInBarn(n))).map(n=>({y:n.y,f:()=>{drawNPC(n);if(n.trip==='fishing')drawRod(n.x,n.y,n.dir);}}));
-  ents.push({y:G.sitting!=null?(typeof G.sitting==='object'?sitSortY():15*TILE):G.py,f:()=>{if(!(G.lying&&G.lyingAt))drawPlayer();}});if(G.lying&&G.lyingAt)ents.push({y:lyingSortY(G.lyingAt.s),f:()=>drawLying(G.lyingAt.s,'hero',0,G.lyingAt.col)});if(G.lying&&!G.lyingAt)ents.push({y:G.py+2,f:()=>{const bx=Math.round(Math.floor(G.px/TILE)*TILE-cam.x),by=Math.round(G.py-cam.y-2);ctx.fillStyle='#d94848';ctx.fillRect(bx+2,by,TILE-4,20);ctx.fillStyle='#f0f0f0';ctx.fillRect(bx+2,by,TILE-4,3);ctx.fillStyle='rgba(0,0,0,.15)';ctx.fillRect(bx+2,by+17,TILE-4,3);ctx.fillStyle='rgba(255,255,255,.14)';ctx.fillRect(bx+6,by+8,TILE-12,2);}});
+  ents.push({y:G.sitting!=null?(typeof G.sitting==='object'?sitSortY():15*TILE):G.py,f:()=>{if(!(G.lying&&G.lyingAt))drawPlayer();}});if(G.lying&&G.lyingAt)ents.push({y:lyingSortY(G.lyingAt.s),f:()=>G.lyingAt.s.futon?drawOnFuton(G.lyingAt.s,heroImg()):drawLying(G.lyingAt.s,'hero',0,G.lyingAt.col)});if(G.lying&&!G.lyingAt)ents.push({y:G.py+2,f:()=>{const bx=Math.round(Math.floor(G.px/TILE)*TILE-cam.x),by=Math.round(G.py-cam.y-2);ctx.fillStyle='#d94848';ctx.fillRect(bx+2,by,TILE-4,20);ctx.fillStyle='#f0f0f0';ctx.fillRect(bx+2,by,TILE-4,3);ctx.fillStyle='rgba(0,0,0,.15)';ctx.fillRect(bx+2,by+17,TILE-4,3);ctx.fillStyle='rgba(255,255,255,.14)';ctx.fillRect(bx+6,by+8,TILE-12,2);}});
   for(const[sx0,kind]of[[17,'fruit'],[20,'mine'],[24,'fish']]){ents.push({y:11*TILE-20,f:()=>drawStallBack(sx0,11,kind)});ents.push({y:12*TILE-4,f:()=>drawStallFront(sx0,11,kind)});}
   for(const c of G.cust)if(insideShop||!isInStore(c))ents.push({y:c.state==='sit'&&c.seat?(c.seat[1]+1)*TILE:c.y,f:()=>{drawCust(c);if(c.state==='buddy'&&!c.path.length)drawRod(c.x,c.y,c.dir);}});
   // 家的外觀跟人物一起排序：站在屋後（第 1 排）會被屋頂蓋住，站在門口（第 7 排）會畫在房子前面
@@ -2682,6 +2682,7 @@ function onTap(wx,wy){
     else if(walk){goals=new Set([ty*MW+tx]);}
     else{goals=neighborGoals(tx,ty);act={tx,ty,faceOnly:true};}
   }
+  if(NET.on&&tx>=RX&&!hitRes&&futonOut()&&futonSlots().some(s=>s.x===tx&&(s.y===ty||s.y+1===ty))){goals=new Set([ty*MW+tx]);act={futon:true};mark={tx,ty};}
   if(!goals.size){msg('那裡走不過去喔！');return;}
   const p=bfs(ptx,pty,goals,isWalk);
   if(!p){msg('那裡走不過去喔！');return;}
@@ -2694,6 +2695,7 @@ function arrive(){
   if(a.res){resTalk(a.res);return;}
   if(a.cust){if(!G.cust.includes(a.cust)||a.cust.state==='leave'){msg('他已經走掉了…');return;}faceTo(a.cust.x,a.cust.y);const pr=custProxy(a.cust);openTalk(pr);a.cust.dir=pr.dir;a.cust.line=pr.line;return;}
   if(a.sobj){pickStoryObj(a.sobj);return;}
+  if(a.futon){futonAsk();return;}
   if(a.evobj){pickEventObj();return;}
   if(a.cat){if(G.cat)faceTo(G.cat.x,G.cat.y);openCatTalk();return;}
   if(a.animal){faceTo(a.animal.x,a.animal.y);interactAnimal(a.animal);return;}
@@ -4861,7 +4863,8 @@ function bedSlots(b){const B=BUILDS[b.k],w0=B.w||1,h0=B.h||1,d=b.dir||'down',o=[
 function slotHead(s){const T_=TILE;if(s.dir==='up')return[(s.x+.5)*T_,(s.y+s.h-.45)*T_];if(s.dir==='right')return[(s.x+s.w-.45)*T_,(s.y+.5)*T_];if(s.dir==='left')return[(s.x+.45)*T_,(s.y+.5)*T_];return[(s.x+.5)*T_,(s.y+.45)*T_];}
 function lyingSortY(s){return(s.y+s.h)*TILE+2;}
 function drawLying(s,kind,row,col){const cx=(s.x+s.w/2)*TILE-cam.x,cy=(s.y+s.h/2)*TILE-cam.y,L=s.L*TILE;ctx.save();ctx.imageSmoothingEnabled=false;ctx.translate(Math.round(cx),Math.round(cy));ctx.rotate({down:0,right:Math.PI/2,up:Math.PI,left:-Math.PI/2}[s.dir]||0);ctx.translate(-18,-L/2);
-  if(kind==='hero'){const im=heroImg();if(im&&(im.naturalWidth||im.width))ctx.drawImage(frameCv(im,0,0),0,21,32,19,-8,-6,64,38);}
+  if(kind==='net'){if(row&&row.width)ctx.drawImage(frameCv(row,0,0),0,21,32,19,-8,-6,64,38);}
+  else if(kind==='hero'){const im=heroImg();if(im&&(im.naturalWidth||im.width))ctx.drawImage(frameCv(im,0,0),0,21,32,19,-8,-6,64,38);}
   else if(rowSheet(row))ctx.drawImage(frameCv(rowSheet(row),0,0),0,21,32,19,-8,-6,64,38);
   if(s.k&&BUILDS[s.k]){const S=furnSprite(s.k,'down');ctx.drawImage(S.cv,S.ox+(s.i||0)*TILE+2,S.oy+28,32,L-38,2,22,32,L-32);ctx.restore();return;}
   ctx.fillStyle=col;ctx.fillRect(3,21,30,L-25);ctx.fillStyle='rgba(255,255,255,.35)';ctx.fillRect(3,21,30,3);ctx.fillStyle='rgba(0,0,0,.14)';ctx.fillRect(3,L-8,30,3);ctx.fillStyle='rgba(255,255,255,.14)';ctx.fillRect(7,32,22,2);ctx.restore();}
@@ -4967,11 +4970,45 @@ function resTalk(S){if(S.sleep&&S.id==='lu'&&/^(call|hunt)$/.test(stLu().st)){wa
   faceTo(S.x,S.y);const pr={id:S.id,name:S.name,row:S.row,x:S.x,y:S.y,dir:S.dir,line:S.line||0,res:S,home:true};openTalk(pr);S.line=pr.line;}
 function homeLine(n){const L=HOME_LINES[n.id];if(!L)return lineFor(n);n.hl=(n.hl||Math.floor(Math.random()*L.length))+1;return L[n.hl%L.length];}
 
+// ===== 多人連線：訪客的地鋪 =====
+// 屋主睡床，每位訪客在臥室（放不下就客廳）各有一床地鋪；位置由房間現況算出來，每台手機算的結果都一樣
+function futonSlots(){
+  if(!NET.on)return[];const n=Object.keys(NET.pl).length;if(!n)return[];
+  const o=[],used=new Set(),ok=(rk,x,y)=>{const r=ROOMS[rk];return x>r.x0&&x<r.x0+r.w-1&&y>r.y0+1&&y<r.y0+r.h-1&&WALK.has(G.map[y][x])&&!buildAt(x,y)&&!used.has(x+','+y);};
+  for(const door of[0,1])for(const rk of['home_bed','home']){const r=ROOMS[rk],E=door?[]:doorEntries(rk).map(e=>e.join());
+    for(const odd of[1,0])for(let y=r.y0+r.h-3;y>=r.y0+2;y--)for(let x=r.x0+1;x<r.x0+r.w-1;x++){if((x-r.x0)%2!==odd||o.length>=n)continue;
+      if(ok(rk,x,y)&&ok(rk,x,y+1)&&!E.includes(x+','+y)&&!E.includes(x+','+(y+1))){o.push({x,y,w:1,h:2,dir:'down',L:2,i:o.length,futon:1});used.add(x+','+y);used.add(x+','+(y+1));}}}
+  return o;}
+function atSlot(p,s){const[hx,hy]=slotHead(s);return Math.abs(p.x-Math.round(hx))<=1&&Math.abs(p.y-Math.round(hy))<=1;}
+function hostBedSlot(){const b=(G.builds||[]).find(v=>v.k==='h_bed');return b?bedSlots(b)[0]:null;}
+// 朋友現在躺在哪裡（沒躺著就是 null）
+function netLyingSlot(p){if(p.m||p.x<RX*TILE)return null;const rk=roomAt(p.x,p.y);if(rk!=='home'&&rk!=='home_bed')return null;const b=hostBedSlot();if(b&&atSlot(p,b))return b;return futonSlots().find(s=>atSlot(p,s))||null;}
+function myFuton(){const F=futonSlots();if(!F.length)return null;const ids=[NET.uid,...Object.keys(NET.pl)].filter(id=>!(NET.pl[id]&&NET.pl[id].h)&&(id!==NET.uid||NET.mode==='guest')).sort(),k=Math.max(0,ids.indexOf(NET.uid));
+  const taken=s=>Object.values(NET.pl).some(p=>!p.m&&atSlot(p,s));for(let i=0;i<F.length;i++){const s=F[(k+i)%F.length];if(!taken(s))return s;}return F[k%F.length];}
+const FUTON_COL=['#4a7ab0','#5a9a6a','#a868a0'];
+function futonOut(){const h=G.time/60;return h>=18||h<7||!!(G.lyingAt&&G.lyingAt.s.futon)||Object.values(NET.pl).some(p=>{const s=netLyingSlot(p);return s&&s.futon;});}
+let FUTONC={};
+function futonCv(i){if(FUTONC[i])return FUTONC[i];const P=pxGrid(18,36),c=FUTON_COL[i%3],d=pxMix(c,'#000000',.22),l=pxMix(c,'#ffffff',.28);
+  P.r(1,1,16,34,'#e8dcc4');P.r(1,33,16,2,'#c8b898');P.r(16,1,1,34,'#d4c6a8');
+  P.r(3,2,12,8,'#ffffff');P.r(3,9,12,1,'#d0d8e4');P.r(5,4,8,1,'#eaeef4');
+  P.r(1,13,16,20,c);P.r(1,13,16,3,'#fbf6ea');P.r(1,16,16,1,d);P.r(1,31,16,2,d);P.r(2,18,1,12,l);
+  for(let y=0;y<3;y++)for(let x=0;x<3;x++){P.d(4+x*4+(y%2?2:0),20+y*4,l);}
+  pxOut(P,'#283633');return FUTONC[i]=gridCv(P);}
+function drawFutons(){if(!NET.on||zoneOf(G.px)!==2)return;const rk=roomAt(G.px,G.py);if(rk!=='home'&&rk!=='home_bed')return;if(!futonOut())return;
+  for(const s of futonSlots())if(roomAtT(s.x,s.y)===rk)ctx.drawImage(futonCv(s.i),Math.round(s.x*TILE-cam.x),Math.round(s.y*TILE-cam.y),36,72);}
+// 躺在地鋪上：頭露在枕頭上，棉被蓋住身體
+function drawOnFuton(s,sheet){const x=Math.round(s.x*TILE-cam.x),y=Math.round(s.y*TILE-cam.y);ctx.save();ctx.imageSmoothingEnabled=false;
+  if(sheet&&(sheet.naturalWidth||sheet.width)){ctx.beginPath();ctx.rect(x-14,y-20,64,48);ctx.clip();ctx.drawImage(frameCv(sheet,0,0),0,21,32,19,x-14,y-6,64,38);ctx.restore();ctx.save();ctx.imageSmoothingEnabled=false;}
+  ctx.drawImage(futonCv(s.i),0,13,18,23,x,y+26,36,46);ctx.restore();}
+function netDrawSleeper(p,s){if(s.futon)drawOnFuton(s,netSheet(p.lk));else{const b=(G.builds||[]).find(v=>v.k==='h_bed');drawLying(s,'net',netSheet(p.lk),b?bedColor(b):'#d94848');}drawZzz(s);
+  const[hx,hy]=slotHead(s),sx=Math.round(hx-cam.x),ty=Math.round(hy-cam.y)+(s.futon?50:44);ctx.save();ctx.font='bold 11px Cubic11,"Noto Sans TC",sans-serif';ctx.textAlign='center';const w=fmw(p.n)+8;ctx.fillStyle='rgba(10,6,2,.7)';ctx.fillRect(sx-w/2,ty-12,w,15);ctx.fillStyle=p.h?'#f9c74f':'#9fe0ff';ftx(p.n,sx,ty);ctx.restore();}
+function futonAsk(){if(NET.mode==='host'){msg('這是幫朋友鋪的地鋪，\n你的床在旁邊。');return;}G.ozKeep=true;G.sleepBed=null;ozText('要睡地鋪嗎？',String(NET.hostName||'房主').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[c])+'幫你鋪好地鋪了<br>睡覺後進入下一天，體力完全恢復');showOv('oz');}
+function futonHint(){if(NET.mode!=='guest'||NET.futonDay===G.day||G.time<21*60||G.ph!=='play')return;NET.futonDay=G.day;if(futonSlots().length)msg('想睡覺的話，\n農場家裡的臥室有幫你鋪地鋪');}
 // ===== 在饅頭家過夜 =====
 function ozText(t,s){const o=document.getElementById('oz');if(!o)return;o.querySelector('.ot').textContent=t;const sub=o.querySelector('.ot').nextElementSibling;if(sub)sub.innerHTML=s;}
 function bedUse(b){const B=BUILDS[b.k];if(b.k==='r_ak_bed'&&false){const S=RS.ak,home=S&&S.at&&S.at===roomAt(G.px,G.py);G.ozKeep=true;G.sleepBed=b;
     ozText('要在饅頭家過夜嗎？',home?'饅頭：「……床分你一半。<br>棉被不准搶。」':'饅頭還沒回來……<br>先借他的床睡一晚吧？');showOv('oz');return;}
-  popInfo(B.n,B.d+'\n\n……隨便躺別人的床不太好吧。','也是');}
+  popInfo(B.n,B.d+'\n\n……隨便躺別人的床不太好吧。'+(NET.on&&NET.mode==='guest'?'\n農場家裡的臥室有幫你鋪地鋪喔。':''),'也是');}
 
 // ===== 像素小圖：羽球拍、羽毛球、台灣地圖 =====
 const TWMAP=['........###.','......######','.....######.','.....######.','....#######.','...#######..','...#######..','..########..','.########...','.########...','.########...','.#######....','.#######....','.#######....','..######....','..#####.....','...####.....','....###.....','....##......','....#.......'];
@@ -5452,7 +5489,7 @@ function netApplyEdit(e,own){if(!e||(e.by===NET.uid&&!own))return;const{x,y}=e,k
 // ---- 玩家位置 ----
 function netMe(){return{n:G.pname||'小農夫',lk:JSON.stringify(G.look||{}),x:Math.round(G.px),y:Math.round(G.py),d:G.dir,m:G.moving?1:0,a:G.act?[G.act.row,G.act.n,G.act.spd,NET.seq,tlv(ACT_TOOL[G.act.row])]:0,
   s:NET.wait?G.day:0,e:NET.emo?NET.emo.t:'',et:NET.emo?NET.emo.ts:0,ec:NET.emo&&NET.emo.c?1:0,h:NET.mode==='host'?1:0,si:netSeat(),b:netIdle()?1:0,tk:(G.talk&&G.talk.id)||(G.pathAct&&G.pathAct.npc&&G.pathAct.npc.id)||''};}
-function netTick(now){if(!NET.on)return;netActTick();netAnimTick();mgInviteTick();mgGoTick();netZoneTick();
+function netTick(now){if(!NET.on)return;futonHint();netActTick();netAnimTick();mgInviteTick();mgGoTick();netZoneTick();
   if(G.act&&G.act!==NET._act){NET._act=G.act;NET.seq++;}if(!G.act)NET._act=null;
   if(!NET.lost&&now-NET.lastSend>120){const me=netMe(),sig=JSON.stringify(me);if(sig!==NET.lastSig){NET.lastSig=sig;NET.lastSend=now;NET.tp.upd(netP('pl/'+NET.uid),me);}}
   if(now-(NET.lastBar||0)>500){NET.lastBar=now;netBar();if(!NET.on)return;}
@@ -5475,7 +5512,7 @@ function netDrawPlayer(p){const o=p.si&&!p.m?seatOff(p.si[0],p.si[1],p.d,p.rx,p.
   if(p.e&&Date.now()-p.et<(p.ec?7000:4000)){ctx.font='bold 13px Cubic11,"Noto Sans TC",sans-serif';const bw=fmw(p.e)+16,by=ty-28;ctx.fillStyle='#fff';ctx.fillRect(sx-bw/2,by-16,bw,22);ctx.fillRect(sx-3,by+6,6,4);ctx.fillStyle='#2a1a0a';ftx(p.e,sx,by);}
   ctx.textAlign='left';}
 function netEnts(ents){if(!NET.on)return;const zone=e=>isInStore(e)?1:isInBarn(e)?2:0,mz=zone({x:G.px,y:G.py});
-  for(const id in NET.pl){const p=NET.pl[id];if(p.rx==null||!mgHideSee(p,id))continue;{const pz=zone({x:p.rx,y:p.ry});if(pz&&pz!==mz)continue;}ents.push({y:p.ry,f:()=>netDrawPlayer(p)});}
+  for(const id in NET.pl){const p=NET.pl[id];if(p.rx==null||!mgHideSee(p,id))continue;{const pz=zone({x:p.rx,y:p.ry});if(pz&&pz!==mz)continue;}const ls=netLyingSlot(p);if(ls){ents.push({y:lyingSortY(ls),f:()=>netDrawSleeper(p,ls)});continue;}ents.push({y:p.ry,f:()=>netDrawPlayer(p)});}
   if(NET.emo&&Date.now()-NET.emo.ts<(NET.emo.c?7000:4000))ents.push({y:9e9,f:()=>{const sx=Math.round(G.px-cam.x),sy=Math.round(G.py-cam.y)-FH*HS+24;ctx.font='bold 13px Cubic11,"Noto Sans TC",sans-serif';ctx.textAlign='center';const bw=fmw(NET.emo.t)+16;ctx.fillStyle='#fff';ctx.fillRect(sx-bw/2,sy-16,bw,22);ctx.fillRect(sx-3,sy+6,6,4);ctx.fillStyle='#2a1a0a';ftx(NET.emo.t,sx,sy);ctx.textAlign='left';}});}
 // ---- 一起睡覺：大家都按了「迎接新的一天」才換日 ----
 function netGate(fn){if(!NET.on)return fn();NET.wait=fn;NET.lastSig='';netWaitUI();if(NET.mode==='host')netCheckSleep();}
@@ -6940,7 +6977,7 @@ function drawBike(n,ls){
   ctx.save();ctx.imageSmoothingEnabled=false;ctx.fillStyle='rgba(0,0,0,.2)';ctx.fillRect(sx-(side?23:10),sy-3,side?46:20,4);ctx.translate(sx,sy);if(n.dir==='left')ctx.scale(-1,1);ctx.drawImage(v,-22.5*HS,-BKG*HS,BKW*HS,BKH*HS);ctx.restore();
 }
 
-function startSleep(){hideOv('oz');clearPath();G.ph='busy';G.sleepPrev=[G.px,G.py];G.lying=true;const b=G.sleepBed||(G.builds||[]).find(v=>v.k==='h_bed');G.sleepWith=G.sleepBed?'ak':null;G.lyingAt=null;if(b){const sl=bedSlots(b),s=G.sleepBed?sl[sl.length-1]:sl[0];G.lyingAt={s,col:bedColor(b)};const[hx,hy]=slotHead(s);G.px=hx;G.py=hy;}else{const hb=homeBed();G.px=(hb[0]+.5)*TILE;G.py=(hb[1]+.75)*TILE;}G.dir='down';setTimeout(()=>endDay(false),700);}
+function startSleep(){hideOv('oz');clearPath();G.ph='busy';G.sleepPrev=[G.px,G.py];G.lying=true;const b=G.sleepBed||(G.builds||[]).find(v=>v.k==='h_bed');G.sleepWith=G.sleepBed?'ak':null;G.lyingAt=null;const fu=NET.on&&NET.mode==='guest'?myFuton():null;if(fu){G.lyingAt={s:fu,col:FUTON_COL[fu.i%3]};const[hx,hy]=slotHead(fu);G.px=hx;G.py=hy;}else if(b){const sl=bedSlots(b),s=G.sleepBed?sl[sl.length-1]:sl[0];G.lyingAt={s,col:bedColor(b)};const[hx,hy]=slotHead(s);G.px=hx;G.py=hy;}else{const hb=homeBed();G.px=(hb[0]+.5)*TILE;G.py=(hb[1]+.75)*TILE;}G.dir='down';setTimeout(()=>endDay(false),700);}
 function sleepBlink(onDark,onDone){const host=document.getElementById('G');const o=document.createElement('div');o.id='lids';o.innerHTML='<div class="lid lt"></div><div class="lid lb"></div><div class="zz"></div>';host.appendChild(o);
   const lt=o.querySelector('.lt'),lb=o.querySelector('.lb'),zz=o.querySelector('.zz');const K=[[0,0],[500,.5],[800,.12],[1400,.75],[1700,.35],[2500,1]];const t0=performance.now();
   const f=t=>{for(let i=1;i<K.length;i++)if(t<=K[i][0]){const[a,va]=K[i-1],[b,vb]=K[i];const k=(t-a)/(b-a);return va+(vb-va)*(k*k*(3-2*k));}return 1;};
