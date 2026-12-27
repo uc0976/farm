@@ -1296,15 +1296,12 @@ function startMG(kind,pid){
   cv2.addEventListener('pointerdown',tap);hit.addEventListener('pointerdown',tap);hit.addEventListener('click',e=>e.stopPropagation());
   q.onclick=e=>{e.stopPropagation();if(MG)mgQuit(MG);};ov.addEventListener('click',e=>e.stopPropagation());
   ({badminton:mgBadminton,volley:mgVolley,basket:mgBasket,three:mgThree,pass:mgPass,block:mgBlock,set:mgSet,serve:mgServe})[kind](MG);
-  {const r=cv2.getBoundingClientRect();const hh=r.width>0?Math.round(320*r.height/r.width):200;cv2.height=Math.max(200,Math.min(600,hh));x.imageSmoothingEnabled=false;MG.oy=cv2.height-200;}
-  const lp=()=>{if(!MG||MG.ov!==ov)return;MG.t++;MG.tq=[];if(MG.cd>0)mgCount(MG);else if(!MG.done)MG.step();x.setTransform(1,0,0,1,0,0);x.fillStyle='#b8e4f4';x.fillRect(0,0,320,cv2.height);x.fillStyle='#9fd8f0';x.fillRect(0,Math.max(0,MG.oy-60),320,60);x.fillStyle='rgba(255,255,255,.85)';for(let i=0;i<4;i++){const cx=((i*97+MG.t*.15)%380)-40,cy=20+((i*53)%Math.max(30,MG.oy-40));x.fillRect(cx,cy,34,8);x.fillRect(cx+8,cy-6,18,6);}x.translate(0,MG.oy);MG.draw();if(MG.cdTxt)MG.tq.push([MG.cdTxt,160,MG.oy+40,'#f9c74f',1]);mgSync(MG);requestAnimationFrame(lp);};lp();}
+  {const r=cv2.getBoundingClientRect();const hh=r.width>0?Math.round(320*r.height/r.width):200;cv2.height=Math.max(200,Math.min(600,hh))&~1;x.imageSmoothingEnabled=false;MG.oy=Math.round((cv2.height-200)*.3)*2;MG.R=(a,b,w,h,c)=>{x.fillStyle=c;x.fillRect(Math.round(a/2)*2,Math.round(b/2)*2,w,h);};}
+  const lp=()=>{if(!MG||MG.ov!==ov)return;MG.t++;MG.tq=[];if(MG.cd>0)mgCount(MG);else if(!MG.done)MG.step();x.setTransform(1,0,0,1,0,0);x.translate(0,MG.oy);MG.draw();if(MG.cdTxt)MG.tq.push([MG.cdTxt,160,MG.oy+40,'#f9c74f',1]);mgSync(MG);requestAnimationFrame(lp);};lp();}
 function mgEnd(M,title,body,rel,gift){M.done=true;spendE(10);addRel(M.pid,rel);if(gift)gift[1]();saveGame();updHUD();
   M.hit.textContent='好，回到村子';M.info.textContent=title+'\n'+SHORT[M.pid]+'：「'+body+'」\n（好感 +'+rel+(gift?'・'+gift[0]:'')+'・體力 -10）';sfx(rel>=2?'coin':'click');}
 function mgQuit(M){M.ov.remove();MG=null;G.ph='play';}
 // --- 共用繪圖 ---
-function mgSky(x,floor){x.fillStyle='#9fd8f0';x.fillRect(0,0,320,200);x.fillStyle='#b8e4f4';x.fillRect(0,0,320,40);
-  x.fillStyle='#3f7a36';for(let i=0;i<16;i++){const h=10+((i*37)%14);x.fillRect(i*20,118-h,22,h+6);}x.fillStyle='#2f5a2a';x.fillRect(0,118,320,6);
-  x.fillStyle=floor;x.fillRect(0,124,320,76);x.fillStyle='rgba(255,255,255,.85)';x.fillRect(0,170,320,3);}
 function mgHero(x,px,py,flip,frame){const im=heroImg();if(!im||!(im.naturalWidth||im.width))return;x.save();x.translate(px,py);if(flip)x.scale(-1,1);x.drawImage(im,(frame||0)*FW,0,FW,FH,-32,-96,64,96);x.restore();}
 function mgNpc(x,row,px,py,faceLeft){const ls=rowSheet(row);if(ls){x.save();x.imageSmoothingEnabled=false;x.translate(px,py);if(faceLeft)x.scale(-1,1);x.drawImage(ls,0,0,FW,FH,-25,-96,FW*2,FH*2);x.restore();return;}}
 function pxW(x,t){let w=0;for(const c of t)w+=Math.round(x.measureText(c).width);return w;}
@@ -1335,14 +1332,11 @@ function mgBadminton(M){Object.assign(M,{st:'toP',u:0,dur:84,rally:0,flash:null,
       :(win?'哇！你殺球太狠了吧！\n黑糖饅頭要是看到一定嚇一跳！':r<3?'沒關係！下次一定會更好！\n（這次是真的）':r<8?'好好玩！你看吧，\n「下次一定」是會實現的！':r<15?'你超會打耶！\n我們找一天一起去挑戰黑糖饅頭！':'天啊！你要不要跟我組隊\n去挑戰黑糖饅頭？');
     mgEnd(M,(win?'你贏了這一球！':'對打結束')+'・連續 '+r+' 下',L,rel,gift);};
   M.finish=()=>mgQuit(M);
-  M.draw=()=>{const x=M.x;mgSky(x,'#3a8a5a');x.fillStyle='rgba(255,255,255,.8)';x.fillRect(20,170,280,3);
-    x.fillStyle='#555';x.fillRect(158,92,4,80);x.fillStyle='rgba(30,30,36,.85)';x.fillRect(160,96,2,30);for(let y=96;y<126;y+=4){x.fillStyle='rgba(255,255,255,.55)';x.fillRect(150,y,20,1);}x.fillStyle='#f4f4f0';x.fillRect(148,94,24,3);
-    mgHero(x,P.x-8,170,false,M.swing>0?1:0);mgNpc(x,M.row,A.x+10,170,true);
-    const rk=(cx,cy,on,left)=>{const cv=racketRot(left?'#e53935':'#4a8ad8',(left?-1:1)*(on?1.2:-.35));x.drawImage(cv,Math.round(cx)-32,Math.round(cy)-32);};
-    rk(50,158,M.swing>0,false);rk(A.x+21,158,M.psw>0,true);   // 對手是主角左右翻過來，握拍的手也對稱
-    if(M.st==='toP'&&M.u>=.62&&M.u<=1.02){const a=M.u>=.76?1:.35;x.strokeStyle=`rgba(249,199,79,${a})`;x.lineWidth=2;x.strokeRect(P.x-6,P.y-10,20,20);}
-    const p=M.pos();pxT(x,SH_SIDE,SHC,Math.round(p.x)-5,Math.round(p.y)-3,1,M.st!=='toP');
-    M.scb.textContent='對打 '+M.rally+' 下';if(M.flash&&M.flash.t>0){M.flash.t--;mgText(x,M.flash.txt,P.x+20,76,'#fff');}};}
+  M.draw=()=>{const x=M.x;mgSolo(M,'bad');mgSh(M,P.x-14,170,34);mgSh(M,A.x+10,170,34);
+    mgHero(x,P.x-8,170,false,M.swing>0?1:0);mgNpc(x,M.row,A.x+10,170,true);mgPut(M,mgRacket('#4888d8',M.swing>0?1.2:-.35),52,156);mgPut(M,mgRacket('#e05040',M.psw>0?-1.2:.35),A.x+24,156);
+    if(M.st==='toP'&&M.u>=.62&&M.u<=1.02)mgRing(M,P.x+4,P.y,16,M.u>=.76?'#ffd040':'rgba(255,208,64,.4)');
+    const p=M.pos();mgPut(M,mgSp('shut',14,11,Q=>{Q.r(1,4,2,3,'#e84838');Q.r(1,4,2,1,'#ff9080');Q.r(3,3,2,5,'#f8f4e8');for(let i=0;i<7;i++){const h=2+Math.floor(i*.5);Q.r(5+i,5-h+1,1,h*2-1,i%2?'#ffffff':'#d8e4f0');}}),p.x,p.y,M.st==='toP'?0:1);
+    M.scb.textContent='對打 '+M.rally+' 下';if(M.flash&&M.flash.t>0){M.flash.t--;mgText(x,M.flash.txt,P.x+20,76,/早/.test(M.flash.txt)?'#ffb0a0':'#ffd54f');}};}
 // --- 排球（接球 → 舉球 → 殺球） ---
 function mgVolley(M){Object.assign(M,{round:0,pts:0,stage:0,f:0,res:null,flash:null});
   const S=['接球','舉球','殺球'],P={x:84,y:132},C={x:252,y:132};
@@ -1361,11 +1355,11 @@ function mgVolley(M){Object.assign(M,{round:0,pts:0,stage:0,f:0,res:null,flash:n
   const end=()=>{const p=M.pts,rel=p>=4?3:p>=2?2:1,gift=p>=4?['運動飲料 ×1',()=>{G.food.sports=(G.food.sports||0)+1;}]:null;
     mgEnd(M,'練習結束・殺球得分 '+p+'／5',p<=1?'教練，我想打排球！……\n先從接球開始練吧！':p<=3?'可以喔！很有潛力！\n下次再來練！':'你可以來我的球隊了！',rel,gift);};
   M.finish=()=>mgQuit(M);
-  M.draw=()=>{const x=M.x;mgSky(x,'#d8a85a');x.fillStyle='#2a2a30';x.fillRect(158,70,4,100);for(let y=72;y<108;y+=5){x.fillStyle='rgba(255,255,255,.75)';x.fillRect(150,y,20,2);}x.fillStyle='#f4f4f0';x.fillRect(146,70,28,3);
-    const jump=M.stage===2&&!M.res?Math.min(18,M.f*.6):M.res==='spike'?Math.max(0,18-M.f):0;
-    mgHero(x,P.x,170-jump,false,0);mgNpc(x,M.row,C.x+10,170,true);
-    const b=M.ball();ballPx(x,'volley8',Math.round(b.x)-8,Math.round(b.y)-8,2);
-    if(!M.res){const r=M.ring();x.strokeStyle=r<=10?'#6fdc74':'#f9c74f';x.lineWidth=2;x.strokeRect(Math.round(b.x-r),Math.round(b.y-r),Math.round(r*2),Math.round(r*2));mgText(x,S[M.stage],P.x,96,'#f9c74f');}
+  M.draw=()=>{const x=M.x;mgSolo(M,'vol');
+    const jump=M.stage===2&&!M.res?Math.min(18,M.f*.6):M.res==='spike'?Math.max(0,18-M.f):0;mgSh(M,P.x-6,170,jump>6?26:34);mgSh(M,C.x+10,170,34);
+    mgHero(x,P.x,170-Math.round(jump/2)*2,false,0);mgNpc(x,M.row,C.x+10,170,true);
+    const b=M.ball();mgPut(M,mgBall('v'),b.x,b.y);
+    if(!M.res){const r=M.ring();mgRing(M,b.x,b.y,Math.max(14,r+3),r<=10?'#58d048':'#ffd040');mgText(x,S[M.stage],P.x,96,'#f9c74f');}
     M.scb.textContent='第 '+Math.min(5,M.round+1)+'／5 球・得分 '+M.pts;if(M.flash&&M.flash.t>0){M.flash.t--;mgText(x,M.flash.txt,160,46,'#fff');}};}
 // --- 籃球投籃練習 ---
 function mgBasket(M){Object.assign(M,{shots:0,made:0,bar:0,dir:1,zone:[70,96],anim:null,flash:null,coach:''});
@@ -1380,14 +1374,12 @@ function mgBasket(M){Object.assign(M,{shots:0,made:0,bar:0,dir:1,zone:[70,96],an
     M.info.textContent='第 '+(M.shots+1)+'／10 球・進了 '+M.made+' 球\n阿宇：「'+M.coach+'」';};
   const end=()=>{const m=M.made;mgEnd(M,'投籃練習結束・10 球進了 '+m+' 球',m>=8?'你根本是〈鬥牛〉本人！\n下次換我跟你學。':m>=5?'不錯喔！多練幾次會更準！':'……總之，下次不要用砸的。',m>=8?3:m>=5?2:1,m>=8?['熱狗 ×1',()=>{G.food.hotdog=(G.food.hotdog||0)+1;}]:null);};
   M.finish=()=>mgQuit(M);
-  M.draw=()=>{const x=M.x;mgSky(x,'#c8743a');x.fillStyle='rgba(255,255,255,.8)';x.fillRect(0,170,320,3);
-    x.fillStyle='#555';x.fillRect(298,40,6,132);x.fillStyle='#f4f4f0';x.fillRect(284,30,20,40);x.fillStyle='#e53935';x.fillRect(288,44,12,10);x.fillStyle='#f4f4f0';x.fillRect(290,46,8,6);
-    x.fillStyle='#e53935';x.fillRect(H.x-12,H.y,20,3);x.fillStyle='rgba(255,255,255,.85)';for(let k=0;k<5;k++)x.fillRect(H.x-10+k*4,H.y+3,2,12);
+  M.draw=()=>{const x=M.x,R=M.R;mgSolo(M,'bas');mgSh(M,meX-6,170,34);mgSh(M,yuX,170,34);
     mgHero(x,meX,170,false,0);mgNpc(x,M.row,yuX,170,true);
     let bx=meX+12,by=150;if(M.anim){const a=M.anim,u=Math.min(1,a.f/34),sx=meX+12,tx=a.ok?H.x-2:H.x-20,ty=a.ok?H.y+6:H.y-6;bx=sx+(tx-sx)*u;by=150+(ty-150)*u-4*90*u*(1-u);if(a.f>34){by=a.ok?H.y+6+(a.f-34)*5:H.y-6+(a.f-34)*5;bx=a.ok?H.x-2:H.x-20-(a.f-34)*3;}}
-    ballPx(x,'basket8',Math.round(bx)-8,Math.round(by)-8,2);
-    x.fillStyle='#1a0e06';x.fillRect(16,36,16,118);x.fillStyle='#5a3a20';x.fillRect(18,38,12,114);x.fillStyle='#4caf50';x.fillRect(18,M.zone[0],12,M.zone[1]-M.zone[0]);
-    if(!M.anim){const y=40+M.bar*110/150;x.fillStyle='#fff';x.fillRect(12,Math.round(y)-1,24,3);}
+    const inn=M.anim&&M.anim.ok&&M.anim.f>34;if(!inn)mgNet(M,H,0);mgPut(M,mgBall('b'),bx,by);if(inn)mgNet(M,H,M.anim.f);
+    R(12,32,24,126,'#1c1208');R(14,34,20,122,'#c8a050');R(16,36,16,118,'#1c1208');R(18,38,12,114,'#4a2c18');const z=M.zone;R(18,z[0],12,Math.round((z[1]-z[0])/2)*2,'#4c9c48');R(18,z[0],12,2,'#a8e860');
+    if(!M.anim){const y=40+M.bar*110/150;R(8,y-4,32,8,'#1c1208');R(10,y-2,28,4,'#ffffff');}
     M.scb.textContent='第 '+Math.min(10,M.shots+1)+'／10 球・進了 '+M.made+' 球';
     if(M.anim&&M.coach)mgText(x,M.coach,Math.min(250,yuX+10),66,M.anim.ok?'#6fdc74':'#ff8a80');
     if(M.flash&&M.flash.t>0){M.flash.t--;mgText(x,M.flash.txt,meX+20,92,'#fff');}};}
@@ -1407,25 +1399,22 @@ function mgThree(M){const T0=45*60,opp=14+Math.floor(Math.random()*6);
   M.tap=()=>{if(M.anim||M.move>0||M.time<=0)return;const ok=M.mark>=M.zone[0]&&M.mark<=M.zone[1],money=M.ball===4;M.anim={ok,f:0,money};
     if(ok){M.made++;M.score+=money?2:1;}sfx(ok?'right':'wrong');M.flash={t:24,txt:ok?(money?'彩球 +2！':'+1'):'沒進'};};
   M.finish=()=>mgQuit(M);
-  M.draw=()=>{const x=M.x;mgSky(x,'#c8743a');x.fillStyle='rgba(255,255,255,.8)';x.fillRect(0,170,320,3);
-    x.fillStyle='#555';x.fillRect(298,40,6,132);x.fillStyle='#f4f4f0';x.fillRect(284,30,20,40);x.fillStyle='#e53935';x.fillRect(288,44,12,10);x.fillStyle='#f4f4f0';x.fillRect(290,46,8,6);
-    x.fillStyle='#e53935';x.fillRect(H.x-12,H.y,20,3);x.fillStyle='rgba(255,255,255,.85)';for(let k=0;k<5;k++)x.fillRect(H.x-10+k*4,H.y+3,2,12);
+  M.draw=()=>{const x=M.x,R=M.R;mgSolo(M,'bas');
     // 小地圖：三分線上的 5 個球架
-    const TY=8-M.oy;// 畫在畫布最上方的藍天（球場是往下平移 oy 畫的）
-    x.fillStyle='#3a6a8a';x.fillRect(6,TY,62,36);x.fillStyle='#2a5070';x.fillRect(6,TY+34,62,2);x.strokeStyle='#fff';x.lineWidth=1;x.beginPath();x.arc(37,TY+34,26,Math.PI,0);x.stroke();
-    for(let i=0;i<5;i++){const a=Math.PI+i*Math.PI/4,dx=37+Math.cos(a)*26,dy=TY+34+Math.sin(a)*26;x.fillStyle=i<M.rack?'#6fdc74':i===M.rack?'#ffcf40':'#888';x.fillRect(Math.round(dx)-3,Math.round(dy)-3,6,6);}
+    const TY=8-M.oy;R(4,TY-2,68,44,'#1c1208');R(6,TY,64,40,'#c87850');R(26,TY+20,24,20,'#4a80b4');R(6,TY+38,64,2,'#f4ecdc');
+    for(let i=0;i<=40;i++){const a=Math.PI+i*Math.PI/40;R(38+Math.cos(a)*26,TY+36+Math.sin(a)*28,2,2,'#f4ecdc');}
+    for(let i=0;i<5;i++){const a=Math.PI+i*Math.PI/4,dx=38+Math.cos(a)*26,dy=TY+34+Math.sin(a)*26;R(dx-4,dy-4,10,10,'#1c1208');R(dx-2,dy-2,6,6,i<M.rack?'#6fdc74':i===M.rack?'#ffcf40':'#8c98a0');}
     // 球架
-    x.fillStyle='#6a6a6a';x.fillRect(meX-58,148,30,3);x.fillRect(meX-56,151,2,19);x.fillRect(meX-32,151,2,19);
-    for(let i=M.ball+(M.anim?1:0);i<5;i++){const bx2=meX-56+i*6;if(i===4){x.fillStyle='#ff5a8a';x.fillRect(bx2,141,6,6);x.fillStyle='#4fc3f7';x.fillRect(bx2+3,141,3,3);x.fillStyle='#fff';x.fillRect(bx2,144,3,3);}else{x.fillStyle='#e07a2a';x.fillRect(bx2,141,6,6);x.fillStyle='#5a2a10';x.fillRect(bx2+2,141,1,6);}}
-    const walk=M.move>0?Math.round(Math.sin(M.move*.5)*2):0;mgHero(x,meX+walk,170,false,0);mgNpc(x,M.row,yuX,170,true);
-    if(M.anim){const a=M.anim,u=Math.min(1,a.f/16),sx=meX+12,tx=a.ok?H.x-2:H.x-20,ty=a.ok?H.y+6:H.y-6,bx=sx+(tx-sx)*u,by=150+(ty-150)*u-4*100*u*(1-u);
-      ballPx(x,'basket8',Math.round(bx)-8,Math.round(by)-8,2);if(a.money){x.fillStyle='#ff5a8a';x.fillRect(Math.round(bx)-3,Math.round(by)-3,3,3);x.fillStyle='#4fc3f7';x.fillRect(Math.round(bx),Math.round(by),3,3);}}
-    // 準星（橫向）
-    x.fillStyle='#1a0e06';x.fillRect(34,180,256,12);x.fillStyle='#5a3a20';x.fillRect(36,182,252,8);x.fillStyle=M.ball===4?'#ff8fb0':'#4caf50';x.fillRect(36+M.zone[0],182,M.zone[1]-M.zone[0],8);
-    if(!M.anim&&M.move===0){x.fillStyle='#fff';x.fillRect(36+Math.round(M.mark)-1,177,3,18);}
+    mgSh(M,32,170,60);mgPut(M,mgSp('rack',32,18,Q=>{Q.r(1,4,30,3,FSTEEL[0]);Q.r(1,4,30,1,FSTEEL[1]);Q.r(3,7,2,8,FSTEEL[2]);Q.r(27,7,2,8,FSTEEL[2]);Q.r(3,11,26,1,FSTEEL[2]);Q.o(4,15.5,1.4,1.4,['#30363c']);Q.o(28,15.5,1.4,1.4,['#30363c']);}),32,154);
+    for(let i=M.ball+(M.anim?1:0);i<5;i++)mgPut(M,mgBall(i===4?'m':'s'),10+i*11,140);
+    const walk=M.move>0?Math.round(Math.sin(M.move*.5))*2:0;mgSh(M,meX-6,170,34);mgSh(M,yuX,170,34);mgHero(x,meX+walk,170,false,0);mgNpc(x,M.row,yuX,170,true);
+    const inn=M.anim&&M.anim.ok&&M.anim.f>15;if(!inn)mgNet(M,H,0);
+    if(M.anim){const a=M.anim,u=Math.min(1,a.f/16),sx=meX+12,tx=a.ok?H.x-2:H.x-20,ty=a.ok?H.y+6:H.y-6,bx=sx+(tx-sx)*u,by=150+(ty-150)*u-4*100*u*(1-u);mgPut(M,mgBall(a.money?'M':'b'),bx,by);}
+    if(inn)mgNet(M,H,M.anim.f);
+    mgMeter(M,36,184,252,M.zone[0],M.zone[1],null,null,!M.anim&&M.move===0?M.mark:null,M.ball===4?['#e06890','#ffb8d0']:null);
     // 時間條
-    x.fillStyle='rgba(0,0,0,.35)';x.fillRect(76,TY+24,236,10);x.fillStyle=M.time<10*60?'#ff6b6b':'#ffcf40';x.fillRect(76,TY+24,Math.round(236*M.time/T0),10);
-    mgText(x,'第 '+Math.min(5,M.rack+1)+'／5 架',112,TY+8,'#fff');mgText(x,'剩 '+Math.ceil(M.time/60)+' 秒',262,TY+8,M.time<10*60?'#ff8a80':'#fff');
+    const lo=M.time<10*60;R(78,TY+22,236,16,'#1c1208');R(80,TY+24,232,12,'#4a2c18');R(80,TY+24,Math.round(116*M.time/T0)*2,12,lo?'#e85848':'#f0b830');R(80,TY+24,Math.round(116*M.time/T0)*2,4,lo?'#ffa090':'#ffe080');
+    mgText(x,'第 '+Math.min(5,M.rack+1)+'／5 架',112,TY+8,'#fff');mgText(x,'剩 '+Math.ceil(M.time/60)+' 秒',262,TY+8,lo?'#ff8a80':'#fff');
     M.scb.textContent=M.score+' 分 vs 小丁 '+opp+' 分';
     if(M.move>0)mgText(x,'換下一個球架！',140,96,'#fff');if(M.cheer&&M.move>0)mgText(x,M.cheer,Math.min(250,yuX+10),66,'#ffe08a');
     if(M.flash&&M.flash.t>0){M.flash.t--;mgText(x,M.flash.txt,meX+20,92,M.flash.txt==='沒進'?'#ff8a80':'#fff');}};}
@@ -6398,7 +6387,6 @@ Object.assign(RES_SLEEP,{ted:'阿翔睡著了，還在說夢話：\n「……one
 RESIDENTS.push({id:'ted',house:'lot',room:'ted'},{id:'sony',house:'lot',room:'sony'},{id:'su',house:'girls',room:'su'},{id:'le',house:'le',room:'le'});
 
 // --- 阿樂的排球特訓：接發球／攔網／發球 ---
-function mgCourt(x){mgSky(x,'#d8a85a');x.fillStyle='#2a2a30';x.fillRect(158,70,4,100);for(let y=72;y<108;y+=5){x.fillStyle='rgba(255,255,255,.75)';x.fillRect(150,y,20,2);}x.fillStyle='#f4f4f0';x.fillRect(146,70,28,3);}
 function mgPass(M){Object.assign(M,{n:0,good:0,perf:0,f:0,res:null,flash:null,dur:70,wob:0});const P={x:84,y:132},C={x:252,y:132};
   M.info.textContent='接發球：阿樂的飄球會晃來晃去！\n圈圈變綠色的時候按「接！」';
   const TYPES=[['飄球！',62,60,8,0,0],['跳發！',40,24,0,0,-28],['高吊球！',84,110,0,0,0],['旋轉球！',58,46,0,22,-10]];
@@ -6409,8 +6397,8 @@ function mgPass(M){Object.assign(M,{n:0,good:0,perf:0,f:0,res:null,flash:null,du
   M.tap=()=>{if(M.res)return;const r=M.ring();if(r<=10&&M.f/M.dur>=.7){const pf=r<=7;M.good++;if(pf)M.perf++;M.flash={t:24,txt:pf?'完美到位！':'接起來了！'};M.res='ok';M.f=0;sfx(pf?'right':'click');}else{M.flash={t:30,txt:'太早了！'};M.res='miss';M.f=0;sfx('wrong');}};
   const end=()=>{const g=M.good,rel=g>=8?3:g>=5?2:1,gift=g>=8?['運動飲料 ×1',()=>{G.food.sports=(G.food.sports||0)+1;}]:null;mgEnd(M,'接發球結束・接起 '+g+'／10（完美 '+M.perf+'）',g<=3?'……先看球，再動手。\n明天再來。':g<=7?'還不錯。\n手臂打直，用腿去接。':'……可以，你接得比我以前的學弟還穩。',rel,gift);};
   M.finish=()=>mgQuit(M);
-  M.draw=()=>{const x=M.x;mgCourt(x);mgHero(x,P.x,170,false,0);mgNpc(x,M.row,C.x+10,170,true);const b=M.ball();if(M.res!=='miss'||M.f<20)ballPx(x,'volley8',Math.round(b.x)-8,Math.round(b.y)-8,2);
-    if(!M.res){const r=M.ring();x.strokeStyle=r<=10?'#6fdc74':'#f9c74f';x.lineWidth=2;x.strokeRect(Math.round(b.x-r),Math.round(b.y-r),Math.round(r*2),Math.round(r*2));}
+  M.draw=()=>{const x=M.x;mgSolo(M,'vol');mgSh(M,P.x-6,170,34);mgSh(M,C.x+10,170,34);mgHero(x,P.x,170,false,0);mgNpc(x,M.row,C.x+10,170,true);const b=M.ball();if(M.res!=='miss'||M.f<20)mgPut(M,mgBall('v'),b.x,b.y);
+    if(!M.res){const r=M.ring();mgRing(M,b.x,b.y,Math.max(14,r+3),r<=10?'#58d048':'#ffd040');}
     M.scb.textContent='第 '+Math.min(10,M.n+1)+'／10 球・接起 '+M.good;if(M.flash&&M.flash.t>0){M.flash.t--;mgText(x,M.flash.txt,160,46,'#fff');}};}
 function mgBlock(M){Object.assign(M,{n:0,pts:0,f:0,jumpF:-1,res:null,flash:null});const P={x:128,y:132},C={x:200,y:132};
   M.info.textContent='攔網：阿樂跳起來殺球（！）時按「跳！」擋下來。\n看到他要吊球（……）就不要跳！';
@@ -6431,9 +6419,9 @@ function mgBlock(M){Object.assign(M,{n:0,pts:0,f:0,jumpF:-1,res:null,flash:null}
   M.tap=()=>{if(M.res||M.jumpF>=0)return;M.jumpF=M.f;};
   const end=()=>{const p=M.pts,rel=p>=7?3:p>=4?2:1,gift=p>=7?['熱牛奶 ×1',()=>{G.food.hotmilk=(G.food.hotmilk||0)+1;}]:null;mgEnd(M,'攔網特訓結束・成功 '+p+'／8',p<=2?'……不要一直猜。\n看我的手。':p<=5?'有抓到節奏了。\n再跳晚一點點。':'……我被你擋到不想殺了。',rel,gift);};
   M.finish=()=>mgQuit(M);
-  M.draw=()=>{const x=M.x;mgCourt(x);mgHero(x,P.x,170-myJ(),false,M.jumpF>=0?1:0);mgNpc(x,M.row,C.x+20,170-leJ(),true);const b=M.ball();ballPx(x,'volley8',Math.round(b.x)-8,Math.round(b.y)-8,2);
-    if(!M.res&&M.f>=M.S&&M.f<M.hitAt)mgText(x,M.feint?'……':'！',C.x+20,50,'#f9c74f');
-    M.scb.textContent='第 '+Math.min(8,M.n+1)+'／8 球・成功 '+M.pts;if(M.flash&&M.flash.t>0){M.flash.t--;mgText(x,M.flash.txt,160,46,'#fff');}};}
+  M.draw=()=>{const x=M.x,j1=Math.round(myJ()/2)*2,j2=Math.round(leJ()/2)*2;mgSolo(M,'vol');mgSh(M,P.x-6,170,34-Math.floor(j1/8)*2);mgSh(M,C.x+20,170,34-Math.floor(j2/8)*2);mgHero(x,P.x,170-j1,false,M.jumpF>=0?1:0);mgNpc(x,M.row,C.x+20,170-j2,true);const b=M.ball();mgPut(M,mgBall('v'),b.x,b.y);
+    if(!M.res&&M.f>=M.S&&M.f<M.hitAt)mgText(x,M.feint?'……':'！',C.x+20,36,'#f9c74f');
+    M.scb.textContent='第 '+Math.min(8,M.n+1)+'／8 球・成功 '+M.pts;if(M.flash&&M.flash.t>0){M.flash.t--;mgText(x,M.flash.txt,160,16,'#fff');}};}
 function mgServe(M){Object.assign(M,{n:0,pts:0,mk:0,dir:1,res:null,f:0,flash:null,ph:'hold',tf:0});const ZX0=176,ZW=136,TT=52;
   const pick=()=>{M.zone=Math.floor(Math.random()*3);M.res=null;M.f=0;M.mk=0;M.dir=1;M.spd=2.2+M.n*.35;M.ph='hold';M.tf=0;};pick();
   M.info.textContent='發球：先點一下把球拋起來，\n球在最高點、白色標記在黃框裡時，再點一下擊球！';
@@ -6447,12 +6435,12 @@ function mgServe(M){Object.assign(M,{n:0,pts:0,mk:0,dir:1,res:null,f:0,flash:nul
     const px=ZX0+M.mk,z0=zx(M.zone);M.land=px;M.f=0;M.hy=88-toss();if(px<ZX0||px>ZX0+ZW){M.res='out';M.flash={t:34,txt:'出界了！'};sfx('wrong');}else if(px>=z0&&px<=z0+ZW/3){M.res='ace';M.pts++;M.flash={t:34,txt:'打進指定區！'};sfx('right');}else{M.res='in';M.flash={t:34,txt:'有進，但不是那一區'};sfx('click');}};
   const end=()=>{const p=M.pts,rel=p>=6?3:p>=3?2:1,gift=p>=6?['運動飲料 ×2',()=>{G.food.sports=(G.food.sports||0)+2;}]:null;mgEnd(M,'發球特訓結束・打進指定區 '+p+'／8',p<=2?'……先把球拋穩。\n不要急。':p<=5?'嗯，有在看對面了。':'……可以上場比賽了。',rel,gift);};
   M.finish=()=>mgQuit(M);
-  M.draw=()=>{const x=M.x;mgCourt(x);for(let z=0;z<3;z++){x.fillStyle=z===M.zone?'rgba(249,199,79,.35)':'rgba(255,255,255,.08)';x.fillRect(Math.round(zx(z)),150,Math.round(ZW/3)-2,20);}x.strokeStyle='#f9c74f';x.lineWidth=2;x.strokeRect(Math.round(zx(M.zone)),150,Math.round(ZW/3)-2,20);
-    mgHero(x,40,170,false,(M.res==='ace'||M.res==='in'||M.res==='out')&&M.f<14?1:0);mgNpc(x,M.row,300,150,true);
-    if(!M.res){x.fillStyle='#fff';x.fillRect(Math.round(ZX0+M.mk)-2,140,4,34);const by=M.ph==='toss'?128-toss():132;ballPx(x,'volley8',44,Math.round(by)-8,2);
-      if(M.ph==='toss'&&M.tf>=TT*.33&&M.tf<=TT*.72){x.strokeStyle='#6fdc74';x.lineWidth=2;x.strokeRect(38,Math.round(by)-14,28,28);}if(M.ph==='hold')mgText(x,'點一下拋球',60,100,'#f9c74f');}
-    else if(M.res==='fault'){ballPx(x,'volley8',Math.round(60+M.f*2),Math.round(Math.min(160,100+M.f*2)),2);}
-    else{const v=Math.min(1,M.f/26),bx=52+(M.land-52)*v,by=M.hy-50*Math.sin(v*Math.PI)+(160-M.hy)*v;ballPx(x,'volley8',Math.round(bx)-8,Math.round(by)-8,2);}
+  M.draw=()=>{const x=M.x,R=M.R;mgSolo(M,'vol');for(let z=0;z<3;z++){const a=Math.round(zx(z)/2)*2,w=Math.round(ZW/6)*2-4,on=z===M.zone;R(a,150,w,24,on?'rgba(255,216,48,.75)':'rgba(255,255,255,.22)');const c=on?'#a86008':'rgba(255,255,255,.55)';R(a,150,w,2,c);R(a,172,w,2,c);R(a,152,2,20,c);R(a+w-2,152,2,20,c);}
+    mgSh(M,34,170,34);mgSh(M,296,150,30);mgHero(x,40,170,false,(M.res==='ace'||M.res==='in'||M.res==='out')&&M.f<14?1:0);mgNpc(x,M.row,296,150,true);
+    if(!M.res){mgPut(M,mgSp('mark',11,20,Q=>{Q.r(4,1,3,12,'#ffffff');Q.r(2,11,7,2,'#ffffff');Q.r(3,13,5,2,'#ffffff');Q.r(4,15,3,2,'#ffffff');Q.d(5,17,'#ffffff');}),ZX0+M.mk,146);const by=M.ph==='toss'?128-toss():132;mgPut(M,mgBall('v'),52,by);
+      if(M.ph==='toss'&&M.tf>=TT*.33&&M.tf<=TT*.72)mgRing(M,52,by,16,'#58d048');if(M.ph==='hold')mgText(x,'點一下拋球',60,100,'#f9c74f');}
+    else if(M.res==='fault')mgPut(M,mgBall('v'),68+M.f*2,Math.min(168,108+M.f*2));
+    else{const v=Math.min(1,M.f/26),bx=52+(M.land-52)*v,by=M.hy-50*Math.sin(v*Math.PI)+(160-M.hy)*v;mgPut(M,mgBall('v'),bx,by);}
     M.scb.textContent='第 '+Math.min(8,M.n+1)+'／8 球・指定區 '+M.pts;if(M.flash&&M.flash.t>0){M.flash.t--;mgText(x,M.flash.txt,160,46,'#fff');}};}
 function mgSet(M){Object.assign(M,{n:0,perf:0,f:0,res:null,flash:null,say:'手型做三角形，用手指推球！',sayT:150});const P={x:120,y:150},C={x:250};
   M.info.textContent='舉球特訓：自己連續舉球 20 顆不落地！\n球落到手上、圈圈變綠色時按「舉！」';
@@ -6469,9 +6457,8 @@ function mgSet(M){Object.assign(M,{n:0,perf:0,f:0,res:null,flash:null,say:'手�
   const end=()=>{const n=M.n,rel=n>=20?3:n>=10?2:1,gift=n>=20?['運動飲料 ×2',()=>{G.food.sports=(G.food.sports||0)+2;}]:n>=10?['運動飲料 ×1',()=>{G.food.sports=(G.food.sports||0)+1;}]:null;
     mgEnd(M,(n>=20?'舉球特訓完成！':'舉球特訓結束')+'・連續 '+n+' 顆',n<5?'教練，我想打排球！……\n先從手型開始練吧！':n<10?'有進步喔！\n手指再放鬆一點。':n<20?'很穩耶！\n下次挑戰 20 顆！':'20 顆不落地！\n你可以當我們球隊的舉球員了！',rel,gift);};
   M.finish=()=>mgQuit(M);
-  M.draw=()=>{const x=M.x;mgCourt(x);mgHero(x,P.x,170,false,M.flash&&M.flash.t>10?1:0);mgNpc(x,M.row,C.x,170,true);
-    const b=M.ball();ballPx(x,'volley8',Math.round(b.x)-8,Math.round(b.y)-8,2);
-    if(!M.res&&M.f/M.dur>=.5){const r=M.ring();x.strokeStyle=r<=17?'#6fdc74':'#f9c74f';x.lineWidth=2;x.strokeRect(Math.round(b.x-r),Math.round(b.y-r),Math.round(r*2),Math.round(r*2));}
+  M.draw=()=>{const x=M.x;mgSolo(M,'vol');mgSh(M,P.x-6,170,34);mgSh(M,C.x,170,34);mgHero(x,P.x,170,false,M.flash&&M.flash.t>10?1:0);mgNpc(x,M.row,C.x,170,true);
+    const b=M.ball();mgPut(M,mgBall('v'),b.x,b.y);if(!M.res&&M.f/M.dur>=.5){const r=M.ring();mgRing(M,b.x,b.y,Math.max(14,r+3),r<=17?'#58d048':'#ffd040');}
     if(M.sayT>0&&M.say)mgText(x,M.say,236,84,'#fff');
     M.scb.textContent='舉球 '+M.n+'／20';if(M.flash&&M.flash.t>0){M.flash.t--;mgText(x,M.flash.txt,P.x+10,40,'#f9c74f');}};}
 const STALL_TAG={clam:'西部沿海養殖的文蛤',fish_milk:'台南魚塭養殖',fish_tila:'外銷美國的養殖魚',fish_saury:'遠洋漁船捕撈',fish_grouper:'南部養殖的活魚'};
@@ -6957,16 +6944,44 @@ function mgSh(M,cx,foot,w){M.R(cx-w/2,foot-2,w,4,'rgba(20,24,30,.22)');M.R(cx-w/
 function mgFolk(M,row,cx,foot,hop,flip){const s=rowSheet(row);if(!s)return;const X=M.x,y=foot-(hop?Math.round(Math.abs(Math.sin(M.f*.12+cx))*4)*2:0);mgSh(M,cx,foot,30);X.save();X.imageSmoothingEnabled=false;X.translate(Math.round(cx),y);if(flip)X.scale(-1,1);X.drawImage(s,0,0,FW,FH,-26,-96,64,96);X.restore();}
 function mgMe(M,id,cx,foot,o){mgSh(M,cx,foot,30);mgChar(M,id,cx,foot,Object.assign({s:2},o));}
 function mgNm(M,id,cx,y){mgTag(M,mgName(M.g,id),cx,y,id===NET.uid?'#ffd54f':'#ffffff');}
-function mgBar(M,x,y,w,z,p,pos){const R=M.R;R(x-4,y-4,w+8,20,'#1c1208');R(x-2,y-2,w+4,16,'#c8a050');R(x,y,w,12,'#4a2c18');R(x,y,w,2,'#30180c');
-  R(x+w*(.5-z/2),y,w*z,12,'#4c9c48');R(x+w*(.5-p/2),y,w*p,12,'#a8e860');R(x+w*(.5-p/2),y,w*p,2,'#d8ffa0');if(pos!=null){const a=Math.round((x+w*pos)/2)*2;R(a-4,y-6,8,24,'#1c1208');R(a-2,y-4,4,20,'#ffffff');}}
+function mgMeter(M,x,y,w,z0,z1,p0,p1,pos,c){const R=M.R;c=c||['#4c9c48','#a8e860'];R(x-4,y-4,w+8,20,'#1c1208');R(x-2,y-2,w+4,16,'#c8a050');R(x,y,w,12,'#4a2c18');R(x,y,w,2,'#30180c');
+  R(x+z0,y,z1-z0,12,c[0]);if(p0==null)R(x+z0,y,z1-z0,2,c[1]);else{R(x+p0,y,p1-p0,12,c[1]);R(x+p0,y,p1-p0,2,'#d8ffa0');}if(pos!=null){const a=Math.round((x+pos)/2)*2;R(a-4,y-6,8,24,'#1c1208');R(a-2,y-4,4,20,'#ffffff');}}
+function mgBar(M,x,y,w,z,p,pos){mgMeter(M,x,y,w,w*(.5-z/2),w*(.5+z/2),w*(.5-p/2),w*(.5+p/2),pos==null?null:pos*w);}
 function mgRing(M,cx,cy,r,c){const s=new Set(),n=Math.ceil(r*4);for(let i=0;i<n;i++){const a=i/n*Math.PI*2;s.add(Math.round((cx+Math.cos(a)*r)/2)*2+','+Math.round((cy+Math.sin(a)*r)/2)*2);}for(const k of s){const[a,b]=k.split(',');M.R(+a-1,+b-1,4,4,c);}}
 const mgSkyDay=(P,h)=>{tSky(P,['#5cace8','#84c4f0','#acd8f4','#d0ecf4'],h);tSun(P,138,13,6,'#fff0a0','#ffffff');tCloud(P,36,14,1.1);tCloud(P,92,22,.7);};
 // 遠山、樹林和草地：户外小遊戲共用
 function mgField(P,gy,seed){const p=TPAL();mgSkyDay(P,gy);tHills(P,gy-6,30,.034,seed||1,p.far,true);tHills(P,gy,16,.05,2.4,p.mid,p.k===3);for(let i=0;i<10;i++)tTree(P,i%3===1?0:2,i*18-2,gy+2);tGround(P,gy,p.g,seed||0);return p;}
 const mgWood=P=>{for(let y=0;y<150;y++)for(let x=0;x<160;x++)P.d(x,y,y%19===0?'#40260f':(x*3+(y>>1)*17)%53<3?'#523218':(x+y*31)%67===0?'#744a26':'#603c1e');};
-const mgBall=(k)=>k==='b'?mgSp('bb',12,12,P=>{P.o(5.5,5.5,4.4,4.4,['#e07830','#f8a860','#b05018']);P.r(5,1,1,9,'#5c2810');P.r(1,5,9,1,'#5c2810');P.d(3,2,'#5c2810');P.d(2,3,'#5c2810');P.d(8,2,'#5c2810');P.d(9,3,'#5c2810');P.d(3,8,'#5c2810');P.d(8,8,'#5c2810');}):
+const mgBall=(k)=>k==='s'||k==='m'?mgSp('b'+k,9,9,P=>{P.o(4,4,2.9,2.9,k==='m'?['#f05890','#ffa8c8','#48b8f0']:['#e07830','#f8a860','#b05018']);if(k==='s')P.r(4,1,1,7,'#5c2810');else P.r(1,4,7,1,'#ffffff');}):
+  k==='M'?mgSp('bM',12,12,P=>{P.o(5.5,5.5,4.4,4.4,['#f05890','#ffa8c8','#48b8f0']);P.r(1,5,9,1,'#ffffff');P.r(5,1,1,9,'#ffffff');}):
+  k==='b'?mgSp('bb',12,12,P=>{P.o(5.5,5.5,4.4,4.4,['#e07830','#f8a860','#b05018']);P.r(5,1,1,9,'#5c2810');P.r(1,5,9,1,'#5c2810');P.d(3,2,'#5c2810');P.d(2,3,'#5c2810');P.d(8,2,'#5c2810');P.d(9,3,'#5c2810');P.d(3,8,'#5c2810');P.d(8,8,'#5c2810');}):
   k==='V'?mgSp('vb2',18,18,P=>{P.o(8.5,8.5,7.2,7.2,['#f0c838','#fff0a0','#c89820']);P.r(2,7,14,3,'#3468c8');P.r(2,7,14,1,'#78a4e8');P.l(6,2,8,7,'#3468c8',1);P.l(11,10,9,15,'#3468c8',1);}):
   mgSp('vb',12,12,P=>{P.o(5.5,5.5,4.4,4.4,['#f0c838','#fff0a0','#c89820']);P.r(2,5,8,2,'#3468c8');P.l(4,2,5,5,'#3468c8');});
+
+// 自己玩的小遊戲：側面看的球場。o 是球場往下移幾格，腳踩在 170 那條線
+function mgSolo(M,k){const h=M.cv.height,o=M.oy/2,key=k+season()+h;if(M._bk!==key){M._bk=key;const P=pxGrid(160,h/2),H=h/2,gy=o+58,p=mgField(P,gy,k==='bad'?2:k==='vol'?5:3),Y=v=>Math.round(o+v/2);
+    if(o>30)tCloud(P,120,Math.round(gy*.42),.9);
+    const C=k==='bad'?['#489868','#6cb888','#38805a']:k==='bas'?['#c87850','#dc9468','#a85c3c']:['#dcb070','#ecca94','#c09054'],L='#f8f4e8',y0=Y(130),y1=Y(212);
+    if(k==='bas'){for(let x=0;x<160;x++){P.r(x,y0-18,1,1,'#b8c4cc');for(let y=y0-17;y<y0-4;y++)if((x+y)%4===0||(x-y+400)%4===0)P.d(x,y,pxMix(P.g[y][x],'#d8e4ec',.55));}for(let x=6;x<160;x+=26)P.r(x,y0-20,2,18,'#78848c');}
+    for(let y=y0;y<Math.min(H,y1);y++)for(let x=0;x<160;x++)P.d(x,y,(x*7+y*13)%23===0?C[1]:(x*5+y*3)%29===0?C[2]:C[0]);
+    P.r(0,y0-1,160,1,C[2]);P.r(0,y0+3,160,1,L);P.r(0,y1-4,160,1,L);P.r(0,y1,160,2,C[2]);
+    for(let y=y0+3;y<y1-3;y++){const s=Math.round((y-Y(170))*.24);if(k!=='bas'){P.d(12-s,y,L);P.d(148+s,y,L);P.d(80-s,y,L);if(k==='bad'){P.d(56-s,y,L);P.d(104-s,y,L);}else if((y&3)<2){P.d(52-s,y,L);P.d(108-s,y,L);}}else{P.d(24-s,y,L);if(y>y0+9&&y<y1-10)P.d(116-s,y,L);}}
+    if(k==='bas')for(let y=y0+10;y<y1-10;y++){const s=Math.round((y-Y(170))*.24);for(let x=117-s;x<160;x++)P.d(x,y,(x*7+y*13)%23===0?'#5c94c4':'#4a80b4');}if(k==='bas'){P.r(110,y0+9,50,1,L);P.r(104,y1-11,56,1,L);}
+    // 球網：前後兩根柱子，中間是網子
+    if(k!=='bas'){const top=k==='bad'?94:70,nh=k==='bad'?13:17,x0=86,x1=74,a0=Y(top-10),a1=Y(top+14);for(let x=x1;x<=x0;x++){const t=(x0-x)/(x0-x1),a=Math.round(a0+(a1-a0)*t);for(let i=0;i<nh;i++){if(i<2||i===nh-1)P.d(x,a+i,'#ffffff');else if((x+i)%2===0)P.d(x,a+i,'#eef4f6');}}
+      tLayer(P,Q=>{Q.r(x0,a0-2,2,Y(150)-a0+2,FSTEEL[0]);Q.r(x0,a0-2,1,Y(150)-a0+2,FSTEEL[1]);});tLayer(P,Q=>{Q.r(x1-2,a1-2,3,Y(194)-a1+2,FSTEEL[0]);Q.r(x1-2,a1-2,1,Y(194)-a1+2,FSTEEL[1]);Q.r(x1-4,Y(194),7,2,FSTEEL[2]);});}
+    else tLayer(P,Q=>{Q.r(152,Y(44),4,Y(168)-Y(44),'#5c6870');Q.r(152,Y(44),1,Y(168)-Y(44),'#8c98a0');Q.r(148,Y(168),12,3,'#48525a');Q.r(146,Y(48),7,2,'#5c6870');for(let i=0;i<8;i++){const a=Y(24)+Math.round(i*.6);Q.r(140+i,a,1,24,i<1?'#c4ccd4':'#f4f8fa');Q.d(140+i,a,'#d84838');Q.d(140+i,a+23,'#d84838');if(i>1&&i<6){Q.d(140+i,a+9,'#d84838');Q.d(140+i,a+18,'#d84838');if(i===2||i===5)Q.r(140+i,a+9,1,10,'#d84838');}}});
+    // 前面的草地和放在場邊的東西
+    if(H>y1+4){for(let y=y1+2;y<H;y++)for(let x=0;x<160;x++)P.d(x,y,y===y1+2||y===y1+3&&(x*7)%5<2?p.g[1]:p.g[0]);for(let i=0;i<40;i++){const x=Math.floor(tR(i,1)*156),y=y1+6+Math.floor(tR(i,2)*Math.max(1,H-y1-8));P.r(x,y,2,1,i%3?p.g[2]:p.g[1]);if(p.k!==3&&i%5===0){P.d(x+4,y,['#f8d850','#ffffff','#f078a8'][i%3]);}}
+      const f=Math.min(H-4,y1+34);if(H>y1+34){tLayer(P,Q=>{for(const x of[14,50]){Q.r(x,f-8,3,9,FW2[2]);}Q.r(10,f-11,48,4,FW1[0]);Q.r(10,f-11,48,1,FW1[1]);Q.r(10,f-19,48,3,FW1[0]);Q.r(10,f-19,48,1,FW1[1]);Q.r(14,f-19,2,10,FW2[2]);Q.r(52,f-19,2,10,FW2[2]);});
+        tLayer(P,Q=>{Q.r(22,f-17,4,7,'#68b8e8');Q.r(22,f-17,1,7,'#b8e4f8');Q.r(23,f-19,2,2,'#ffffff');});tLayer(P,Q=>{Q.r(32,f-14,12,4,'#f4f4f0');Q.r(32,f-14,12,1,'#ffffff');Q.r(36,f-14,2,4,'#d84838');});
+        tLayer(P,Q=>{const c=k==='bad'?['#4878b8','#80a8e0','#30548c']:FSTEEL;if(k==='bad'){Q.o(126,f-4,13,6,c);Q.r(116,f-11,20,2,'#30343c');Q.r(116,f-11,2,5,'#30343c');Q.r(134,f-11,2,5,'#30343c');Q.r(118,f-5,16,1,'#e8dcc4');}else{Q.r(110,f-16,30,2,c[1]);for(let i=0;i<=30;i+=5)Q.r(110+Math.min(i,29),f-16,1,16,c[0]);Q.r(110,f-9,30,1,c[2]);Q.r(110,f-1,30,2,c[2]);}});
+        if(k!=='bad'){const b=mgBall(k==='bas'?'b':'v');for(const[x,y]of[[109,f-14],[118,f-14],[128,f-14],[113,f-22],[123,f-22]])tStampCv(P,b,x,y);}}}
+    M._bg=gridCv(P);const Q=pxGrid(34,14);tCloud(Q,15,7,1.1);MSPC.cloud=gridCv(Q);}
+  const X=M.x;X.save();X.setTransform(1,0,0,1,0,0);X.imageSmoothingEnabled=false;X.drawImage(M._bg,0,0,320,h);for(let i=0;i<2;i++){const a=((i*210+M.t*.12)%400)-70;X.drawImage(MSPC.cloud,Math.round(a/2)*2,Math.round((26+i*M.oy*.24)/2)*2,68,28);}X.restore();}
+// 籃框和網子；f 是球進去之後的時間，網子會晃
+function mgNet(M,H,f){const R=M.R,s=f?Math.round(Math.sin(f*.5))*2:0;for(let j=0;j<5;j++)for(let i=0;i<6;i++)if((i+j)%2===0||j===4){const w=20-j*2;R(H.x-2-w/2+i*w/5+(j>1?s:0),H.y+5+j*4,2,4,'#f8fafc');}R(H.x-16,H.y-2,30,8,'#1c2428');R(H.x-14,H.y,26,4,'#f07030');R(H.x-14,H.y,26,2,'#ffa868');}
+const mgRacket=(c,a)=>mgSp('rk'+c+a,40,40,P=>{const s=Math.sin(a),k=Math.cos(a);for(let y=0;y<40;y++)for(let x=0;x<40;x++){const X=x-19.5,Y=y-19.5,v=X*s-Y*k,u=X*k+Y*s,e=(u/4)**2+((v-14)/5.2)**2;if(e<=1)P.d(x,y,e>.5?c:(x+y)%2?'#ffffff':'#d0dce8');else if(Math.abs(u)<.7&&v>3&&v<10)P.d(x,y,'#c8d0d8');else if(Math.abs(u)<1.1&&v>-2&&v<=3)P.d(x,y,'#40444c');}});
 
 MG2G.bball.draw=function(M){const{W}=M;
   mgBg(M,'bb'+season(),P=>{mgField(P,70,2);const C=['#c87850','#dc9468','#a85c3c'];
