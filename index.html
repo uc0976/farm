@@ -143,7 +143,7 @@ button.ibtn{display:flex!important;align-items:center;justify-content:center;gap
 .lookhead{position:sticky;top:-18px;background:var(--panel);z-index:3;margin:-18px -16px 6px;padding:18px 16px 8px;border-bottom:2px solid #4a3520}
 .lookreset{margin-top:6px}
 .cgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:6px 0 8px}
-.cgrid.c2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.cgrid.c1{grid-template-columns:minmax(0,1fr)}.cgrid.c1 .ccard{flex-direction:row!important;justify-content:center;gap:8px;min-height:46px;padding:8px 12px}.cgrid.c6{grid-template-columns:repeat(6,minmax(0,1fr))}.cgrid.c6 .ccard{grid-column:span 2}.cgrid.c2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .ccard{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;padding:8px 3px;background:#1b5e20;border:2px solid var(--ok);color:#fff;font-family:var(--font-ui);font-size:11px;line-height:1.35;cursor:pointer;min-width:0;text-align:center;word-break:break-all;white-space:normal}
 .ccard img{width:32px;height:32px;image-rendering:pixelated;flex-shrink:0}
 .ccard.gift{background:#5a1a3a;border-color:#e070a0}
@@ -2742,7 +2742,7 @@ Object.assign(UIICON,{talk:[[2,3,12,8,'#f4f4f0'],[3,2,10,1,'#f4f4f0'],[3,11,10,1
 function btnIcon(label){for(const[re,k]of BTN_ICON)if(re.test(label))return k;return null;}
 function setCards(cards){const box=document.getElementById('npc-btns');const g=el('div','acgrid');for(const c of cards){const b=el('button','accard'+(c.on?'':' off')+(c.danger?' danger':''));b.type='button';const im=document.createElement('img');im.src=uiIconURL(c.icon);im.alt='';b.appendChild(im);b.appendChild(el('span','acl',c.label));b.appendChild(el('span','acs',c.sub));b.onclick=e=>{if(!c.on){msg(c.sub);return;}c.fn(b);};g.appendChild(b);}box.insertBefore(g,box.firstChild);}
 function setButtons(list){talkNext(null);const box=document.getElementById('npc-btns');box.innerHTML='';const isLeave=(l,c)=>c==='bc'&&/^(離開|退出)/.test(l);const cards=list.filter(([l,c])=>!isLeave(l,c)),leave=list.filter(([l,c])=>isLeave(l,c));
-  if(cards.length)box.appendChild(cardGrid(cards.map(([label,cls,fn,ic])=>({label,img:uiIconURL(ic||btnIcon(label)||'talk'),cls:cls==='bg'?'gift':'',off:cls==='bc',fn:e=>fn(e)})),cards.length===2||cards.length===4?2:3));
+  if(cards.length){const g=cardGrid(cards.map(([label,cls,fn,ic])=>({label,img:uiIconURL(ic||btnIcon(label)||'talk'),cls:cls==='bg'?'gift':'',off:cls==='bc',fn:e=>fn(e)})),cards.length===2||cards.length===4?2:3),n=cards.length;if(n===1)g.classList.add('c1');else if(n===3||n>4){g.classList.add('c6');const k=n%3;for(let i=n-k;k&&i<n;i++)g.children[i].style.gridColumn='span '+6/k;}box.appendChild(g);}   // 最後一排不留空位
   leave.forEach(([label,cls,fn])=>{const b=el('button',cls,'離開');b.type='button';b.onclick=e=>fn(e);box.appendChild(b);});}
 function openTalk(n){
   tutEvent('talk');
