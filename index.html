@@ -1262,21 +1262,29 @@ function openFridge(k,name,desc){if(!G.fridge)G.fridge={};let F=G.fridge[k];
   const c=el('button','bc ibtn','關上冰箱');c.type='button';c.onclick=closeOm;box.appendChild(c);document.getElementById('om').style.display='flex';}
 
 // ===== 球場小遊戲 =====
-function npcHere(id){if(id==='jie')return true;const n=NPCS.find(v=>v.id===id);return!!n&&!n.away;}
+// 現在能不能約他打球：可以就回傳 null，不行就回傳 [按鈕下面的小字, 點下去的說明]
+function playNo(id){const h=G.time/60,N=SHORT[id],n=NPCS.find(v=>v.id===id),am=h<12;
+  if(npcOff(id))return['不在村子',N+'這幾天不在村子裡，\n過幾天再來約吧！'];
+  if(n&&n.away&&n.camp)return['去露營了',N+'去阿野那邊露營了，\n明天早上再來約吧！'];
+  if(n?!n.away:h>=8&&h<21)return null;
+  if(n&&n.trip==='eating')return['在吃午餐',N+'去吃午餐了，\n等一下就回來！'];
+  if(h>=24||h<6.5)return[am?'還在睡覺':'睡著了',N+(am?'還在睡覺，\n晚一點再來約吧！':'已經睡著了，\n明天再來約吧！')];
+  return am?['還沒出門',N+'起床了，不過還沒出門。\n晚一點再來約吧！']:['回家休息了',N+'已經回家休息了，\n明天再來約吧！'];}
 function sprRow(id){if(id==='jie')return 4;const n=NPCS.find(v=>v.id===id);return n?n.row:0;}
-function sportIcon(k){const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d');const R=(a,b,w,h,col)=>{x.fillStyle=col;x.fillRect(a,b,w,h);};
+function sportIcon(k){const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d');x.imageSmoothingEnabled=false;const R=(a,b,w,h,col)=>{x.fillStyle=col;x.fillRect(a,b,w,h);};
   if(k==='badminton'){x.imageSmoothingEnabled=false;pxT(x,SH_UP,SHC,6,4,2);}
-  else ballPx(x,k==='volley'?'volley':'basket',0,0,2);
+  else if(k==='volley')x.drawImage(mgBall('v'),1,1,30,30);else ballPx(x,'basket',0,0,2);
   return c.toDataURL();}
 const COURT_P={badminton:[['ak','跟饅頭打'],['jie','約阿宇打']],volley:[['mickey','排球三段・小鐘'],['le','接發球特訓・阿樂','pass'],['mickey','舉球特訓・小鐘','set'],['le','發球特訓・阿樂','serve']],basket:[['jie','跟阿宇練投籃'],['yu','三分球大賽・小丁','three']]};
 const COURT_D={badminton:'羽球對打：球飛到你面前、黃圈亮起的時候點畫面回擊。\n連續回擊越多下越好！',volley:'排球三段：跟小鐘練接球 → 舉球 → 殺球。\n特訓：阿樂的接發球、發球，還有小鐘指導的舉球。',basket:'投籃練習：力道條跑到綠色區域時按「投籃！」，一共 10 球。\n阿宇會在旁邊幫你看姿勢。\n三分球大賽：45 秒內投完 5 個球架，每架最後一顆彩球算 2 分，跟小丁比分數！'};
 function openCourt(c){if(!c)return;const box=document.getElementById('mbox');box.innerHTML='';G.ph='market';clearPath();if(!G.sport)G.sport={};
   const played=false;
   box.appendChild(el('div','ot',c.n));box.appendChild(el('div','msgtxt',COURT_D[c.k]+(played?'\n\n今天已經打過了，明天再來吧！':'\n\n打一場會用掉 10 點體力，想打幾次都可以！')));
-  const items=COURT_P[c.k].map(([id,label,mk])=>{const here=npcHere(id);return{label,sub:played?'今天打過了':here?'體力 -10':SHORT[id]+'今天不在',img:sportIcon(c.k),off:played||!here,offMsg:played?'今天已經打過了，明天再來吧！':SHORT[id]+'今天不在村子裡',fn:()=>tryPlay(mk||c.k,id)};});
+  const items=COURT_P[c.k].map(([id,label,mk])=>{const no=playNo(id);return{label,sub:no?no[0]:'體力 -10',img:sportIcon(c.k),off:!!no,offMsg:no?no[1]:'',fn:()=>tryPlay(mk||c.k,id)};});
   box.appendChild(cardGrid(items,items.length===1?2:2));
   const x=el('button','bc ibtn','離開');x.type='button';x.onclick=closeOm;box.appendChild(x);document.getElementById('om').style.display='flex';}
 function tryPlay(k,id){if(G.en<10){msg('太累了，先休息一下吧…');return;}
+  {const no=playNo(id);if(no){msg(no[1]);return;}}
   if(k==='badminton'&&id==='jie'){if(!G.yuAsk)G.yuAsk={n:0,day:-1};const A=G.yuAsk;
     if(A.n<2&&hearts('jie')<4){if(A.day===G.day){popInfo('阿宇','今天真的不行啦～\n下次一定！','……好喔');return;}A.n++;A.day=G.day;saveGame();
       popInfo('阿宇',A.n===1?'羽球？好啊好啊！\n……啊，今天要趕一張椅子。\n下次一定！':'下次一定！真的！\n我發誓下次一定！\n（阿宇又溜回木工坊了）','……下次一定喔');return;}
@@ -1359,7 +1367,7 @@ function mgVolley(M){Object.assign(M,{round:0,pts:0,stage:0,f:0,res:null,flash:n
     const jump=M.stage===2&&!M.res?Math.min(18,M.f*.6):M.res==='spike'?Math.max(0,18-M.f):0;mgSh(M,P.x-6,170,jump>6?26:34);mgSh(M,C.x+10,170,34);
     mgHero(x,P.x,170-Math.round(jump/2)*2,false,0);mgNpc(x,M.row,C.x+10,170,true);
     const b=M.ball();mgPut(M,mgBall('v'),b.x,b.y);
-    if(!M.res){const r=M.ring();mgRing(M,b.x,b.y,Math.max(14,r+3),r<=10?'#58d048':'#ffd040');mgText(x,S[M.stage],P.x,96,'#f9c74f');}
+    if(!M.res){const r=M.ring();mgRing(M,b.x,b.y,Math.max(18,r+3),r<=10?'#58d048':'#ffd040');mgText(x,S[M.stage],P.x,96,'#f9c74f');}
     M.scb.textContent='第 '+Math.min(5,M.round+1)+'／5 球・得分 '+M.pts;if(M.flash&&M.flash.t>0){M.flash.t--;mgText(x,M.flash.txt,160,46,'#fff');}};}
 // --- 籃球投籃練習 ---
 function mgBasket(M){Object.assign(M,{shots:0,made:0,bar:0,dir:1,zone:[70,96],anim:null,flash:null,coach:''});
@@ -6397,9 +6405,9 @@ function mgPass(M){Object.assign(M,{n:0,good:0,perf:0,f:0,res:null,flash:null,du
   M.tap=()=>{if(M.res)return;const r=M.ring();if(r<=10&&M.f/M.dur>=.7){const pf=r<=7;M.good++;if(pf)M.perf++;M.flash={t:24,txt:pf?'完美到位！':'接起來了！'};M.res='ok';M.f=0;sfx(pf?'right':'click');}else{M.flash={t:30,txt:'太早了！'};M.res='miss';M.f=0;sfx('wrong');}};
   const end=()=>{const g=M.good,rel=g>=8?3:g>=5?2:1,gift=g>=8?['運動飲料 ×1',()=>{G.food.sports=(G.food.sports||0)+1;}]:null;mgEnd(M,'接發球結束・接起 '+g+'／10（完美 '+M.perf+'）',g<=3?'……先看球，再動手。\n明天再來。':g<=7?'還不錯。\n手臂打直，用腿去接。':'……可以，你接得比我以前的學弟還穩。',rel,gift);};
   M.finish=()=>mgQuit(M);
-  M.draw=()=>{const x=M.x;mgSolo(M,'vol');mgSh(M,P.x-6,170,34);mgSh(M,C.x+10,170,34);mgHero(x,P.x,170,false,0);mgNpc(x,M.row,C.x+10,170,true);const b=M.ball();if(M.res!=='miss'||M.f<20)mgPut(M,mgBall('v'),b.x,b.y);
-    if(!M.res){const r=M.ring();mgRing(M,b.x,b.y,Math.max(14,r+3),r<=10?'#58d048':'#ffd040');}
-    M.scb.textContent='第 '+Math.min(10,M.n+1)+'／10 球・接起 '+M.good;if(M.flash&&M.flash.t>0){M.flash.t--;mgText(x,M.flash.txt,160,46,'#fff');}};}
+  M.draw=()=>{const x=M.x;mgSolo(M,'vol');mgSh(M,P.x-6,170,34);mgSh(M,C.x+10,170,34);mgHero(x,P.x,170,false,0);mgNpc(x,M.row,C.x+10,170,true);const b=M.ball();if(M.res!=='miss'||M.f<20)mgPut(M,mgBall('w'),b.x,b.y);
+    if(!M.res){const r=M.ring();mgRing(M,b.x,b.y,Math.max(18,r+3),r<=10?'#58d048':'#ffd040');}
+    M.scb.textContent='第 '+Math.min(10,M.n+1)+'／10 球・接起 '+M.good;if(M.flash&&M.flash.t>0){M.flash.t--;mgText(x,M.flash.txt,160,8,'#fff');}};}
 function mgBlock(M){Object.assign(M,{n:0,pts:0,f:0,jumpF:-1,res:null,flash:null});const P={x:128,y:132},C={x:200,y:132};
   M.info.textContent='攔網：阿樂跳起來殺球（！）時按「跳！」擋下來。\n看到他要吊球（……）就不要跳！';
   const next=()=>{M.f=0;M.res=null;M.jumpF=-1;M.feint=Math.random()<.3;M.hitAt=44+Math.floor(Math.random()*18);M.S=M.hitAt-16;};next();
@@ -6419,7 +6427,7 @@ function mgBlock(M){Object.assign(M,{n:0,pts:0,f:0,jumpF:-1,res:null,flash:null}
   M.tap=()=>{if(M.res||M.jumpF>=0)return;M.jumpF=M.f;};
   const end=()=>{const p=M.pts,rel=p>=7?3:p>=4?2:1,gift=p>=7?['熱牛奶 ×1',()=>{G.food.hotmilk=(G.food.hotmilk||0)+1;}]:null;mgEnd(M,'攔網特訓結束・成功 '+p+'／8',p<=2?'……不要一直猜。\n看我的手。':p<=5?'有抓到節奏了。\n再跳晚一點點。':'……我被你擋到不想殺了。',rel,gift);};
   M.finish=()=>mgQuit(M);
-  M.draw=()=>{const x=M.x,j1=Math.round(myJ()/2)*2,j2=Math.round(leJ()/2)*2;mgSolo(M,'vol');mgSh(M,P.x-6,170,34-Math.floor(j1/8)*2);mgSh(M,C.x+20,170,34-Math.floor(j2/8)*2);mgHero(x,P.x,170-j1,false,M.jumpF>=0?1:0);mgNpc(x,M.row,C.x+20,170-j2,true);const b=M.ball();mgPut(M,mgBall('v'),b.x,b.y);
+  M.draw=()=>{const x=M.x,j1=Math.round(myJ()/2)*2,j2=Math.round(leJ()/2)*2;mgSolo(M,'vol');mgSh(M,P.x-6,170,34-Math.floor(j1/8)*2);mgSh(M,C.x+20,170,34-Math.floor(j2/8)*2);mgHero(x,P.x,170-j1,false,M.jumpF>=0?1:0);mgNpc(x,M.row,C.x+20,170-j2,true);const b=M.ball();mgPut(M,mgBall('w'),b.x,b.y);
     if(!M.res&&M.f>=M.S&&M.f<M.hitAt)mgText(x,M.feint?'……':'！',C.x+20,36,'#f9c74f');
     M.scb.textContent='第 '+Math.min(8,M.n+1)+'／8 球・成功 '+M.pts;if(M.flash&&M.flash.t>0){M.flash.t--;mgText(x,M.flash.txt,160,16,'#fff');}};}
 function mgServe(M){Object.assign(M,{n:0,pts:0,mk:0,dir:1,res:null,f:0,flash:null,ph:'hold',tf:0});const ZX0=176,ZW=136,TT=52;
@@ -6437,10 +6445,10 @@ function mgServe(M){Object.assign(M,{n:0,pts:0,mk:0,dir:1,res:null,f:0,flash:nul
   M.finish=()=>mgQuit(M);
   M.draw=()=>{const x=M.x,R=M.R;mgSolo(M,'vol');for(let z=0;z<3;z++){const a=Math.round(zx(z)/2)*2,w=Math.round(ZW/6)*2-4,on=z===M.zone;R(a,150,w,24,on?'rgba(255,216,48,.75)':'rgba(255,255,255,.22)');const c=on?'#a86008':'rgba(255,255,255,.55)';R(a,150,w,2,c);R(a,172,w,2,c);R(a,152,2,20,c);R(a+w-2,152,2,20,c);}
     mgSh(M,34,170,34);mgSh(M,296,150,30);mgHero(x,40,170,false,(M.res==='ace'||M.res==='in'||M.res==='out')&&M.f<14?1:0);mgNpc(x,M.row,296,150,true);
-    if(!M.res){mgPut(M,mgSp('mark',11,20,Q=>{Q.r(4,1,3,12,'#ffffff');Q.r(2,11,7,2,'#ffffff');Q.r(3,13,5,2,'#ffffff');Q.r(4,15,3,2,'#ffffff');Q.d(5,17,'#ffffff');}),ZX0+M.mk,146);const by=M.ph==='toss'?128-toss():132;mgPut(M,mgBall('v'),52,by);
-      if(M.ph==='toss'&&M.tf>=TT*.33&&M.tf<=TT*.72)mgRing(M,52,by,16,'#58d048');if(M.ph==='hold')mgText(x,'點一下拋球',60,100,'#f9c74f');}
-    else if(M.res==='fault')mgPut(M,mgBall('v'),68+M.f*2,Math.min(168,108+M.f*2));
-    else{const v=Math.min(1,M.f/26),bx=52+(M.land-52)*v,by=M.hy-50*Math.sin(v*Math.PI)+(160-M.hy)*v;mgPut(M,mgBall('v'),bx,by);}
+    if(!M.res){mgPut(M,mgSp('mark',11,20,Q=>{Q.r(4,1,3,12,'#ffffff');Q.r(2,11,7,2,'#ffffff');Q.r(3,13,5,2,'#ffffff');Q.r(4,15,3,2,'#ffffff');Q.d(5,17,'#ffffff');}),ZX0+M.mk,146);const by=M.ph==='toss'?128-toss():132;mgPut(M,mgBall('w'),52,by);
+      if(M.ph==='toss'&&M.tf>=TT*.33&&M.tf<=TT*.72)mgRing(M,52,by,20,'#58d048');if(M.ph==='hold')mgText(x,'點一下拋球',60,100,'#f9c74f');}
+    else if(M.res==='fault')mgPut(M,mgBall('w'),68+M.f*2,Math.min(168,108+M.f*2));
+    else{const v=Math.min(1,M.f/26),bx=52+(M.land-52)*v,by=M.hy-50*Math.sin(v*Math.PI)+(160-M.hy)*v;mgPut(M,mgBall('w'),bx,by);}
     M.scb.textContent='第 '+Math.min(8,M.n+1)+'／8 球・指定區 '+M.pts;if(M.flash&&M.flash.t>0){M.flash.t--;mgText(x,M.flash.txt,160,46,'#fff');}};}
 function mgSet(M){Object.assign(M,{n:0,perf:0,f:0,res:null,flash:null,say:'手型做三角形，用手指推球！',sayT:150});const P={x:120,y:150},C={x:250};
   M.info.textContent='舉球特訓：自己連續舉球 20 顆不落地！\n球落到手上、圈圈變綠色時按「舉！」';
@@ -6458,7 +6466,7 @@ function mgSet(M){Object.assign(M,{n:0,perf:0,f:0,res:null,flash:null,say:'手�
     mgEnd(M,(n>=20?'舉球特訓完成！':'舉球特訓結束')+'・連續 '+n+' 顆',n<5?'教練，我想打排球！……\n先從手型開始練吧！':n<10?'有進步喔！\n手指再放鬆一點。':n<20?'很穩耶！\n下次挑戰 20 顆！':'20 顆不落地！\n你可以當我們球隊的舉球員了！',rel,gift);};
   M.finish=()=>mgQuit(M);
   M.draw=()=>{const x=M.x;mgSolo(M,'vol');mgSh(M,P.x-6,170,34);mgSh(M,C.x,170,34);mgHero(x,P.x,170,false,M.flash&&M.flash.t>10?1:0);mgNpc(x,M.row,C.x,170,true);
-    const b=M.ball();mgPut(M,mgBall('v'),b.x,b.y);if(!M.res&&M.f/M.dur>=.5){const r=M.ring();mgRing(M,b.x,b.y,Math.max(14,r+3),r<=17?'#58d048':'#ffd040');}
+    const b=M.ball();mgPut(M,mgBall('v'),b.x,b.y);if(!M.res&&M.f/M.dur>=.5){const r=M.ring();mgRing(M,b.x,b.y,Math.max(18,r+3),r<=17?'#58d048':'#ffd040');}
     if(M.sayT>0&&M.say)mgText(x,M.say,236,84,'#fff');
     M.scb.textContent='舉球 '+M.n+'／20';if(M.flash&&M.flash.t>0){M.flash.t--;mgText(x,M.flash.txt,P.x+10,40,'#f9c74f');}};}
 const STALL_TAG={clam:'西部沿海養殖的文蛤',fish_milk:'台南魚塭養殖',fish_tila:'外銷美國的養殖魚',fish_saury:'遠洋漁船捕撈',fish_grouper:'南部養殖的活魚'};
@@ -6952,12 +6960,14 @@ const mgSkyDay=(P,h)=>{tSky(P,['#5cace8','#84c4f0','#acd8f4','#d0ecf4'],h);tSun(
 // 遠山、樹林和草地：户外小遊戲共用
 function mgField(P,gy,seed){const p=TPAL();mgSkyDay(P,gy);tHills(P,gy-6,30,.034,seed||1,p.far,true);tHills(P,gy,16,.05,2.4,p.mid,p.k===3);for(let i=0;i<10;i++)tTree(P,i%3===1?0:2,i*18-2,gy+2);tGround(P,gy,p.g,seed||0);return p;}
 const mgWood=P=>{for(let y=0;y<150;y++)for(let x=0;x<160;x++)P.d(x,y,y%19===0?'#40260f':(x*3+(y>>1)*17)%53<3?'#523218':(x+y*31)%67===0?'#744a26':'#603c1e');};
+// 排球：旋轉的色片。小鐘和多人用黃藍，阿樂的特訓用黃白藍
+const VBC={Y:['#f6c62e','#ffe57a','#c98d18'],W:['#f4f1e8','#ffffff','#b9bccb'],B:['#3f74c8','#7aa8ea','#28509a']};
+function mgVB(P,r,cs){const c=(P.w-1)/2,T=Math.PI*2;for(let y=0;y<P.h;y++)for(let x=0;x<P.w;x++){const X=x-c,Y=y-c,d=Math.hypot(X,Y);if(d>r+.25)continue;
+  const h=(Math.atan2(Y,X)+.4+.9*d/r+T*2)%T,k=Math.floor(h/(T/3)),s=Math.floor(d*Math.sin(Math.min(h-k*T/3,T/4))/(r*.45)),q=(X*.6+Y*.8)/r;P.d(x,y,VBC[cs[(k+s)%cs.length]][q<-.42?1:q>.5?2:0]);}}
 const mgBall=(k)=>k==='s'||k==='m'?mgSp('b'+k,9,9,P=>{P.o(4,4,2.9,2.9,k==='m'?['#f05890','#ffa8c8','#48b8f0']:['#e07830','#f8a860','#b05018']);if(k==='s')P.r(4,1,1,7,'#5c2810');else P.r(1,4,7,1,'#ffffff');}):
   k==='M'?mgSp('bM',12,12,P=>{P.o(5.5,5.5,4.4,4.4,['#f05890','#ffa8c8','#48b8f0']);P.r(1,5,9,1,'#ffffff');P.r(5,1,1,9,'#ffffff');}):
   k==='b'?mgSp('bb',12,12,P=>{P.o(5.5,5.5,4.4,4.4,['#e07830','#f8a860','#b05018']);P.r(5,1,1,9,'#5c2810');P.r(1,5,9,1,'#5c2810');P.d(3,2,'#5c2810');P.d(2,3,'#5c2810');P.d(8,2,'#5c2810');P.d(9,3,'#5c2810');P.d(3,8,'#5c2810');P.d(8,8,'#5c2810');}):
-  k==='V'?mgSp('vb2',18,18,P=>{P.o(8.5,8.5,7.2,7.2,['#f0c838','#fff0a0','#c89820']);P.r(2,7,14,3,'#3468c8');P.r(2,7,14,1,'#78a4e8');P.l(6,2,8,7,'#3468c8',1);P.l(11,10,9,15,'#3468c8',1);}):
-  mgSp('vb',12,12,P=>{P.o(5.5,5.5,4.4,4.4,['#f0c838','#fff0a0','#c89820']);P.r(2,5,8,2,'#3468c8');P.l(4,2,5,5,'#3468c8');});
-
+  k==='V'?mgSp('vb2',19,19,P=>mgVB(P,7.2,'YB')):k==='w'?mgSp('vb3',15,15,P=>mgVB(P,6,'YWB')):mgSp('vb',15,15,P=>mgVB(P,6,'YB'));
 // 自己玩的小遊戲：側面看的球場。o 是球場往下移幾格，腳踩在 170 那條線
 function mgSolo(M,k){const h=M.cv.height,o=M.oy/2,key=k+season()+h;if(M._bk!==key){M._bk=key;const P=pxGrid(160,h/2),H=h/2,gy=o+58,p=mgField(P,gy,k==='bad'?2:k==='vol'?5:3),Y=v=>Math.round(o+v/2);
     if(o>30)tCloud(P,120,Math.round(gy*.42),.9);
