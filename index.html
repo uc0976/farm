@@ -352,7 +352,7 @@ button.ibtn{display:flex!important;align-items:center;justify-content:center;gap
 <script>
 'use strict';
 // 版本號：每次更新往上加，開始畫面和設定頁會顯示
-const GAME_VER='1.32',GAME_DATE='2026-12-27';
+const GAME_VER='1.33',GAME_DATE='2026-12-28';
 const TILE=36,FARMW=30,MW=130,MH=24,SPD=2.2,PSPD=3.6,MAX_E=100;
 const T={G:0,D:1,TI:2,WA:3,HW:4,HF:5,BD:6,WT:7,PA:8,FE:9,SW:10,SF:11,SC:12,CH:13,PF:14,PFLOOR:15,TROUGH:16,BD2:17,TABLE:18,SHELF:19,GS:20,TREE:21,SAND:22,SEA:23,WELL:24,GATE:25,PLAZA:26,STALL:27,STALL2:28,BOARD:29,STOVE:30,SIGN:31,LAMP:34,BARN:38,DOCK:39,BENCH:40,FLOWERB:41,BW:42,BF:43,BPEN:44,RCNT:45,VEND:46,FRIDGE:35,HOTF:36,SEEDC:37,CHALK:32,QBOARD:33,TENT:47,FIRE:48,CTABLE:49,WARDROBE:50,WFENCE:51,SCARE:52,POT:53,STUMP:54,WBENCH:55,WCHEST:56,SPROUT:57,VB:60,COURT:61,VDECO:62,IW:63,IF:64,IFURN:65,IDOOR:66,HFURN:67,DROAD:68};
 const WALK=new Set([T.DROAD,T.IF,T.IDOOR,T.COURT,T.BF,T.DOCK,T.G,T.D,T.TI,T.WA,T.HF,T.PA,T.SF,T.PFLOOR,T.SAND,T.GATE,T.PLAZA]);
@@ -1233,7 +1233,13 @@ const TV_LINES=['電視正在重播排球比賽，\n小鐘說這場她看了五�
 const JAY_SONGS=['晴天','七里香','稻香','簡單愛','青花瓷','告白氣球','夜曲','聽媽媽的話','說好不哭','鬥牛','星晴','擱淺'];
 const MIRROR_LINES=['鏡子裡的你今天氣色很好！','頭髮有點亂……順手整理一下。','嗯，今天也是好看的一天。'];
 function frontCells(b){return cellsOf(b).map(c=>[c,benchFront(b,c)]);}
-function walkTo(goals,act){const ptx=Math.floor(G.px/TILE),pty=Math.floor(G.py/TILE);const p=bfs(ptx,pty,goals,isWalk);if(!p){msg('那裡走不過去喔！');return false;}G.path=p.map(c=>({x:(c.x+.5)*TILE,y:(c.y+.5)*TILE}));G.pathAct=act;G.target=act.tx!=null?{tx:act.tx,ty:act.ty}:null;return true;}
+// 被困住（夾在家具中間、站在不能走的格子上）就移到最近、走得出去的地方
+function wayOut(x,y,k){const q=[[x,y]],seen=new Set([y*MW+x]),d=k&&ROOMS[k].door;for(let i=0;i<q.length;i++){const[a,b]=q[i];if(d?a===d[0]&&b===d[1]:i>=12)return true;for(const[u,v]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=a+u,Y=b+v,c=Y*MW+X;if(!seen.has(c)&&isWalk(X,Y)&&(!k||roomAtT(X,Y)===k)){seen.add(c);q.push([X,Y]);}}}return false;}
+function unstick(load){if(G.lying||G.sitting!=null||G.festOn)return false;const x=Math.floor(G.px/TILE),y=Math.floor(G.py/TILE),k=roomAt(G.px,G.py),z=zoneOf(G.px);if((!load||isWalk(x,y))&&wayOut(x,y,k))return false;
+  let best=null,bd=1e9;const r=k?ROOMS[k]:{x0:x-12,y0:y-12,w:25,h:25};for(let b=r.y0;b<r.y0+r.h;b++)for(let a=r.x0;a<r.x0+r.w;a++){if(!isWalk(a,b)||k&&b===r.door[1]||zoneOf((a+.5)*TILE)!==z||!k&&roomAtT(a,b))continue;const d=Math.hypot(a-x,b-y);if(d<bd&&(a!==x||b!==y)&&wayOut(a,b,k)){bd=d;best=[a,b];}}
+  clearPath();if(best){G.px=(best[0]+.5)*TILE;G.py=(best[1]+.5)*TILE;G.dir='down';return true;}if(k){leaveRoom(k);return true;}return false;}
+function noWay(){msg(unstick()?'剛才卡住了，\n已經幫你移到旁邊！':'那裡走不過去喔！');}
+function walkTo(goals,act){const ptx=Math.floor(G.px/TILE),pty=Math.floor(G.py/TILE);const p=bfs(ptx,pty,goals,isWalk);if(!p){noWay();return false;}G.path=p.map(c=>({x:(c.x+.5)*TILE,y:(c.y+.5)*TILE}));G.pathAct=act;G.target=act.tx!=null?{tx:act.tx,ty:act.ty}:null;return true;}
 function walkToSeat(b){const cl=frontCells(b),g=new Set();for(const[,f]of cl)if(isWalk(f[0],f[1]))g.add(f[1]*MW+f[0]);walkTo(g,{tx:b.x,ty:b.y,benchPick:cl});}
 function walkToFront(b){const g=new Set();for(const[,f]of frontCells(b))if(isWalk(f[0],f[1]))g.add(f[1]*MW+f[0]);if(!g.size){msg(BUILDS[b.k].n+'的正面被擋住了，\n轉個方向就能用');return;}walkTo(g,{tx:b.x,ty:b.y});}
 function atFront(b){const ptx=Math.floor(G.px/TILE),pty=Math.floor(G.py/TILE);return frontCells(b).some(([,f])=>f[0]===ptx&&f[1]===pty);}
@@ -2565,9 +2571,9 @@ function onTap(wx,wy){
     else{goals=neighborGoals(tx,ty);act={tx,ty,faceOnly:true};}
   }
   if(NET.on&&tx>=RX&&!hitRes&&futonOut()&&futonSlots().some(s=>s.x===tx&&(s.y===ty||s.y+1===ty))){goals=new Set([ty*MW+tx]);act={futon:true};mark={tx,ty};}
-  if(!goals.size){msg('那裡走不過去喔！');return;}
+  if(!goals.size){noWay();return;}
   const p=bfs(ptx,pty,goals,isWalk);
-  if(!p){msg('那裡走不過去喔！');return;}
+  if(!p){noWay();return;}
   G.path=p.map(c=>({x:(c.x+.5)*TILE,y:(c.y+.5)*TILE}));
   G.pathAct=act;G.target=mark;
 }
@@ -3255,7 +3261,7 @@ const MAIN_SAVE_KEY='farm-story-save-v3';let SAVE_KEY=MAIN_SAVE_KEY;
 function fixNums(){if(G.products)for(const k in PRODUCT_DATA)if(G.products[k]==null)G.products[k]=0;for(const o of [G.seeds,G.hv,G.products,G.food,G.mat,G.stashB])if(o)for(const k in o){const v=o[k];if(v===null||v===undefined||(typeof v==='number'&&!isFinite(v)))o[k]=0;}if(!isFinite(G.gold))G.gold=0;}
 function saveGame(){fixNums();
   if(!started)return;LAST_SAVE=Date.now();
-  try{localStorage.setItem(SAVE_KEY,JSON.stringify({v:3,mw:MW,mh:MH,map:G.map,cr:G.cr,px:G.px,py:G.py,dir:G.dir,tool:G.tool,tbv:2,seeds:G.seeds,hv:G.hv,gold:G.gold,en:G.en,day:G.day,time:G.time,products:G.products,weather:G.weather,water:G.water,quizDay:G.quizDay,hay:G.hay,trough:G.trough,full:G.full,food:G.food,rel:G.rel,relGift:G.relGift,sport:G.sport,fridge:G.fridge,plantW:G.plantW,yuAsk:G.yuAsk,talked:G.talked,gifted:G.gifted,reqs:G.reqs,today:G.today,lastHike:G.lastHike,discount:G.discount,rod:G.rod,helper:G.helper,helpDay:G.helpDay,penLv:G.penLv,seen:G.seen,stats:G.stats,ach:G.ach,fishQuizDay:G.fishQuizDay,store:G.store,loot:G.loot||[],mat:G.mat,builds:G.placeMove?[...G.builds,G.placeMove]:G.builds,stumps:G.stumps,removed:G.removed,benchMerged:G.benchMerged,lampMerged:G.lampMerged,potMerged:G.potMerged,homeMig:G.homeMig,vlampMerged:G.vlampMerged,homeFurn:G.homeFurn,riSeen:G.riSeen,floors:G.floors||{},road2:G.road2,mv3:G.mv3,wellB:G.wellB,aptV3:G.aptV3,roomV4:G.roomV4,suFix:G.suFix,benchUp:G.benchUp,boardMerged:G.boardMerged,stashB:G.stashB,cleared:G.cleared,fixBench1:G.fixBench1,saplings:G.saplings,planted:G.planted,bbase:G.bbase,look:G.look,owned:G.owned,orders:G.orders,pname:G.pname,tut:G.tut,curSeed:G.curSeed,tdays:G.tdays,lastCampTrip:G.lastCampTrip,fq:G.fq,akDay:G.akDay,akCat:G.akCat,songCat:G.songCat,argueDay:G.argueDay,horseQuizDay:G.horseQuizDay,ranchDay:G.ranchDay,campQuizDay:G.campQuizDay,hatBack:G.hatBack,lastSea:G.lastSea,lastRide:G.lastRide,campMealDay:G.campMealDay,campGuest:G.campGuest,campGuestDay:G.campGuestDay,campStay:G.campStay,campNight:G.campNight,knife:G.knife,tl:G.tl,wish:G.wish,cal:G.cal,story:G.story,arts:G.arts||[],lu:G.lu,luG:G.luG,bigDone:G.bigDone||{},farmId:G.farmId,netEvk:G.netEvk,big:G.big,bigOld:G.bigOld,drops:G.drops,event:G.event,cat:G.cat?{adopted:G.cat.adopted,x:G.cat.x,y:G.cat.y,petDay:G.cat.petDay,fishDay:G.cat.fishDay}:null,
+  try{localStorage.setItem(SAVE_KEY,JSON.stringify({v:3,mw:MW,mh:MH,map:G.map,cr:G.cr,px:G.lying&&G.sleepPrev?G.sleepPrev[0]:G.px,py:G.lying&&G.sleepPrev?G.sleepPrev[1]:G.py,/* 睡著時人在枕頭上，要記睡前站的地方 */dir:G.dir,tool:G.tool,tbv:2,seeds:G.seeds,hv:G.hv,gold:G.gold,en:G.en,day:G.day,time:G.time,products:G.products,weather:G.weather,water:G.water,quizDay:G.quizDay,hay:G.hay,trough:G.trough,full:G.full,food:G.food,rel:G.rel,relGift:G.relGift,sport:G.sport,fridge:G.fridge,plantW:G.plantW,yuAsk:G.yuAsk,talked:G.talked,gifted:G.gifted,reqs:G.reqs,today:G.today,lastHike:G.lastHike,discount:G.discount,rod:G.rod,helper:G.helper,helpDay:G.helpDay,penLv:G.penLv,seen:G.seen,stats:G.stats,ach:G.ach,fishQuizDay:G.fishQuizDay,store:G.store,loot:G.loot||[],mat:G.mat,builds:G.placeMove?[...G.builds,G.placeMove]:G.builds,stumps:G.stumps,removed:G.removed,benchMerged:G.benchMerged,lampMerged:G.lampMerged,potMerged:G.potMerged,homeMig:G.homeMig,vlampMerged:G.vlampMerged,homeFurn:G.homeFurn,riSeen:G.riSeen,floors:G.floors||{},road2:G.road2,mv3:G.mv3,wellB:G.wellB,aptV3:G.aptV3,roomV4:G.roomV4,suFix:G.suFix,benchUp:G.benchUp,boardMerged:G.boardMerged,stashB:G.stashB,cleared:G.cleared,fixBench1:G.fixBench1,saplings:G.saplings,planted:G.planted,bbase:G.bbase,look:G.look,owned:G.owned,orders:G.orders,pname:G.pname,tut:G.tut,curSeed:G.curSeed,tdays:G.tdays,lastCampTrip:G.lastCampTrip,fq:G.fq,akDay:G.akDay,akCat:G.akCat,songCat:G.songCat,argueDay:G.argueDay,horseQuizDay:G.horseQuizDay,ranchDay:G.ranchDay,campQuizDay:G.campQuizDay,hatBack:G.hatBack,lastSea:G.lastSea,lastRide:G.lastRide,campMealDay:G.campMealDay,campGuest:G.campGuest,campGuestDay:G.campGuestDay,campStay:G.campStay,campNight:G.campNight,knife:G.knife,tl:G.tl,wish:G.wish,cal:G.cal,story:G.story,arts:G.arts||[],lu:G.lu,luG:G.luG,bigDone:G.bigDone||{},farmId:G.farmId,netEvk:G.netEvk,big:G.big,bigOld:G.bigOld,drops:G.drops,event:G.event,cat:G.cat?{adopted:G.cat.adopted,x:G.cat.x,y:G.cat.y,petDay:G.cat.petDay,fishDay:G.cat.fishDay}:null,
     market:{mult:G.market.mult,prev:G.market.prev||null,hot:G.market.hot,stall:G.market.stall,rep:G.market.rep,price:G.market.price||{}},
     animals:G.animals.map(a=>({type:a.type,x:a.x,y:a.y,daysLeft:a.daysLeft,readyProduct:a.readyProduct,love:a.love,fed:a.fed,petDay:a.petDay,bonus:a.bonus,treatDay:a.treatDay,baby:a.baby}))}));hostRec(true);}catch(e){}
 }
@@ -3268,7 +3274,7 @@ function loadGame(s){
   Object.assign(G.market.mult,s.market.mult);G.market.prev=s.market.prev||null;G.market.hot=s.market.hot;Object.assign(G.market.stall,s.market.stall);G.market.rep=s.market.rep;G.market.price=s.market.price||{};for(const k in PRODUCT_DATA)G.products[k]=+G.products[k]||0;for(const k in CROPS){G.seeds[k]=+G.seeds[k]||0;G.hv[k]=+G.hv[k]||0;}
   G.animals.length=0;for(const a of s.animals){addAnimal(a.type);Object.assign(G.animals[G.animals.length-1],a);}
   if(s.food)Object.assign(G.food,s.food);if(s.penLv)G.penLv=s.penLv;if(s.seen)for(const k in s.seen)Object.assign(G.seen[k],s.seen[k]);if(s.stats)Object.assign(G.stats,s.stats);if(s.ach)G.ach=s.ach;for(const a of G.animals)G.seen.animals[a.type]=1;for(const it of ITEMS){if(G.market.stall[it.k]==null)G.market.stall[it.k]=0;if(G.market.mult[it.k]==null)G.market.mult[it.k]=1;}if(!G.drops)G.drops=[];G.event=s.event||null;if(s.cat)G.cat={...s.cat,dir:'left',anim:0,path:null,wait:60};if(s.rel)Object.assign(G.rel,s.rel);if(!G.today)G.today=newToday();if(!s.reqs)genRequests();if(s.tool!=null&&s.tbv!==2){const h=G.rod?5:4;G.tool=s.tool===h?0:s.tool<h?s.tool+1:s.tool;}/* 舊存檔：手原本在種子後面 */buildTools(true);rebuildHero();
-  if(G.weather==='rainy')initRain();initSchedule();initCrabs();updWeatherHUD();updHUD();updTB();
+  if(G.weather==='rainy')initRain();initSchedule();initCrabs();updWeatherHUD();updHUD();updTB();unstick(true);
 }
 setInterval(()=>{if(G.ph==='play')saveGame();},8000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)saveGame();});
