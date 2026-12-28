@@ -352,7 +352,7 @@ button.ibtn{display:flex!important;align-items:center;justify-content:center;gap
 <script>
 'use strict';
 // 版本號：每次更新往上加，開始畫面和設定頁會顯示
-const GAME_VER='1.33',GAME_DATE='2026-12-28';
+const GAME_VER='1.34',GAME_DATE='2026-12-28';
 const TILE=36,FARMW=30,MW=130,MH=24,SPD=2.2,PSPD=3.6,MAX_E=100;
 const T={G:0,D:1,TI:2,WA:3,HW:4,HF:5,BD:6,WT:7,PA:8,FE:9,SW:10,SF:11,SC:12,CH:13,PF:14,PFLOOR:15,TROUGH:16,BD2:17,TABLE:18,SHELF:19,GS:20,TREE:21,SAND:22,SEA:23,WELL:24,GATE:25,PLAZA:26,STALL:27,STALL2:28,BOARD:29,STOVE:30,SIGN:31,LAMP:34,BARN:38,DOCK:39,BENCH:40,FLOWERB:41,BW:42,BF:43,BPEN:44,RCNT:45,VEND:46,FRIDGE:35,HOTF:36,SEEDC:37,CHALK:32,QBOARD:33,TENT:47,FIRE:48,CTABLE:49,WARDROBE:50,WFENCE:51,SCARE:52,POT:53,STUMP:54,WBENCH:55,WCHEST:56,SPROUT:57,VB:60,COURT:61,VDECO:62,IW:63,IF:64,IFURN:65,IDOOR:66,HFURN:67,DROAD:68};
 const WALK=new Set([T.DROAD,T.IF,T.IDOOR,T.COURT,T.BF,T.DOCK,T.G,T.D,T.TI,T.WA,T.HF,T.PA,T.SF,T.PFLOOR,T.SAND,T.GATE,T.PLAZA]);
@@ -738,7 +738,7 @@ const G={map:null,cr:null,px:4.5*TILE,py:8.5*TILE,cust:[],fx:[],market:null,dir:
   path:null,pathAct:null,target:null,talk:null,
   seeds:Object.fromEntries(Object.keys(CROPS).map(k=>[k,({tomato:5,potato:2})[k]||0])),hv:Object.fromEntries(Object.keys(CROPS).map(k=>[k,k==='turnip'?4:0])),
   gold:500,en:MAX_E,day:1,ph:'play',animals:[],products:{egg:0,wool:0,fish_s:0,fish_m:0,fish_l:0,fish_x:0,meat_c:0,meat_s:0,truffle:0,milk:0,meat_p:0,meat_b:0,fish_hair:0,fish_mullet:0,fish_mahi:0,fish_milk:0,fish_tila:0,fish_saury:0,fish_grouper:0},knife:false,drops:[],
-  rel:{clerk:0,guide:0,yu:0,fruit:0,fish:0,rancher:0,camper:0,jie:0,lin:0,fang:0,kai:0},penLv:0,ranch:[],seen:{fish:{},crops:{},dishes:{},animals:{}},stats:{harvest:0,fish:0,cook:0,earned:0,reqs:0,quizH:0,quizF:0,gifts:0},ach:{},relGift:{},talked:{},gifted:{},reqs:[],today:null,lastHike:-9,lastSea:-9,lastRide:-9,discount:1,rod:false,full:80,food:{riceball:1},crabs:[],indoor:false,weather:'sunny',rain:[],water:20,maxWater:20,quizDay:-99,hay:5,trough:3,time:330,lights:[],tl:{hoe:0,water:0,axe:0},wish:{},cal:{done:{},att:{},riddle:0,boatWin:0},story:{}};
+  rel:{clerk:0,guide:0,yu:0,fruit:0,fish:0,rancher:0,camper:0,jie:0,lin:0,fang:0,kai:0},penLv:0,ranch:[],seen:{fish:{},crops:{},dishes:{},animals:{}},stats:{harvest:0,fish:0,cook:0,earned:0,reqs:0,quizH:0,quizF:0,gifts:0},ach:{},relGift:{},talked:{},gifted:{},reqs:[],today:null,lastHike:-9,lastKeHike:-9,sewDay:0,lastSea:-9,lastRide:-9,discount:1,rod:false,full:80,food:{riceball:1},crabs:[],indoor:false,weather:'sunny',rain:[],water:20,maxWater:20,quizDay:-99,hay:5,trough:3,time:330,lights:[],tl:{hoe:0,water:0,axe:0},wish:{},cal:{done:{},att:{},riddle:0,boatWin:0},story:{}};
 const cam={x:0,y:0};const keys={};let W2=380,H2=680,Z=1.25,DPR=1,started=false;
 
 const NPCS=[
@@ -2129,7 +2129,8 @@ const ROW_LOOKS={
  17:{skin:'milk',hair:'long',hcol:'black',top:'tee',tcol:'whitec',pants:'long',pcol:'denim'},                     // 時髦小許
  18:{skin:'choc',hair:'wavylong',hcol:'black',top:'tee',tcol:'red',pants:'long',pcol:'black'},                      // 小阿妹小蘇
  19:{skin:'milk',hair:'spiky',hcol:'black',top:'hoodie',tcol:'khaki',pants:'shorts',pcol:'black'},                     // 排球好手阿樂
- 20:{skin:'milk',hair:'kuri',hcol:'black',top:'tee',tcol:'pinkc',pants:'shorts',pcol:'sky'}};                    // 研究生小路
+ 20:{skin:'milk',hair:'kuri',hcol:'black',top:'tee',tcol:'pinkc',pants:'shorts',pcol:'sky'},                    // 研究生小路
+ 21:{skin:'milk',hair:'lowbun',hcol:'black',hat:'cap',hatc:'whitec',top:'hoodie',tcol:'slate',pants:'long',pcol:'black'}};      // 登山嚮導小柯
 const NPC_SHEETS={};
 function guideHatLost(){const E=G.event;return!!(E&&E.id==='lost'&&!E.returned);}
 // 依目前狀況調整外觀：阿方（第 1 列）的登山帽弄丟的時候不戴帽子
@@ -2448,11 +2449,11 @@ function updateNPCs(){
     if(s){
       const here=h>=s.arr&&h<s.lv&&!npcOff(n.id);
       if(here&&n.away&&!n.trip){n.away=false;n.trip='in';
-        const[gx,gy]=n.spot?[Math.floor(n.spot[0]/TILE),Math.floor(n.spot[1]/TILE)]:randomSpot(n);
+        const[gx,gy]=n.spot?[Math.floor(n.spot[0]/TILE),Math.floor(n.spot[1]/TILE)]:n.id==='ke'&&h>=20?[6,21]:randomSpot(n);
         n.path=npcInPath(n,gx,gy);if(n.spot)n.path.push({x:n.spot[0],y:n.spot[1]});}
       if(!here&&!n.away&&n.trip!=='out'&&!npcHeld(n)){n.trip='out';
         n.path=npcOutPath(n);
-        n.say=n.id==='clerk'?'打烊囉，明天早上見！':n.static?'收攤囉，明天見！':n.id==='lu'?(npcOff('lu')==='job'?'我去兼差囉～':'回公寓寫程式囉！'):'天黑了，我先回家囉！';n.sayT=150;}
+        n.say=n.id==='clerk'?'打烊囉，明天早上見！':n.static?'收攤囉，明天見！':n.id==='lu'?(npcOff('lu')==='job'?'我去兼差囉～':'回公寓寫程式囉！'):n.id==='ke'?'四點了，我先回家陪小孩囉！':'天黑了，我先回家囉！';n.sayT=150;}
       if((n.id==='yu'||n.id==='guide'||n.id==='song'||n.id==='lu')&&here){
         if(!n.away&&!n.trip&&h>=12&&h<12.7&&n.lunchDay!==G.day&&!npcHeld(n)){n.lunchDay=G.day;n.chat=null;n.trip='lunch';n.path=tilePath(Math.floor(n.x/TILE),Math.floor(n.y/TILE),22,5)||[];n.say='去 6-TWELVE 買午餐囉～';n.sayT=140;}
         if(n.trip==='eating'&&h>=12.8){n.away=false;n.trip=null;n.x=22.5*TILE;n.y=5.5*TILE;n.dir='down';n.say='吃飽了！';n.sayT=120;n.wait=30;}
@@ -2487,7 +2488,7 @@ function updateNPCs(){
     if(n.trip==='helpwait'){if(--n.wait<=0){n.trip='help';nextHelp(n);}n.moving=false;continue;}
     if(n.trip==='sunset'){n.trip='sunsetstay';n.dir='right';}
     if(n.trip==='sunsetstay'){n.dir='right';if(!n.sayT&&Math.random()<.003){n.say=SUNSET_LINES[Math.floor(Math.random()*3)];n.sayT=130;}continue;}
-    if(n.trip==='in'){n.trip=null;n.dir='down';n.wait=60;}
+    if(n.trip==='in'){n.trip=null;n.dir='down';n.wait=60;if(n.id==='ke'){n.say=h>=20?'小孩睡著了，換我出來走走！':'早安！今天也要去爬山～';n.sayT=140;}}
     if(n.id==='lu'&&luTick(n))continue;
     if(n.id==='ak'){if(n.trip==='akpet'){n.trip=null;n.wait=120;for(const a of G.animals){a.petDay=G.day;a.akDay=G.day;}if(G.cat&&G.cat.adopted){G.cat.petDay=G.day;G.akCat=G.day;if(G.cat.fishDay!==G.day)G.cat.fishDay=G.day;}n.say='摸完了。不用謝。';n.sayT=140;msg('饅頭：「動物我摸過了'+(G.cat&&G.cat.adopted?'，阿喵也餵了':'')+'。\n不用謝，我只是剛好路過。」');continue;}
       if(!n.trip&&G.akDay!==G.day&&G.time>=10*60&&G.time<16*60&&G.animals.length&&Math.random()<1/2500&&G.talk!==n){const g=penSpot();if(g){const p=tilePath(Math.floor(n.x/TILE),Math.floor(n.y/TILE),g[0],g[1],passFor(n));if(p){G.akDay=G.day;n.path=p;n.trip='akpet';n.say='我去看一下動物，不准跟。';n.sayT=140;continue;}}}}
@@ -2783,6 +2784,7 @@ function openTalk(n){
       btns.push(['挑戰露營問答','bp',()=>{closeTalk();startQuiz('camp');}]);tripBtn(btns,'camp');}
     if(n.id==='rancher'&&!isInBarn(n)){m.textContent+='\n\n（出來透透氣，要買賣的話到牧場櫃台叫我！）';}
     if(n.id==='rancher'&&isInBarn(n)){btns.push(['買動物','bp',()=>{closeTalk();openRanch('buy');}]);btns.push(['賣動物','bp',()=>{closeTalk();openRanch('sell');}]);btns.push(['賣農產品','bp',()=>{closeTalk();openRanch('goods');}]);btns.push(['擴建畜欄','bp',()=>{closeTalk();openRanch('pen');}]);btns.push(['買樹苗','bp',()=>{closeTalk();buySapling('阿牧');},'sapling']);}
+    if(n.id==='ke'){tripBtn(btns,'kehike');btns.push([G.sewDay===G.day?'（今天已經車好一件了）':'請小柯車縫',G.sewDay===G.day?'bc':'bp',()=>{if(G.sewDay===G.day){msg('小柯：「今天的份車完囉，\n明天再幫你車！」');return;}closeTalk();openSew();},'wool']);}
     if(n.id==='fish'){btns.push(['挑戰釣魚問答','bp',()=>{closeTalk();startQuiz('fish');}]);tripBtn(btns,'sea');}
     if(n.id==='rancher'){btns.push(['挑戰馬術問答','bp',()=>{closeTalk();startQuiz('horse');}]);tripBtn(btns,'ride');}
     if((n.id==='fruit'||n.id==='fish')&&marketOpen())btns.push([n.id==='fruit'?'買蔬果':'買漁獲','bp',()=>{closeTalk();openStall(n.id);}]);if(n.id==='fruit'||n.id==='fish')btns.push(['看看今日行情','bp',()=>{closeTalk();showBoard();}]);
@@ -3261,13 +3263,13 @@ const MAIN_SAVE_KEY='farm-story-save-v3';let SAVE_KEY=MAIN_SAVE_KEY;
 function fixNums(){if(G.products)for(const k in PRODUCT_DATA)if(G.products[k]==null)G.products[k]=0;for(const o of [G.seeds,G.hv,G.products,G.food,G.mat,G.stashB])if(o)for(const k in o){const v=o[k];if(v===null||v===undefined||(typeof v==='number'&&!isFinite(v)))o[k]=0;}if(!isFinite(G.gold))G.gold=0;}
 function saveGame(){fixNums();
   if(!started)return;LAST_SAVE=Date.now();
-  try{localStorage.setItem(SAVE_KEY,JSON.stringify({v:3,mw:MW,mh:MH,map:G.map,cr:G.cr,px:G.lying&&G.sleepPrev?G.sleepPrev[0]:G.px,py:G.lying&&G.sleepPrev?G.sleepPrev[1]:G.py,/* 睡著時人在枕頭上，要記睡前站的地方 */dir:G.dir,tool:G.tool,tbv:2,seeds:G.seeds,hv:G.hv,gold:G.gold,en:G.en,day:G.day,time:G.time,products:G.products,weather:G.weather,water:G.water,quizDay:G.quizDay,hay:G.hay,trough:G.trough,full:G.full,food:G.food,rel:G.rel,relGift:G.relGift,sport:G.sport,fridge:G.fridge,plantW:G.plantW,yuAsk:G.yuAsk,talked:G.talked,gifted:G.gifted,reqs:G.reqs,today:G.today,lastHike:G.lastHike,discount:G.discount,rod:G.rod,helper:G.helper,helpDay:G.helpDay,penLv:G.penLv,seen:G.seen,stats:G.stats,ach:G.ach,fishQuizDay:G.fishQuizDay,store:G.store,loot:G.loot||[],mat:G.mat,builds:G.placeMove?[...G.builds,G.placeMove]:G.builds,stumps:G.stumps,removed:G.removed,benchMerged:G.benchMerged,lampMerged:G.lampMerged,potMerged:G.potMerged,homeMig:G.homeMig,vlampMerged:G.vlampMerged,homeFurn:G.homeFurn,riSeen:G.riSeen,floors:G.floors||{},road2:G.road2,mv3:G.mv3,wellB:G.wellB,aptV3:G.aptV3,roomV4:G.roomV4,suFix:G.suFix,benchUp:G.benchUp,boardMerged:G.boardMerged,stashB:G.stashB,cleared:G.cleared,fixBench1:G.fixBench1,saplings:G.saplings,planted:G.planted,bbase:G.bbase,look:G.look,owned:G.owned,orders:G.orders,pname:G.pname,tut:G.tut,curSeed:G.curSeed,tdays:G.tdays,lastCampTrip:G.lastCampTrip,fq:G.fq,akDay:G.akDay,akCat:G.akCat,songCat:G.songCat,argueDay:G.argueDay,horseQuizDay:G.horseQuizDay,ranchDay:G.ranchDay,campQuizDay:G.campQuizDay,hatBack:G.hatBack,lastSea:G.lastSea,lastRide:G.lastRide,campMealDay:G.campMealDay,campGuest:G.campGuest,campGuestDay:G.campGuestDay,campStay:G.campStay,campNight:G.campNight,knife:G.knife,tl:G.tl,wish:G.wish,cal:G.cal,story:G.story,arts:G.arts||[],lu:G.lu,luG:G.luG,bigDone:G.bigDone||{},farmId:G.farmId,netEvk:G.netEvk,big:G.big,bigOld:G.bigOld,drops:G.drops,event:G.event,cat:G.cat?{adopted:G.cat.adopted,x:G.cat.x,y:G.cat.y,petDay:G.cat.petDay,fishDay:G.cat.fishDay}:null,
+  try{localStorage.setItem(SAVE_KEY,JSON.stringify({v:3,mw:MW,mh:MH,map:G.map,cr:G.cr,px:G.lying&&G.sleepPrev?G.sleepPrev[0]:G.px,py:G.lying&&G.sleepPrev?G.sleepPrev[1]:G.py,/* 睡著時人在枕頭上，要記睡前站的地方 */dir:G.dir,tool:G.tool,tbv:2,seeds:G.seeds,hv:G.hv,gold:G.gold,en:G.en,day:G.day,time:G.time,products:G.products,weather:G.weather,water:G.water,quizDay:G.quizDay,hay:G.hay,trough:G.trough,full:G.full,food:G.food,rel:G.rel,relGift:G.relGift,sport:G.sport,fridge:G.fridge,plantW:G.plantW,yuAsk:G.yuAsk,talked:G.talked,gifted:G.gifted,reqs:G.reqs,today:G.today,lastKeHike:G.lastKeHike,sewDay:G.sewDay,lastHike:G.lastHike,discount:G.discount,rod:G.rod,helper:G.helper,helpDay:G.helpDay,penLv:G.penLv,seen:G.seen,stats:G.stats,ach:G.ach,fishQuizDay:G.fishQuizDay,store:G.store,loot:G.loot||[],mat:G.mat,builds:G.placeMove?[...G.builds,G.placeMove]:G.builds,stumps:G.stumps,removed:G.removed,benchMerged:G.benchMerged,lampMerged:G.lampMerged,potMerged:G.potMerged,homeMig:G.homeMig,vlampMerged:G.vlampMerged,homeFurn:G.homeFurn,riSeen:G.riSeen,floors:G.floors||{},road2:G.road2,mv3:G.mv3,wellB:G.wellB,aptV3:G.aptV3,roomV4:G.roomV4,suFix:G.suFix,benchUp:G.benchUp,boardMerged:G.boardMerged,stashB:G.stashB,cleared:G.cleared,fixBench1:G.fixBench1,saplings:G.saplings,planted:G.planted,bbase:G.bbase,look:G.look,owned:G.owned,orders:G.orders,pname:G.pname,tut:G.tut,curSeed:G.curSeed,tdays:G.tdays,lastCampTrip:G.lastCampTrip,fq:G.fq,akDay:G.akDay,akCat:G.akCat,songCat:G.songCat,argueDay:G.argueDay,horseQuizDay:G.horseQuizDay,ranchDay:G.ranchDay,campQuizDay:G.campQuizDay,hatBack:G.hatBack,lastSea:G.lastSea,lastRide:G.lastRide,campMealDay:G.campMealDay,campGuest:G.campGuest,campGuestDay:G.campGuestDay,campStay:G.campStay,campNight:G.campNight,knife:G.knife,tl:G.tl,wish:G.wish,cal:G.cal,story:G.story,arts:G.arts||[],lu:G.lu,luG:G.luG,bigDone:G.bigDone||{},farmId:G.farmId,netEvk:G.netEvk,big:G.big,bigOld:G.bigOld,drops:G.drops,event:G.event,cat:G.cat?{adopted:G.cat.adopted,x:G.cat.x,y:G.cat.y,petDay:G.cat.petDay,fishDay:G.cat.fishDay}:null,
     market:{mult:G.market.mult,prev:G.market.prev||null,hot:G.market.hot,stall:G.market.stall,rep:G.market.rep,price:G.market.price||{}},
     animals:G.animals.map(a=>({type:a.type,x:a.x,y:a.y,daysLeft:a.daysLeft,readyProduct:a.readyProduct,love:a.love,fed:a.fed,petDay:a.petDay,bonus:a.bonus,treatDay:a.treatDay,baby:a.baby}))}));hostRec(true);}catch(e){}
 }
 function readSave(){try{const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');return s&&s.v>=3&&(s.mw===MW||s.mw===FARMW||s.mw===60||s.mw===90)&&s.mh===MH?s:null;}catch(e){return null;}}
 function loadGame(s){
-  for(const k of['map','cr','px','py','dir','tool','gold','en','day','time','weather','water','quizDay','hay','trough','full','relGift','sport','fridge','plantW','yuAsk','talked','gifted','reqs','today','lastHike','discount','rod','helper','helpDay','fishQuizDay','store','mat','builds','stumps','removed','benchMerged','lampMerged','potMerged','cleared','fixBench1','saplings','planted','bbase','look','owned','orders','pname','tut','curSeed','tdays','lastCampTrip','fq','akDay','akCat','songCat','argueDay','horseQuizDay','ranchDay','campQuizDay','hatBack','lastSea','lastRide','campMealDay','campGuest','campGuestDay','campStay','campNight','knife','drops','loot','tl','wish','cal','story',])if(s[k]!==undefined)G[k]=s[k];if(!G.tl)G.tl={};if(!G.wish)G.wish={};G.cal=Object.assign({done:{},att:{},riddle:0,boatWin:0},G.cal||{});if(!G.story)G.story={};applyToolLv();
+  for(const k of['map','cr','px','py','dir','tool','gold','en','day','time','weather','water','quizDay','hay','trough','full','relGift','sport','fridge','plantW','yuAsk','talked','gifted','reqs','today','lastHike','lastKeHike','sewDay','discount','rod','helper','helpDay','fishQuizDay','store','mat','builds','stumps','removed','benchMerged','lampMerged','potMerged','cleared','fixBench1','saplings','planted','bbase','look','owned','orders','pname','tut','curSeed','tdays','lastCampTrip','fq','akDay','akCat','songCat','argueDay','horseQuizDay','ranchDay','campQuizDay','hatBack','lastSea','lastRide','campMealDay','campGuest','campGuestDay','campStay','campNight','knife','drops','loot','tl','wish','cal','story',])if(s[k]!==undefined)G[k]=s[k];if(!G.tl)G.tl={};if(!G.wish)G.wish={};G.cal=Object.assign({done:{},att:{},riddle:0,boatWin:0},G.cal||{});if(!G.story)G.story={};applyToolLv();
   G.benchMerged=!!s.benchMerged;G.lampMerged=!!s.lampMerged;G.potMerged=!!s.potMerged;G.homeMig=!!s.homeMig;G.vlampMerged=!!s.vlampMerged;G.homeFurn=!!s.homeFurn;G.riSeen=s.riSeen||null;G.floors=s.floors||{};G.mv3=!!s.mv3;G.wellB=!!s.wellB;G.aptV3=!!s.aptV3;G.roomV4=!!s.roomV4;G.loot=s.loot||[];G.suFix=!!s.suFix;G.benchUp=!!s.benchUp;G.boardMerged=!!s.boardMerged;G.stashB=s.stashB||{};G.fixBench1=!!s.fixBench1;if(!s.builds)G.builds=[];
   {const fresh=buildMap(),F=[T.D,T.TI,T.WA],RC=new Set(road2Cells().map(([a,b])=>a+','+b));if(!s.road2){for(const k of RC){const[a,b]=k.split(',').map(Number);if(!(G.cr[b]&&G.cr[b][a]))delete G.floors[k];}}G.road2=true;for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){if(RC.has(x+','+y)&&s.map[y]&&(s.map[y][x]===T.TI||s.map[y][x]===T.WA||(G.cr[y]&&G.cr[y][x])))fresh[y][x]=s.map[y][x];if((F.includes(fresh[y][x])||(G.floors&&G.floors[x+','+y]==='dirt'))&&s.map[y]&&F.includes(s.map[y][x]))fresh[y][x]=s.map[y][x];if(!F.includes(fresh[y][x])&&G.cr[y])G.cr[y][x]=null;}G.map=fresh;applyWorld();}
   Object.assign(G.seeds,s.seeds);Object.assign(G.hv,s.hv);Object.assign(G.products,s.products);
@@ -3374,7 +3376,7 @@ function festAnnounce(){sfx('catch');const now=G.time>=18*60;
 // ===== 豐收祭之夜：廣場掛燈籠、擺長桌，全村村民到齊，乾杯後放煙火 =====
 const FEST_AREA=[15,9,27,17];
 const FEST_SEATS=[['fang',17,12,'down'],['fruit',18,12,'down'],['yu',19,12,'down'],['lin',20,12,'down'],['clerk',21,12,'down'],['fish',22,12,'down'],['guide',23,12,'down'],['rancher',24,12,'down'],['jie',25,12,'down'],
-  ['lu',25,13,'left'],
+  ['lu',25,13,'left'],['ke',19,16,'up'],
   ['mickey',17,15,'up'],['song',18,15,'up'],['ak',19,15,'up'],['chen',20,15,'up'],['mei',22,15,'up'],['ted',23,15,'up'],['sony',24,15,'up'],['su',25,15,'up'],
   ['le',17,16,'up'],['kai',22,16,'up'],['camper',24,16,'up']];
 const FEST_RES={jie:4,lin:5,fang:7,kai:8};// 住在村子裡的居民（市集客人那套角色）
@@ -3447,17 +3449,17 @@ function festTick(){const F=G.festOn;F.t++;if(F.cheer>0)F.cheer--;if(F.cap&&--F.
 // ===== 五個節慶各自的站位和擺設（座標是格子；沒寫到的人站在 FEST_SEATS 的位置） =====
 const FEST_LAY={
   lantern:{me:[21,16.3,'up'],fang:[17.3,12.4,'right'],lin:[18.4,12.2,'down'],jie:[19.4,12.6,'down'],yu:[17.2,13.8,'right'],su:[18.4,13.9,'right'],kai:[17.4,15.2,'right'],le:[18.6,15.3,'right'],chen:[17.8,16.6,'right'],ted:[19.2,16.7,'up'],
-    clerk:[22.7,12.6,'down'],fruit:[23.8,12.2,'down'],rancher:[24.9,12.4,'left'],guide:[23.7,13.8,'left'],fish:[24.9,13.9,'left'],mickey:[23.6,15.2,'left'],song:[24.8,15.3,'left'],mei:[22.8,16.7,'up'],sony:[24,16.6,'left'],ak:[25.1,16.7,'left'],camper:[20,17.3,'up'],lu:[22,17.3,'up']},
+    clerk:[22.7,12.6,'down'],fruit:[23.8,12.2,'down'],rancher:[24.9,12.4,'left'],guide:[23.7,13.8,'left'],fish:[24.9,13.9,'left'],mickey:[23.6,15.2,'left'],song:[24.8,15.3,'left'],mei:[22.8,16.7,'up'],sony:[24,16.6,'left'],ak:[25.1,16.7,'left'],camper:[20,17.3,'up'],lu:[22,17.3,'up'],ke:[19.9,15.6,'up']},
   boat:{me:[21,16,'down'],ak:[18.7,16.4,'down'],mei:[24.8,16.1,'down'],kai:[22.3,16.1,'down'],fish:[23.6,15.9,'down'],camper:[19.8,15.9,'down'],
-    mickey:[17.3,14.6,'down'],song:[18.5,14.7,'down'],chen:[19.7,14.6,'down'],ted:[20.9,14.7,'down'],sony:[22.1,14.6,'down'],su:[23.3,14.7,'down'],le:[24.5,14.6,'down'],lu:[25.5,15,'left'],
+    mickey:[17.3,14.6,'down'],song:[18.5,14.7,'down'],chen:[19.7,14.6,'down'],ted:[20.9,14.7,'down'],sony:[22.1,14.6,'down'],su:[23.3,14.7,'down'],le:[24.5,14.6,'down'],lu:[25.5,15,'left'],ke:[17.5,15.7,'right'],
     fang:[17.4,12.1,'down'],fruit:[18.5,12.1,'down'],yu:[19.6,12.1,'down'],lin:[20.7,12.1,'down'],clerk:[21.8,12.1,'down'],guide:[22.9,12.1,'down'],rancher:[24,12.1,'down'],jie:[25.1,12.1,'down']},
   moon:{me:[21,15.1,'down'],fruit:[18.2,12.2,'down'],fish:[19.5,12.2,'down'],yu:[17.1,13.4,'right'],rancher:[20.5,13.3,'left'],kai:[18.8,14.5,'up'],
     clerk:[22.7,12.2,'down'],guide:[24,12.2,'down'],jie:[21.7,13.2,'right'],camper:[25.2,13.4,'left'],mickey:[23.4,14.5,'up'],
     song:[19.8,15.2,'down'],ak:[22.7,16.3,'left'],chen:[19.4,16.4,'right'],ted:[21,17.9,'up'],
-    lin:[24,16,'down'],su:[25.1,16,'down'],fang:[22.6,17.6,'right'],mei:[17.4,15.6,'down'],le:[17.2,16.9,'right'],sony:[18.4,16.8,'up'],lu:[18.2,15.5,'down']},
+    lin:[24,16,'down'],su:[25.1,16,'down'],fang:[22.6,17.6,'right'],mei:[17.4,15.6,'down'],le:[17.2,16.9,'right'],sony:[18.4,16.8,'up'],lu:[18.2,15.5,'down'],ke:[24.7,14.7,'left']},
   newyear:{me:[21,14.6,'down'],clerk:[21,11.55,'down'],fang:[17.2,12.5,'down'],lin:[18.2,12.8,'down'],jie:[24,12.8,'down'],rancher:[25,12.5,'down'],
     fruit:[17.4,14,'down'],yu:[18.6,14.1,'down'],fish:[19.8,14,'down'],guide:[22.3,14,'down'],kai:[23.5,14.1,'down'],camper:[24.7,14,'down'],
-    mickey:[19.3,15.7,'down'],song:[20.5,15.7,'down'],ak:[21.7,15.7,'down'],chen:[22.9,15.7,'down'],mei:[17.6,16.7,'right'],ted:[24.2,16,'left'],sony:[18.9,18,'up'],su:[20.3,18,'up'],le:[21.7,18,'up'],lu:[23.1,18,'up']}};
+    mickey:[19.3,15.7,'down'],song:[20.5,15.7,'down'],ak:[21.7,15.7,'down'],chen:[22.9,15.7,'down'],mei:[17.6,16.7,'right'],ted:[24.2,16,'left'],sony:[18.9,18,'up'],su:[20.3,18,'up'],le:[21.7,18,'up'],lu:[23.1,18,'up'],ke:[18.1,15.7,'down']}};
 // 節慶擺設的圖（一格 = 2 個畫面點），畫過一次就存起來
 const FA={red:['#d8402c','#f4785c','#a02818'],gold:['#f0b030','#fce088','#b87818'],pink:['#e86aa0','#fca8c8','#b04478'],blue:['#5aa8e0','#a4d8f8','#3478b0'],green:['#6cb850','#b0e088','#428434'],cream:['#fff0c8','#fffcf0','#ecc888'],wood:['#a8703c','#cc9458','#744824'],dark:['#54545e','#7c7c88','#36363e'],straw:['#e0b04c','#f8dc88','#b08030']};
 const FEST_ART={
@@ -3663,7 +3665,7 @@ function bump(o,k,n){o[k]=(o[k]||0)+(n||1);}
 function chips(o){const d=el('div','chips');for(const[k,n]of Object.entries(o)){if(!n)continue;const s=el('span','chip');const img=document.createElement('img');img.src=iconDataURL(k,22);img.alt='';s.appendChild(img);s.appendChild(document.createTextNode('×'+n));d.appendChild(s);}return d;}
 function endDay(passed){
   G.ph='busy';clearPath();const D=G.today,box=document.getElementById('mbox');box.innerHTML='';
-  box.appendChild(el('div','ot',(passed?'累倒了…':'晚安！')+'　'+dateLabel()+' 結算'));
+  box.appendChild(el('div','ot',(passed?'夜深了…':'晚安！')+'　'+dateLabel()+' 結算'));
   const net=D.earn-D.spent;
   const big=el('div','sumbig');
   big.appendChild(el('div',null,'收入　+'+D.earn+'G'));big.appendChild(el('div',null,'支出　−'+D.spent+'G'));
@@ -3672,10 +3674,10 @@ function endDay(passed){
   sec('賣出',D.sold);sec('收成・收集・漁獲',D.harv);
   if(D.reqs||D.cooked)box.appendChild(el('div','oi','完成委託 '+D.reqs+' 件・煮了 '+D.cooked+' 道料理'));
   const cm=net>=800?'大豐收的一天！':net>=300?'今天很充實呢。':net>0?'一點一滴慢慢來～':'明天再加油吧！';
-  box.appendChild(el('div','msgtxt',cm+(passed?'\n（熬夜累倒了，明天體力只會恢復一部分）':'')));
+  box.appendChild(el('div','msgtxt',cm+(passed?'\n（凌晨 2 點了，你走回家倒頭就睡）':'')));
   const c=el('button','bp','迎接新的一天');c.type='button';
   c.onclick=()=>{document.getElementById('om').style.display='none';if(G.lying&&!passed){sleepBlink(()=>{nextDay();G.lying=false;G.lyingAt=null;if(G.sleepPrev){G.px=G.sleepPrev[0];G.py=G.sleepPrev[1];}G.dir='down';updHUD();if(G.sleepWith==='ak'){addRel('ak',2);setTimeout(()=>msg('饅頭：「……你睡覺會踢被子。\n冰箱在客廳，早餐自己拿。」'),500);}G.sleepWith=null;G.sleepBed=null;},()=>{G.ph='play';});return;}const fd=document.getElementById('fd');fd.style.opacity='1';fd.style.pointerEvents='all';
-    setTimeout(()=>{nextDay();if(passed){G.en=Math.round(MAX_E*.6);{const hb=homeBed();G.px=(hb[0]+.5)*TILE;G.py=(hb[1]+2.5)*TILE;}G.dir='down';updHUD();msg('昨晚熬夜累倒了…\n體力只恢復一部分');saveGame();}},700);
+    setTimeout(()=>{nextDay();if(passed){{const hb=homeBed();G.px=(hb[0]+.5)*TILE;G.py=(hb[1]+2.5)*TILE;}G.dir='down';updHUD();msg('昨晚玩到凌晨 2 點，\n回家睡飽了，體力全滿！');saveGame();}},700);
     setTimeout(()=>{fd.style.opacity='0';fd.style.pointerEvents='none';G.ph='play';},1600);};
   box.appendChild(c);document.getElementById('om').style.display='flex';sfx('night');
 }
@@ -3811,15 +3813,16 @@ function startTrip(kind){
   const C=TRIPS[kind];G.ph='market';G.talk=null;let step=0,good=0;
   const idx=C.pool.map((_,i)=>i);for(let i=idx.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]];}
   const pick=idx.slice(0,3).sort((a,b)=>C.pool[a].v===0?-1:C.pool[b].v===0?1:0).map(i=>C.pool[i]),SC=[...pick,C.end],NQ=pick.length;
-  const ART={hike:drawHikeArt,sea:drawSeaArt,ride:drawRideArt,camp:drawCampArt}[kind];
+  HIKE_ROW=kind==='kehike'?21:1;const ART={hike:drawHikeArt,kehike:drawHikeArt,sea:drawSeaArt,ride:drawRideArt,camp:drawCampArt}[kind];
   const show=()=>{const box=document.getElementById('mbox');box.innerHTML='';const S=SC[step];
     box.appendChild(el('div','ot',C.title));const cv=document.createElement('canvas');cv.width=320;cv.height=176;cv.className='hikeart';box.appendChild(cv);ART(cv,S.v,S);
     if(step<NQ)box.appendChild(el('div','qhint','第 '+(step+1)+' / '+NQ+' 關'));
     box.appendChild(el('div','msgtxt',S.t));
     if(S.q){box.appendChild(el('div','qhint',S.q));const opts=Math.random()<.5?S.o:[...S.o].reverse();for(const[label,ok]of opts){const b=el('button','bp',label);b.type='button';b.onclick=()=>{if(ok){good++;sfx('right');}else sfx('wrong');popInfo(ok?'答對了！':'答錯了…',(ok?C.ok:C.bad)+(S.e?'\n\n'+S.e:''),step+1<NQ?'下一關':'繼續',()=>{step++;show();},ok?'#7ee08a':'#ff8a7a');};box.appendChild(b);}}
     else{if(good)box.appendChild(el('div','qhint','答對 '+good+' / '+NQ+' 題'));const b=el('button','bp',C.btnEnd);b.type='button';b.onclick=()=>{
-      addRel(C.npc,8+good*4);G[C.last]=G.day;G.time=Math.min(G.time+240,22*60);G.en=Math.max(0,G.en-20);G.full=Math.max(0,G.full-15);let txt;
+      addRel(C.npc,8+good*4);G[C.last]=G.day;G.time=Math.min(G.time+240,22*60);G.en=Math.max(0,G.en-(kind==='kehike'?10:20));G.full=Math.max(0,G.full-15);let txt;
       if(kind==='hike'){G.food.mushroom+=2+good;txt='爬山回來了！好感上升\n在山上採到野香菇 ×'+(2+good);}
+      else if(kind==='kehike'){G.food.mushroom+=1+good;G.food.riceball=(G.food.riceball||0)+1;txt='爬山回來了！好感上升\n小柯分你野香菇 ×'+(1+good)+'、飯糰 ×1\n（跟小柯爬山比較不累，體力只少一點）';}
       else if(kind==='sea'){const m=2+good,x=good===NQ&&Math.random()<.5?1:0;G.products.fish_m+=m;G.products.fish_l+=1;G.products.fish_x+=x;G.seen.fish.fish_m=1;G.seen.fish.fish_l=1;if(x)G.seen.fish.fish_x=1;txt='出海回來了！好感上升\n分到鯛魚 ×'+m+'、鮪魚 ×1'+(x?'、旗魚 ×1！':'');}
       else if(kind==='ride'){const h=10+good*5;G.hay+=h;G.products.milk+=2;txt='騎馬回來了！好感上升\n阿牧送你牧草 ×'+h+'、牛奶 ×2';}
       else{const r=1+good,l=good===NQ?1:0;G.food.roastsweet+=r;G.food.mushroom+=2;G.food.lambstew+=l;txt='露營回來了！好感上升\n阿野分你烤地瓜 ×'+r+'、野香菇 ×2'+(l?'、羊肉爐 ×1！':'');}
@@ -3863,6 +3866,7 @@ function tSign(P,x,foot,w){tLayer(P,Q=>{Q.r(x+w/2-1,foot-9,3,9,FW2[0]);Q.r(x+w/2
 function tText(x,t,cx,y,c){x.font='11px Cubic11';x.textAlign='center';x.fillStyle=c||'#4a2008';x.fillText(t,cx*2,y*2);x.textAlign='left';}
 const tDim=cv=>({W:Math.floor(cv.width/2),H:Math.floor(cv.height/2)});
 
+let HIKE_ROW=1;// 帶路的人：1 阿方、21 小柯
 function drawHikeArt(cv,v,S){
   const{W,H}=tDim(cv),P=pxGrid(W,H),p=TPAL(),pr=tripProp(S),wn=p.k===3,gy=H-26,ft=H-6,txt=[];
   const sky=[['#f49c70','#f8b880','#fcd49c','#fce8bc'],['#a8bccc','#bcccd8','#d0dce4','#dce6ea'],['#4c98e0','#74b4ec','#a4d0f0','#f8ecc8'],['#5cace8','#84c4f0','#acd8f4','#d0ecf4'],['#5cace8','#84c4f0','#acd8f4','#d0ecf4'],['#3c3468','#74487c','#c06870','#f0a068']][v]||['#5cace8','#84c4f0'];
@@ -3901,7 +3905,7 @@ function drawHikeArt(cv,v,S){
   if(pr==='monkey')for(const[x,y,f]of[[116,ft,1],[134,ft-6,1],[146,ft+2,1]])tLayer(P,Q=>{const C=['#98785c','#bca080','#6c5440'];Q.o(x,y-4,4,4,C);Q.o(x,y-11,5,4.4,C);Q.r(x-4,y-12,6,4,'#f0b8a0');Q.r(x-3,y-12,1,2,'#30201c');Q.r(x,y-12,1,2,'#30201c');Q.r(x-4,y-1,3,2,C[2]);Q.r(x+1,y-1,3,2,C[2]);P.l(x+4,y-3,x+8,y-9,C[2],1);});
   if(pr==='fork'){tLayer(P,Q=>{Q.r(122,ft-20,2,18,FW2[0]);Q.r(122,ft-20,1,18,FW2[1]);fbx(Q,108,ft-20,14,5,FW3);fbx(Q,125,ft-14,14,5,FW3);Q.d(107,ft-18,FW3[0]);Q.d(139,ft-12,FW3[0]);Q.r(110,ft-15,2,6,'#e84838');Q.r(110,ft-15,1,6,'#ff9080');});}
   if(pr==='snake')tLayer(P,Q=>{for(let i=0;i<34;i++){const y=ft-3+Math.round(Math.sin(i*.42)*2);Q.r(104+i,y,1,3,(i%6)<2?'#e0b848':'#4c8c48');Q.d(104+i,y,'#90c868');}Q.r(101,ft-5,5,4,'#4c8c48');Q.r(101,ft-5,5,1,'#90c868');Q.d(103,ft-4,'#181818');P.r(98,ft-3,2,1,'#e84848');});
-  tMan(P,1,W*.32|0,ft,{pack:'#4c8c58'});tMan(P,null,W*.5|0,ft,{pack:'#d06838'});
+  tMan(P,HIKE_ROW,W*.32|0,ft,{pack:HIKE_ROW===1?'#4c8c58':'#5878a0'});tMan(P,null,W*.5|0,ft,{pack:'#d06838'});
   if(v===1)for(let y=0;y<H;y++)for(let x=0;x<W;x++){const k=Math.sin(x*.045+y*.02)+Math.sin(y*.38+x*.02);if(k>.55&&(y<ft-26||y>ft-3))P.g[y][x]=pxMix(P.g[y][x],'#f4f8fa',k>1.1?.6:.38);}
   if(v===5){const lx=Math.round(W*.5)+7,ly=ft-19,cone=(x,y)=>{const d=x-lx;return d>0&&Math.abs(y-ly-d*.16)<3+d*.22?1-d/95:0;};tTint(P,'#241c48',(x,y)=>y<gy-2?0:cone(x,y)>0?0:.3);tTint(P,'#fff0a8',(x,y)=>{const k=cone(x,y);return k>0?Math.ceil(k*5)/5*.34:0;});tLayer(P,Q=>Q.r(lx-2,ly-2,3,3,'#fff8d0'));}
   const x=tBlit(cv,P);for(const[t,a,b]of txt)tText(x,t,a,b);
@@ -4587,7 +4591,7 @@ const QUESTS=[
   ['friends3','人緣王','和 3 位村民達到 5 顆心','ui:heart','friend','gift20',()=>[qFriends(100),3],800],
   ['friends8','全村的好朋友','和 8 位村民達到 5 顆心','ui:heart','friend','friends3',()=>[qFriends(100),8],1500],
   // 探索
-  ['hike1','上山囉','跟阿方去登山一次','hikehat','explore','talk5',()=>G.lastHike>0,100],
+  ['hike1','上山囉','跟阿方或小柯去登山一次','hikehat','explore','talk5',()=>G.lastHike>0||G.lastKeHike>0,100],
   ['sea1','出海去','跟海伯出海一次','ui:boat','explore','hike1',()=>G.lastSea>0,100],
   ['ride1','馳騁','去騎馬一次','ui:horse','explore','sea1',()=>G.lastRide>0,100],
   ['camp1','星空露營','跟阿野去露營一次','ui:tent','explore','ride1',()=>G.lastCampTrip!=null&&G.lastCampTrip>0,150],
@@ -4676,7 +4680,7 @@ function showQuest(q){const st=qState(q),br=QBR[q[4]],pr=qProg(q),par=q[5]&&QMAP
   popInfo(q[1],lines.filter(Boolean).join('\n'),'好',null,st==='done'?'#ffcf40':st==='av'?br[1]:'#8a7a66');}
 
 // ===== 月曆：節日與村民生日 =====
-const BDAY={yu:[0,3],mickey:[0,4],fang:[0,10],clerk:[0,12],mei:[1,2],jie:[1,8],le:[1,9],lu:[1,11],kai:[1,13],fruit:[2,3],guide:[2,6],chen:[2,8],camper:[2,12],rancher:[2,14],song:[3,2],ak:[3,4],ted:[3,6],lin:[3,8],sony:[3,9],fish:[3,11],su:[3,12]};
+const BDAY={yu:[0,3],mickey:[0,4],fang:[0,10],clerk:[0,12],mei:[1,2],jie:[1,8],le:[1,9],lu:[1,11],kai:[1,13],fruit:[2,3],guide:[2,6],chen:[2,8],camper:[2,12],rancher:[2,14],song:[3,2],ak:[3,4],ke:[2,10],ted:[3,6],lin:[3,8],sony:[3,9],fish:[3,11],su:[3,12]};
 function bdayToday(id){const b=BDAY[id];return!!b&&b[0]===season()&&b[1]===dayOfSeason();}
 // 在換日前被呼叫，所以延後到新的一天開始後再判斷
 function calMorning(){setTimeout(()=>{const k=festTodayKey(),bs=Object.keys(BDAY).filter(bdayToday);
@@ -5463,9 +5467,9 @@ function buildIconURL(k){const c=document.createElement('canvas');c.width=36;c.h
   if(false){const B=BUILDS[k],sc=1;x.save();x.scale(sc,sc);drawBuildAt(x,k,(36/sc-(B.w||1)*TILE)/2,(48/sc-(B.h||1)*TILE)/2+(B.paint==='fridge'?12:0));x.restore();return c.toDataURL();}if(k==='qboard'){x.scale(.48,.48);drawBuildAt(x,k,1,62);return c.toDataURL();}if(k==='chalk'){x.scale(.9,.9);drawBuildAt(x,k,1,24);return c.toDataURL();}if(k==='lamp'){x.scale(.62,.62);drawBuildAt(x,k,11,44);}else if(k==='bench'){x.scale(.5,.5);drawBuildAt(x,k,0,40,'down');}else drawBuildAt(x,k,0,12);return c.toDataURL();}
 // ===== 主角打扮 =====
 const SKINS={white:['白白',[234,237,232],[207,199,203]],fair:['白皙',[250,228,214],[226,196,180]],milk:['奶茶',[240,216,184],[212,180,140]],peach:['蜜桃',[246,206,178],[222,170,140]],tan:['小麥',[224,176,130],[194,142,100]],caramel:['焦糖',[204,148,104],[170,114,76]],choc:['巧克力',[192,144,112],[154,106,80]],cocoa:['可可',[156,104,72],[122,78,52]],deep:['深咖啡',[112,74,52],[84,54,38]],pink:['粉紅',[248,200,212],[224,160,180]],sky:['天藍',[191,224,248],[148,188,224]],mint:['薄荷',[196,236,212],[152,208,176]],lemon:['檸檬',[248,236,176],[224,204,128]],lav:['薰衣草',[216,204,244],[180,164,224]],gray:['灰灰',[200,200,204],[160,160,168]]};
-const CCOL={red:['紅','#e05050','#b03838'],orange:['橘','#f0904a','#c86a30'],yellow:['黃','#f0d050','#c8a830'],green:['綠','#5ab060','#3e8a48'],blue:['藍','#4a8ad8','#3468b0'],teal:['青','#3cb4a8','#2a8a82'],sky:['淺藍','#8ac4ec','#5a9ac8'],denim:['丹寧','#4a6aa8','#34508a'],purple:['紫','#9a6ad0','#7448a8'],pinkc:['粉','#f088b0','#c86088'],khaki:['卡其','#c8b47c','#a08c58'],brown:['咖啡','#9a6a40','#74502c'],whitec:['白','#f4f4f0','#cfcfd0'],grayc:['灰','#9a9aa4','#74747e'],black:['黑','#4a4a54','#32323a']};
-const LOOKS={hair:[['none','光頭',0],['short','短髮',0],['buzz','小平頭',0],['kuri','栗子頭',0],['part','中分',0],['spiky','刺刺頭',0],['curly','蓬蓬捲',0],['wavy','微捲短髮',0],['wavylong','長捲髮',0],['bob','妹妹頭',0],['long','長髮',0],['ponytail','馬尾',0],['twintail','雙馬尾',0],['bun','包包頭',0]],
- hat:[['none','不戴',0],['straw','草帽',0],['sprout','小芽',100],['flower','小花',120],['bow','蝴蝶結',150],['beanie','毛線帽',200],['catears','貓耳',250],['cowboy','牛仔帽',300],['bucket','漁夫帽',220],['crown','皇冠',800]],
+const CCOL={red:['紅','#e05050','#b03838'],orange:['橘','#f0904a','#c86a30'],yellow:['黃','#f0d050','#c8a830'],green:['綠','#5ab060','#3e8a48'],blue:['藍','#4a8ad8','#3468b0'],teal:['青','#3cb4a8','#2a8a82'],sky:['淺藍','#8ac4ec','#5a9ac8'],slate:['灰藍','#8496ae','#62748c'],denim:['丹寧','#4a6aa8','#34508a'],purple:['紫','#9a6ad0','#7448a8'],pinkc:['粉','#f088b0','#c86088'],khaki:['卡其','#c8b47c','#a08c58'],brown:['咖啡','#9a6a40','#74502c'],whitec:['白','#f4f4f0','#cfcfd0'],grayc:['灰','#9a9aa4','#74747e'],black:['黑','#4a4a54','#32323a']};
+const LOOKS={hair:[['none','光頭',0],['short','短髮',0],['buzz','小平頭',0],['kuri','栗子頭',0],['part','中分',0],['spiky','刺刺頭',0],['curly','蓬蓬捲',0],['wavy','微捲短髮',0],['wavylong','長捲髮',0],['bob','妹妹頭',0],['long','長髮',0],['ponytail','馬尾',0],['twintail','雙馬尾',0],['bun','包包頭',0],['lowbun','低包包頭',0]],
+ hat:[['none','不戴',0],['straw','草帽',0],['sprout','小芽',100],['flower','小花',120],['bow','蝴蝶結',150],['beanie','毛線帽',200],['catears','貓耳',250],['cowboy','牛仔帽',300],['bucket','漁夫帽',220],['cap','棒球帽',220],['crown','皇冠',800]],
  face:[['none','無',0],['blush','腮紅',0],['glasses','眼鏡',200],['sunglasses','墨鏡',300],['mustache','鬍子',150]],
  neck:[['none','無',0],['scarf','圍巾',180],['bowtie','領結',150],['necklace','項鍊',220]],
  top:[['none','不穿',0],['tee','T恤',0],['tank','背心',0],['hoodie','帽踢',200],['dress','洋裝',250]],
@@ -5551,9 +5555,11 @@ const HAIRS={
  // 馬尾綁在後腦：正面看在左邊、背面看在右邊，兩面高度一致（T+4～T+9）
  ponytail:{f:[...HAIR_CAP_F,HR([0,3],[17]),HR([0,2]),...HRN(3,[0,1]),HR([1])],b:HOV([...HAIR_CAP_B,...HAIR_END_B],6,[...HRN(2,[17,19]),...HRN(3,[18,19]),HR([18])])},
  twintail:{f:[...HAIR_CAP_F,HR([0,3],[17,19]),...HRN(4,[0,2],[17,19]),HR([0,1],[18,19]),HR([1],[18])],b:HOV([...HAIR_CAP_B,...HAIR_END_B],6,[...HRN(6,[0,1],[18,19]),HR([1],[18])])},
- bun:{y0:-6,f:[...HAIR_BUN,...HAIR_CAP_F,...HAIR_END_F],b:[...HAIR_BUN,...HAIR_CAP_B,...HAIR_END_B]}};
+ bun:{y0:-6,f:[...HAIR_BUN,...HAIR_CAP_F,...HAIR_END_F],b:[...HAIR_BUN,...HAIR_CAP_B,...HAIR_END_B]},
+ // 低包包頭：頭髮往後收，在脖子後面挽成一顆小包
+ lowbun:{f:[...HAIR_CAP_F,HR([0,3],[17]),...HRN(3,[0,2]),HR([0,1])],b:[...HAIR_CAP_B.slice(0,6),HCU(HR([2,17]),8,9,10,11),HCU(HR([2,17]),7,12),HCU(HR([3,16]),6,13),HCU(HR([4,15]),6,13),HCU(HR([6,13]),6,13),HCU(HR([7,12]),7,8,9,10,11,12)]}};
 // 會蓋住頭頂的帽子：戴上時頭髮不要從帽子上方冒出來，帽子下面的部分照畫
-const HAIR_HATS=new Set(['straw','beanie','cowboy','bucket']);
+const HAIR_HATS=new Set(['straw','beanie','cowboy','bucket','cap']);
 function drawHair(x,ox,oy,[T,Lx],L,back,d,W){const S=HAIRS[L.hair];if(!S)return;const hc=HCOL[L.hcol]||HCOL.brown,rows=back?S.b:S.f,y0=T+(S.y0==null?-2:S.y0),x0=Lx-3;
   const top=HAIR_HATS.has(L.hat)?T:0;
   const on=new Set(),curl=new Set();rows.forEach((s,r)=>{for(let c=0;c<s.length;c++)if(s[c]!=='.'){const X=x0+c,Y=y0+r;if(X>=0&&X<FW&&Y>=top&&Y<FH){on.add(X+','+Y);if(s[c]==='c')curl.add(X+','+Y);}}});
@@ -5563,7 +5569,7 @@ function drawHair(x,ox,oy,[T,Lx],L,back,d,W){const S=HAIRS[L.hair];if(!S)return;
     x.fillStyle='#283633';for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const X2=X+a,Y2=Y+b;if(X2<0||X2>=FW||Y2<0||Y2>=FH||has(X2,Y2)||solid(X2,Y2))continue;x.fillRect(ox+X2,oy+Y2,1,1);}}}
 // 配件顏色：頭部 hatc、臉部 facec、頸部 neckc 各自一色；'auto' 用該款式原本的顏色
 const ACOL={auto:['預設','repeating-linear-gradient(45deg,#d8d8d8 0 3px,#8a8a90 3px 6px)'],...CCOL};
-const ACC_DEF={straw:'red',sprout:'green',flower:'whitec',bow:'pinkc',beanie:'blue',catears:'black',cowboy:'brown',bucket:'khaki',crown:'red',blush:'pinkc',glasses:'black',sunglasses:'black',mustache:'brown',scarf:'blue',bowtie:'red',necklace:'blue'};
+const ACC_DEF={straw:'red',sprout:'green',flower:'whitec',bow:'pinkc',beanie:'blue',catears:'black',cowboy:'brown',bucket:'khaki',cap:'whitec',crown:'red',blush:'pinkc',glasses:'black',sunglasses:'black',mustache:'brown',scarf:'blue',bowtie:'red',necklace:'blue'};
 function accCol(L,slot){const k=L[slot+'c'],id=L[slot];if((!k||k==='auto')&&(id==='catears'||id==='mustache')&&HAIRS[L.hair]){const h=HCOL[L.hcol]||HCOL.brown;return[h[0],h[1],h[2]];}return CCOL[k]||CCOL[ACC_DEF[id]]||CCOL.blue;}
 // part='body'：臉部、上衣、頸部（畫在頭髮下面）；part='hat'：頭部配件（蓋在頭髮上面）
 function drawLookParts(x,ox,oy,[T,Lx,Rx],L,back,part){
@@ -5588,6 +5594,14 @@ function drawLookParts(x,ox,oy,[T,Lx,Rx],L,back,part){
   if(H==='beanie'){f(Lx-1,T-4,Wd+2,5,A);f(Lx,T-5,Wd,1,A);for(let k=0;k<Wd;k+=3)f(Lx+k,T-3,1,3,As);f(Lx-1,T+1,Wd+2,2,'#f4f4f0');f(cx-1,T-7,3,2,'#f4f4f0');}
   if(H==='cowboy'){f(Lx+1,T-6,Wd-2,5,A);f(cx-1,T-6,2,1,As);f(Lx+1,T-2,Wd-2,1,'#3a2010');f(Lx-4,T-1,Wd+8,2,As);f(Lx-4,T+1,Wd+8,1,'#4a2a10');f(Lx-4,T-2,2,1,As);f(Rx+3,T-2,2,1,As);}
   if(H==='bucket'){f(Lx+1,T-5,Wd-2,5,A);f(Lx+2,T-5,Wd-4,1,'rgba(255,255,255,.25)');f(Lx+1,T-1,Wd-2,1,As);f(Lx-2,T,Wd+4,2,A);f(Lx-2,T+1,Wd+4,1,As);}
+  // 棒球帽：前面硬挺有帽簷，後半是網布，側邊兩條小斜槓；白帽子在淺色地上會糊掉，所以自己補一圈外框
+  if(H==='cap'){const K=(a,b,w)=>{f(a-1,b,w+2,1,O);f(a,b-1,w,1,O);},rows=[[3,-5,Wd-6],[1,-4,Wd-2],[0,-3,Wd],[-1,-2,Wd+2],[-1,-1,Wd+2],[-1,0,Wd+2],[-1,1,Wd+2]];
+    for(const[a,b,w]of rows)K(Lx+a,T+b,w);if(!back){K(Lx+7,T+1,Wd-3);K(Lx+8,T+2,Wd-4);f(Lx+8,T+3,Wd-4,1,O);}
+    for(const[a,b,w]of rows)f(Lx+a,T+b,w,1,A);
+    const m=back?[-1,Wd]:[-1,4];for(let y=-3;y<=(back?-1:0);y++)for(let c=m[0];c<=m[1];c++)if((c+y)&1&&!(y===-3&&c<0)&&!(y===-3&&c>=Wd))f(Lx+c,T+y,1,1,As);
+    const dk=L.hatc==='black'?'#d8d8dc':'#4a4a54';
+    if(back){f(Lx+4,T,Wd-8,2,(HCOL[L.hcol]||HCOL.brown)[1]);f(Lx+4,T+1,Wd-8,1,As);f(cx-1,T+1,2,1,dk);}
+    else{f(Lx-1,T+1,8,1,As);for(const q of[7,10])for(let k=0;k<3;k++)f(Lx+q+k,T-k,1,1,dk);f(Lx+7,T+1,Wd-3,1,A);f(Lx+8,T+2,Wd-4,1,As);}}
   if(H==='bow'){const bx=back?Lx+2:Rx-6;f(bx,Th-2,3,3,A);f(bx+4,Th-2,3,3,A);f(bx+3,Th-1,1,1,As);f(bx,Th-2,1,1,'rgba(255,255,255,.4)');}
   if(H==='catears'){const p='#f0a0b0';f(Lx+1,Th-1,4,1,As);f(Lx+1,Th-2,3,1,As);f(Lx+1,Th-3,2,1,As);f(Lx+2,Th-1,1,1,p);f(Rx-4,Th-1,4,1,As);f(Rx-3,Th-2,3,1,As);f(Rx-2,Th-3,2,1,As);f(Rx-2,Th-1,1,1,p);}
   if(H==='flower'){const fx=back?Lx+3:Rx-4;f(fx+1,Th-3,1,3,A);f(fx,Th-2,3,1,A);f(fx+1,Th-2,1,1,'#f8c040');}
@@ -5810,10 +5824,10 @@ function netCheckSleep(){const s=netSleepers();netWaitUI();if(s.ok>=s.n||G.time>
 function netRelease(){const f=NET.wait;if(!f)return;NET.wait=null;NET.lastSig='';f();}
 function netWaitUI(){if(!NET.wait)return;const box=document.getElementById('mbox');const s=netSleepers();box.innerHTML='';box.appendChild(el('div','ot','晚安！'));
   const names=[(G.pname||'你')+'（你）睡著了',...Object.values(NET.pl).map(p=>p.n+(p.s===G.day?'　睡著了':'　還醒著'))];
-  box.appendChild(el('div','msgtxt','等大家都上床睡覺……（'+s.ok+' / '+s.n+' 人）\n\n'+names.join('\n')+'\n\n'+(NET.mode==='host'?'凌晨 2 點還沒睡的人會直接累倒。':'等房主換到新的一天。')));document.getElementById('om').style.display='flex';}
-function netNewDayGuest(S){// 房主換日了：自己還醒著的話直接累倒
+  box.appendChild(el('div','msgtxt','等大家都上床睡覺……（'+s.ok+' / '+s.n+' 人）\n\n'+names.join('\n')+'\n\n'+(NET.mode==='host'?'到凌晨 2 點，還沒睡的人會自動回家睡覺。':'等房主換到新的一天。')));document.getElementById('om').style.display='flex';}
+function netNewDayGuest(S){// 房主換日了：自己還醒著的話自動回家睡
   if(NET.wait){NET.snap=S;netRelease();return;}
-  NET.snap=S;document.getElementById('om').style.display='none';G.ph='play';nextDay();G.en=Math.round(MAX_E*.6);updHUD();msg('大家都睡了……\n你也撐不住累倒了，體力只恢復一部分');}
+  NET.snap=S;document.getElementById('om').style.display='none';G.ph='play';nextDay();updHUD();msg('大家都睡了，\n你也回家睡了一覺，體力全滿！');}
 // ---- 連線 ----
 function netListen(){const t=NET.tp;NET.wasUp=false;NET.lost=false;NET.hostOff=0;
   NET.offs.push(t.on(netP('pl'),netPlayers));
@@ -6625,7 +6639,7 @@ Object.assign(ICONS,{
 const FISH_INFO={fish_hair:'新北、基隆、宜蘭外海的漁民，\n常用單鉤一支一支釣白帶魚。',fish_mullet:'冬天東北季風吹起，烏魚游到台灣西南沿海產卵，\n冬至前後最多，所以叫「烏金」。',fish_mahi:'台東成功的新港漁港是主要產地之一，\n以前大多外銷到歐美。',
   fish_milk:'台南的虱目魚產量大約占全台一半，\n多在沿海用鹹水養殖。',fish_tila:'「台灣鯛」就是吳郭魚，\n是台灣代表性的養殖外銷魚，最大市場是美國。',fish_saury:'要靠遠洋漁船到外海捕撈，\n台灣的秋刀魚產量是全球第二。',fish_grouper:'屏東、高雄、台南是主要養殖地，\n大多用活魚的方式外銷。'};
 const STALL_FISH=['fish_milk','fish_tila','fish_saury','fish_grouper'];
-function npcOff(id){const sd=(G.day-1)%SEASON_LEN+1,yr=Math.floor((G.day-1)/(SEASON_LEN*4));if(id==='su'){if(season()===1&&sd>=8)return'fest';if(yr%2===1&&season()===0&&sd>=10&&sd<=12)return'games';}if(id==='lu'&&typeof luJobDay==='function'){const h=G.time/60,sl=G.story&&G.story.lu;if(h>=13&&h<17&&luJobDay()&&!(sl&&/^(call|hunt)$/.test(sl.st)))return'job';}return null;}
+function npcOff(id){if(id==='ke'){const h=G.time/60;return h>=16&&h<21?'home':null;}const sd=(G.day-1)%SEASON_LEN+1,yr=Math.floor((G.day-1)/(SEASON_LEN*4));if(id==='su'){if(season()===1&&sd>=8)return'fest';if(yr%2===1&&season()===0&&sd>=10&&sd<=12)return'games';}if(id==='lu'&&typeof luJobDay==='function'){const h=G.time/60,sl=G.story&&G.story.lu;if(h>=13&&h<17&&luJobDay()&&!(sl&&/^(call|hunt)$/.test(sl.st)))return'job';}return null;}
 const OFF_MSG={fest:'小蘇回台東參加部落的祭典了，\n這個夏天的最後一週才不在村子喔！',games:'小蘇去參加全國原住民族運動會了！\n（兩年一次，過幾天就回來）'};
 function rareFish(onDock){const r=Math.random(),h=G.time/60;if((h>=19||h<5)&&r<.3)return['fish_hair',0,.18,1.9];if(season()===3&&r<.25)return['fish_mullet',0,.16,2.0];if(onDock&&r<.08)return['fish_mahi',0,.11,2.6];return null;}
 
@@ -6853,6 +6867,44 @@ if(FRIEND.le){FRIEND.le.facts=FRIEND.le.facts.filter(t=>!t.includes('像素'));F
  '程式卡住的時候，\n把問題一步一步講給別人聽，\n常常講到一半就想通了。\n這叫「小黃鴨除錯法」。',
  '電腦裡的資料，\n最後都是用 0 和 1 兩個數字記錄的，\n這叫二進位。',
  '改程式之前先備份，\n改壞了才救得回來。\n……這是我跟小路的血淚經驗。'];}
+// ===== 小柯（登山嚮導・媽媽・車縫）：06:00–16:00、21:00–02:00 出沒，中間回家當媽媽（npcOff） =====
+NPCS.push({id:'ke',name:'登山嚮導小柯',row:21,x:-200,y:-200,away:true,dir:'down',moving:false,anim:0,path:null,wait:60,line:0,hint:'聊天',spd:1.15});
+SHORT.ke='小柯';SCHED.ke={arr:6,lv:26};
+LINES.ke=[
+ ["嗨！我是小柯，也是登山嚮導。\n阿方帶你慢慢走，\n我帶你開心走！","我在平地上班，\n上到整個人沒有電，\n就會跑來山上充電。","別人是越爬越累，\n我是越爬越開心！","我下午四點要回家當媽媽，\n晚上九點小孩睡了再出來～","爬山不用跟別人比快，\n走得開心最重要。"],
+ ["最近迷上車縫，\n什麼都能車！\n束口袋、帽子、窗簾……","你看我這個背包的扣帶，\n斷掉之後自己車回去的，\n比原本的還牢！","我家小孩問我：\n「媽媽你怎麼又去爬山？」\n我說：媽媽去充電呀！","星期一上班：剩 3% 的電。\n一走到登山口：100%！","你有羊毛嗎？\n拿來給我，我幫你車件新的！"],
+ ["跟你一起爬山，\n我可以再多走三座！","我幫小孩車了一件小外套，\n布剩一點點，\n剛好可以幫你車個小東西。","當媽媽也需要自己的時間，\n山上就是我的時間。","哪天你也沒電了，\n來找我，我帶你去山上充電。","山頂的風一吹，\n上班的事全部忘光光！"]];
+LOVES.ke=['riceball','sweetpotato','roastsweet','mushroom','hotmilk','sports','teaegg','wool'];
+GIFTBACK.ke={2:['food','riceball',2],4:['food','roastsweet',2]};
+FRIEND.ke={factLabel:'聽小柯聊爬山',factIcon:'mount',facts:[
+ '爬山前先跟家人說你要去哪裡、\n大概幾點回來，這很重要喔！',
+ '上坡走小步一點，\n走到還能一邊聊天的速度，\n就不容易喘。',
+ '下山比上山更傷膝蓋，\n腳步放慢，也可以用登山杖。',
+ '台灣三千公尺以上的高山有兩百多座，\n「百岳」就是從裡面挑出來的一百座！',
+ '車縫厚布的時候，\n要換粗一點的針，\n針才不會斷掉。',
+ '布料車之前先下水洗一次，\n做好才不會縮水變小件。',
+ '車縫開頭和結尾都要回針，\n線才不會鬆開。']};
+Object.assign(PAIR_LINES,{
+ 'guide|ke':[['ke','阿方，今天走哪一條？','腳程快的那條，你帶。','好耶！再加一座山頭！','……我就知道。'],['guide','你怎麼爬完還這麼有精神？','越爬越開心呀！','我膝蓋不太開心。']],
+ 'camper|ke':[['camper','天幕破了一個洞……','拿來，我車！','你連天幕都能車？','什麼都能車！'],['ke','晚上的營火好舒服。','小孩睡啦？','睡了，現在是媽媽的時間！']],
+ 'ke|lu':[['lu','小柯，拉鍊要怎麼車才會直？','先疏縫，再慢慢車。','安捏唷！我都直接衝。'],['ke','論文寫到沒電了嗎？','……好像沒有充過電。','走，去爬山！']],
+ 'ke|lin':[['lin','你這針腳車得真漂亮。','奶奶教我手縫好不好？','好啊，來喝茶慢慢學。']],
+ 'fang|ke':[['ke','你家窗簾還好用嗎？','超好用！大家都問我在哪裡買的。','下次幫你車成一對！']],
+ 'clerk|ke':[['clerk','又來買飯糰？','爬山就是要配飯糰！','今天第三顆了。']],
+ 'ke|ted':[['ted','小柯！Let\'s go 爬山！','走！走到天黑！','……Wait，我只帶了一瓶水。']],
+ 'ke|mei':[['mei','爬山跟游泳哪個累？','都不累，都是在充電！','你電池也太大顆了吧！']]});
+if(PAIR_LINES['ak|ke']===undefined)PAIR_LINES['ak|ke']=[['ke','饅頭，你的外套破了，我幫你車。','……不用。','拿來。','……謝謝。']];
+TRIPS.kehike={...TRIPS.hike,npc:'ke',who:'小柯',title:'和小柯去爬山',last:'lastKeHike',ok:'小柯：「答對了！這樣走才開心～」',bad:'小柯：「這樣會出事喔！記起來～」',
+ pool:TRIPS.hike.pool.map(q=>({...q,t:q.t.replace(/阿方/g,'小柯')})),
+ end:{...TRIPS.hike.end,t:'我們登上山頂了！\n雲海就在腳下翻滾。\n小柯：「充電完成！\n我還可以再爬一座！」'}};
+// 請小柯車縫：拿羊毛換一件還沒有的衣服配件，一天一件
+const SEW=[['neck','bowtie'],['hat','bow'],['neck','scarf'],['hat','beanie'],['hat','cap'],['hat','bucket'],['pants','cuff'],['pants','skirt'],['pants','oshorts'],['top','hoodie'],['top','dress']];
+function sewNeed(sl,k){const it=LOOKS[sl].find(v=>v[0]===k);return Math.max(1,Math.round(it[2]/90));}
+function openSew(){G.ph='market';clearPath();if(!G.orders)G.orders=[];const box=document.getElementById('mbox');box.innerHTML='';box.appendChild(el('div','ot','請小柯車縫'));
+ const L=SEW.filter(([,k])=>!ownsLook(k)&&!G.orders.includes(k)),w=have('wool')||0;
+ box.appendChild(el('div','msgtxt',L.length?'小柯：「什麼都能車！\n你出羊毛，我出手藝，一天車一件～」\n\n目前有羊毛 ×'+w:'小柯：「哇，會車的你全部都有了！\n等我學會新的再叫你～」'));
+ if(L.length)box.appendChild(cardGrid(L.map(([sl,k])=>{const n=sewNeed(sl,k);return{label:lookName(k),sub:'羊毛 ×'+n,offMsg:'羊毛不夠，要 '+n+' 個。\n養羊、剪毛就有了！',img:lookThumb({...normLook(G.look),[sl]:k}),cls:'',off:w<n,fn:()=>{addHave('wool',-n);G.owned.push(k);G.sewDay=G.day;addRel('ke',3);sfx('coin');closeOm();updHUD();updTB();saveGame();msg('小柯：「噠噠噠噠……好了！」\n拿到新的「'+lookName(k)+'」，\n到試衣間就能換上！');}};}),3));
+ const b=el('button','bc','離開');b.type='button';b.onclick=closeOm;box.appendChild(b);document.getElementById('om').style.display='flex';}
 // 小路下午／晚上的去處
 function luDest(n){const h=G.time/60;if(h>=17){const fr=['mickey','le','song','ak','jie','ted'].map(id=>NPCS.find(v=>v.id===id)).filter(v=>v&&!v.away&&!v.trip&&!isInStore(v)&&!isInBarn(v));
     if(fr.length&&Math.random()<.65){const f=fr[Math.floor(Math.random()*fr.length)];return[Math.floor(f.x/TILE)+(Math.random()<.5?1:-1),Math.floor(f.y/TILE)+1];}
