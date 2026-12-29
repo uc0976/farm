@@ -144,6 +144,7 @@ button.ibtn{display:flex!important;align-items:center;justify-content:center;gap
 .skc{display:flex;gap:10px;align-items:center;width:100%;background:#4a2c14;border:2px solid #2c1a0c;padding:7px 9px;margin-bottom:5px;text-align:left;cursor:pointer;font-family:var(--font-ui);color:#fbe8c4}.skc img{width:36px;height:36px;image-rendering:pixelated;flex:0 0 36px}.skd{flex:1;min-width:0}.skh{display:flex;justify-content:space-between;align-items:baseline;font-size:11px;color:#ffd23c}.skh b{font-weight:400;color:#fff4d8}.skb{height:8px;background:#1c1208;border:2px solid #1c1208;margin:4px 0}.skb i{display:block;height:100%}.skc small{display:block;font-size:11px;line-height:15px;color:#e0c498}.skl{margin-top:4px}.skr{display:flex;gap:10px;font-size:11px;line-height:16px;font-family:var(--font-ui);color:#c8a880;padding:6px 9px;background:#5c3618;margin-bottom:3px}.skr b{flex:0 0 32px;font-weight:400}.skr div{white-space:pre-line}.skr span{color:inherit}.skr.on{color:#fff4d8;background:#3f5c28}.skr.on b,.skr.on span{color:#ffd23c}
 .rugbt{position:absolute;right:10px;z-index:20;display:flex;flex-direction:column;align-items:center;gap:3px;background:rgba(28,18,8,.94);border:2px solid #c8945a;color:#fff2cc;font:11px var(--font-ui);padding:5px 6px;cursor:pointer}.rugbt img{width:40px;height:24px;object-fit:contain;image-rendering:pixelated}
 .gfly{position:absolute;left:0;top:0;z-index:260;pointer-events:none;display:flex;align-items:center;gap:4px;color:#fff2cc;font:12px var(--font-ui);white-space:nowrap}.gfly img{width:36px;height:36px;image-rendering:pixelated}.gfly span{background:rgba(28,18,8,.9);padding:3px 6px}
+.mmc{white-space:pre-line;min-height:80px}.mmb{min-height:206px;font-size:11px;line-height:1.7;margin-top:8px}.mmt{color:#8a6440;border-bottom:2px dashed #c8a878;margin:8px 0 6px;padding-bottom:2px}.mmi{display:flex;gap:6px}.mmi img{width:36px;height:36px;image-rendering:pixelated}.mmn{white-space:pre-line;color:#8a6440}.mml{display:grid;grid-template-columns:76px minmax(0,1fr);gap:8px}.mml span{color:#8a6440}.mml b{font-weight:400}.mmg{margin-top:10px;max-height:max(150px,calc(92vh - 540px))}.mmg .rqf{width:54px;height:54px;margin:0}
 .mpa{background:#fffdf4;border:6px solid;padding:0 0 14px;text-align:center;color:#4a2c14;margin:4px 14px 12px}.mpa b{display:block;font:22px var(--font-ui);margin:10px 0 4px}.mpi{padding:14px 0 10px}.mpi img{width:108px;height:108px;image-rendering:pixelated;display:block;margin:auto}.mpt{font-size:11px;line-height:1.7}.mpp{display:inline-block;color:#fff;font:22px var(--font-ui);padding:4px 14px;margin-top:8px}.mpn{font-size:11px;line-height:1.7;text-align:center;color:#8a6440;white-space:pre-line}
 .gup{display:inline-block;white-space:nowrap;flex:none;animation:gup .16s steps(3)}@keyframes gup{0%{opacity:0}}
 .pbbtn{display:flex;gap:8px;align-items:center;margin-top:6px}.pbbtn .tutok{margin-top:0;flex:1}.rugg .ccard{padding-left:2px;padding-right:2px}.rugg .ccard img{width:80px;height:48px;max-width:none;image-rendering:pixelated}.placing #netemo{display:none!important}.rugb button{padding-left:4px!important;padding-right:4px!important;white-space:nowrap}.rugb .blu{background:#1b4e6e!important;border-color:#4ab0e0!important}
@@ -1504,7 +1505,7 @@ function furnUse(b,x,y){const B=BUILDS[b.k];if(B.sit&&(B.home||B.room)){sitNear(
   if(B.act==='fridge'){openFridge('home',B.n,'');return;}
   if(B.act==='water'){roomAct(['home',b.x,b.y,1,1,B.n,B.d,'plant','water'],x,y);return;}
   if(B.sit){const f=cellsOf(b).map(c=>[c,benchFront(b,c)]),ptx=Math.floor(G.px/TILE),pty=Math.floor(G.py/TILE),hit=f.find(([c,fr])=>fr[0]===ptx&&fr[1]===pty);if(!hit){walkToSeat(b);return;}sitBench(b,hit[0][0],hit[0][1]);return;}
-  popInfo(B.n,B.d,'好');}
+  popInfo(B.n,roomSay('home',B.n,B.d),'好');}
 function roomAct(it,tx,ty){const[k,,,,,name,desc,,act]=it;
   if(act==='cook'){openKitchen();return;}
   if(act==='fridge'){const r=ROOMS[k],by=r.y0+it[2]+it[4]-1,ptx=Math.floor(G.px/TILE),pty=Math.floor(G.py/TILE);if(!(pty===by+1&&ptx>=r.x0+it[1]&&ptx<r.x0+it[1]+it[3])){walkTo(itemFront(it),{tx:r.x0+it[1],ty:by,item:it});return;}openFridge(k,name,desc);return;}
@@ -1513,10 +1514,10 @@ function roomAct(it,tx,ty){const[k,,,,,name,desc,,act]=it;
   if(act==='radio'){popInfo(name,'收音機正在播〈'+JAY_SONGS[Math.floor(Math.random()*JAY_SONGS.length)]+'〉。\n'+desc,'好聽！');return;}
   if(act==='mirror'){popInfo(name,MIRROR_LINES[Math.floor(Math.random()*MIRROR_LINES.length)]+'\n\n'+desc,'好');return;}
   if(act==='water'){const key=k+':'+it[1]+','+it[2];if(!G.plantW)G.plantW={};
-    if(TOOLS[G.tool].id==='water'){if(G.plantW[key]===G.day){msg('今天已經澆過水了');return;}if(G.water<=0){msg('水壺沒水了！');return;}G.water--;G.plantW[key]=G.day;if(ROOM_OWNER[k])addRel(ROOM_OWNER[k],1);updTB();sfx('water');msg('幫'+name+'澆了水，葉子亮了起來！');saveGame();return;}
+    if(TOOLS[G.tool].id==='water'){if(G.plantW[key]===G.day){msg('今天已經澆過水了');return;}if(G.water<=0){msg('水壺沒水了！');return;}G.water--;G.plantW[key]=G.day;if(ROOM_OWNER[k]){addRel(ROOM_OWNER[k],1);memAdd(ROOM_OWNER[k],'water');}updTB();sfx('water');msg('幫'+name+'澆了水，葉子亮了起來！');saveGame();return;}
     popInfo(name,desc+'\n\n（拿著水壺點它，就可以幫它澆水）','好');return;}
-  if(act==='bed'){popInfo(name,desc+'\n\n……隨便躺別人的床不太好吧。','也是');return;}
-  popInfo(name,desc,'好');}
+  if(act==='bed'){popInfo(name,roomSay(k,name,desc)+'\n\n……隨便躺別人的床不太好吧。','也是');return;}
+  popInfo(name,roomSay(k,name,desc),'好');}
 function sitFurn(it,tx,ty){const r=ROOMS[it[0]],ptx=Math.floor(G.px/TILE),pty=Math.floor(G.py/TILE);let best=null,bd=1e9;{const by=r.y0+it[2]+it[4]-1;if(!(pty===by+1&&ptx>=r.x0+it[1]&&ptx<r.x0+it[1]+it[3])){walkTo(itemFront(it),{tx:r.x0+it[1],ty:by,item:it});return;}tx=ptx;ty=by;}
   if(tx!=null&&tx>=r.x0+it[1]&&tx<r.x0+it[1]+it[3]&&ty>=r.y0+it[2]&&ty<r.y0+it[2]+it[4]){best=[tx,ty];bd=-1;}
   if(bd>=0)for(let j=0;j<it[4];j++)for(let i=0;i<it[3];i++){const x=r.x0+it[1]+i,y=r.y0+it[2]+j,d=Math.abs(x-ptx)+Math.abs(y-pty);if(d<bd){bd=d;best=[x,y];}}
@@ -1569,7 +1570,7 @@ function startMG(kind,pid){
   ({badminton:mgBadminton,volley:mgVolley,basket:mgBasket,three:mgThree,pass:mgPass,block:mgBlock,set:mgSet,serve:mgServe})[kind](MG);
   {const r=cv2.getBoundingClientRect();const hh=r.width>0?Math.round(320*r.height/r.width):200;cv2.height=Math.max(200,Math.min(600,hh))&~1;x.imageSmoothingEnabled=false;MG.oy=Math.round((cv2.height-200)*.3)*2;MG.R=(a,b,w,h,c)=>{x.fillStyle=c;x.fillRect(Math.round(a/2)*2,Math.round(b/2)*2,w,h);};}
   const lp=()=>{if(!MG||MG.ov!==ov)return;MG.t++;MG.tq=[];if(MG.cd>0)mgCount(MG);else if(!MG.done)MG.step();x.setTransform(1,0,0,1,0,0);x.translate(0,MG.oy);MG.draw();if(MG.cdTxt)MG.tq.push([MG.cdTxt,160,MG.oy+40,'#f9c74f',1]);mgSync(MG);requestAnimationFrame(lp);};lp();}
-function mgEnd(M,title,body,rel,gift){M.done=true;spendE(10);addRel(M.pid,rel);if(gift)gift[1]();saveGame();updHUD();
+function mgEnd(M,title,body,rel,gift){M.done=true;spendE(10);addRel(M.pid,rel);memAdd(M.pid,'sport',M.kind==='badminton'?'s':['basket','three'].includes(M.kind)?'b':'v',M.kind==='badminton'?'羽球':['basket','three'].includes(M.kind)?'籃球':'排球');if(gift)gift[1]();saveGame();updHUD();
   M.hit.textContent='好，回到村子';M.info.textContent=title+'\n'+SHORT[M.pid]+'：「'+body+'」\n（好感 +'+rel+(gift?'・'+gift[0]:'')+'・體力 -10）';sfx(rel>=2?'coin':'click');}
 function mgQuit(M){M.ov.remove();MG=null;G.ph='play';}
 // --- 共用繪圖 ---
@@ -3023,25 +3024,25 @@ function openTalk(n){
   tutEvent('talk');
   clearPath();G.talk=n;G.holdNpc=n;G.ph='od';
   {const dx=G.px-n.x,dy=G.py-n.y;n.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');n.moving=false;}
-  const firstToday=G.talked[n.id]!==G.day;if(firstToday){G.talked[n.id]=G.day;addRel(n.id,3);}
+  const lastTalk=G.talked[n.id]||0,firstToday=lastTalk!==G.day,ML=firstToday?memLine(n.id,lastTalk):null,mem=()=>{if(ML.ok)ML.ok();return ML.t;};if(firstToday){G.talked[n.id]=G.day;addRel(n.id,3);}
   const nm=document.getElementById('npc-name');nm.textContent=n.name+' ';const hs=el('span','hrt','♥'.repeat(hearts(n.id))+'♡'.repeat(5-hearts(n.id)));nm.appendChild(hs);drawAvatar(n);
   const m=document.getElementById('npc-msg');const btns=[];
   const giftBtn=()=>{if(G.gifted[n.id]!==G.day)btns.push(['送禮物','bg',()=>{openGiftFromTalk(n);}]);};
   if(n.id==='clerk'){
-    const inS=isInStore(n);m.textContent=evTalk(n,lineFor(n))+giftBack(n)+(inS?'':'\n\n（出來走走而已，等等就回店裡！\n要買東西的話到櫃台叫我～）');
+    const inS=isInStore(n);m.textContent=evTalk(n,ML?mem():lineFor(n))+giftBack(n)+(inS?'':'\n\n（出來走走而已，等等就回店裡！\n要買東西的話到櫃台叫我～）');
     if(inS){btns.push(['買吃的（熟食・零食）','bp',()=>{closeTalk();openShop('food');}]);btns.push(['買飲料（飲料櫃）','bp',()=>{closeTalk();openShop('drink');}]);btns.push(['買種子・飼料・農具','bp',()=>{closeTalk();openShop('farm');}]);}
     if(G.wish&&G.wish.fest)btns.push(G.wish.lanOff?['把燈籠掛回廣場','bp',()=>{G.wish.lanOff=false;closeTalk();saveGame();msg('罐罐：「好～燈籠掛回去了！\n晚上亮起來還是很漂亮吧！」');},'lantern']:['把廣場的燈籠收起來','bp',()=>{G.wish.lanOff=true;closeTalk();saveGame();msg('罐罐：「沒問題，我幫你收起來了！\n想再掛回去，隨時跟我說～\n（節慶的晚上還是會掛上喔）」');},'lantern']);
     giftBtn();btns.push(['離開','bc',()=>{closeTalk();n.say='謝謝光臨，歡迎再來！';n.sayT=130;}]);
   }else if(n.id==='guide'){
     const done=!(G.quizDay<0||G.day-G.quizDay>=5);
-    m.textContent=evTalk(n,'嘿！我是登山嚮導阿方。\n'+lineFor(n))+'\n\n來挑戰「登山小知識」吧！連續答對 5 題有獎勵。'+(done?'\n（獎勵每 5 天能領一次，還要 '+(G.quizDay+5-G.day)+' 天）':'\n（今天可以領獎勵喔！）')+giftBack(n);
+    m.textContent=evTalk(n,ML?mem():'嘿！我是登山嚮導阿方。\n'+lineFor(n))+'\n\n來挑戰「登山小知識」吧！連續答對 5 題有獎勵。'+(done?'\n（獎勵每 5 天能領一次，還要 '+(G.quizDay+5-G.day)+' 天）':'\n（今天可以領獎勵喔！）')+giftBack(n);
     btns.push(['開始挑戰問答','bp',()=>{closeTalk();startQuiz('hike');}]);
     if(hearts('guide')>=3){const can=G.day-G.lastHike>=2&&G.time<14*60;btns.push([can?'一起去爬山吧！':(G.time>=14*60?'爬山（要早上出發）':'爬山（過兩天再去）'),'bp',()=>{if(!can){msg(G.time>=14*60?'阿方：「太晚了，明天早上再出發吧！」':'阿方：「才剛爬完，讓腳休息一下吧！」');return;}if(G.en<20){msg('阿方：「你看起來很累，\n先休息一下吧！」');return;}closeTalk();startHike();}]);}
     else btns.push(['約爬山（要 3 顆心）','bc',()=>{}]);
     giftBtn();btns.push(['離開','bc',closeTalk]);
   }else{
     let txt=n.home?homeLine(n):lineFor(n);if(n.id==='fish'&&['tofish','fishing'].includes(n.trip))txt='生意清淡，出來釣個魚放鬆一下～\n要買魚的話直接跟我說，我隨時可以賣你！';if(n.cust&&n.cust.buddy)txt='跟師傅出來釣魚！\n師傅說現在潮水剛好，魚會很多～';
-    if(n.id==='fish'&&!G.rod){txt='你想學釣魚嗎？\n這根舊釣竿送你吧！\n到沙灘邊，選釣竿點海面就能拋竿，\n浮標一沉就馬上收竿！';G.rod=true;buildTools();updTB();sfx('heart');}
+    if(n.id==='fish'&&!G.rod){txt='你想學釣魚嗎？\n這根舊釣竿送你吧！\n到沙灘邊，選釣竿點海面就能拋竿，\n浮標一沉就馬上收竿！';G.rod=true;buildTools();updTB();sfx('heart');}else if(ML)txt=mem();
     m.textContent=evTalk(n,txt)+giftBack(n)+(n.id==='fish'?(G.fishQuizDay==null||G.day-G.fishQuizDay>=5?'\n\n來挑戰釣魚小知識吧！連對 5 題送你魚！':'\n\n（釣魚問答的獎勵還要 '+(G.fishQuizDay+5-G.day)+' 天）'):'');
     if(n.id==='rancher')m.textContent+=(G.horseQuizDay==null||G.day-G.horseQuizDay>=5?'\n\n要不要考考你的馬術知識？\n連對 5 題送你牧草 ×10！':'\n\n（馬術問答的獎勵還要 '+(G.horseQuizDay+5-G.day)+' 天）');
     if(n.id==='jie')btns.push(['買樹苗','bp',()=>{closeTalk();buySapling('阿宇');},'sapling']);if(n.id==='jie'&&!(G.mat&&G.mat.wood>0))btns.push(['賣木材（現在沒有木材）','bc',()=>{msg('阿宇：「拿斧頭砍樹就有木材了，\n一個 8G，有多少我收多少！」');}]);if(n.id==='jie'&&G.mat&&G.mat.wood>0){const w=G.mat.wood;btns.push(['賣木材（有 '+w+' 個）','bp',()=>{closeTalk();sellWood();},'wood']);}
@@ -3154,7 +3155,7 @@ function showReward(){
 
 function useTool(){if(G.ph!=='play'||G.act)return;const[fx,fy]=getFacing();if(fx<0||fy<0||fx>=MW||fy>=MH)return;
   const n=npcAtTile(fx,fy);if(n){openTalk(n);return;}{const a=ranchNear();if(a){interactRanch(a);return;}}
-  const t=G.map[fy][fx],c=G.cr[fy][fx],tool=TOOLS[G.tool].id;if(tool==='axe'&&(t===T.TREE||t===T.STUMP)){chopTree(fx,fy);return;}if(buildAt(fx,fy)&&!(BUILDS[buildAt(fx,fy).k].tile&&tool!=='axe')){const bd=buildAt(fx,fy);if(tool==='axe'){openBuildObj(fx,fy);return;}if(BUILDS[bd.k].act&&!BUILDS[bd.k].sit){furnUse(bd,fx,fy);return;}if(BUILDS[bd.k].sit&&(BUILDS[bd.k].home||BUILDS[bd.k].room)){sitNear(bd);return;}if(bd.k==='bench'||BUILDS[bd.k].sit){const ptx=Math.floor(G.px/TILE),pty=Math.floor(G.py/TILE),hit=cellsOf(bd).find(c=>{const f=benchFront(bd,c);return f[0]===ptx&&f[1]===pty;});if(!hit){walkToSeat(bd);return;}sitBench(bd,hit[0],hit[1]);return;}if(SKB[bd.k]&&skUse(bd))return;if(bd.k==='chest'){openStorage(bd);return;}if(bd.k==='qboard'){openRequests();return;}if(bd.k==='chalk'){showBoard();return;}msg('拿著斧頭點'+BUILDS[bd.k].n+'，\n就可以移動、轉向或收回');return;}{const bp=buildAt(fx,fy);if(bp&&PROPS[bp.k]){propTap(bp);return;}if(isPoster(fx,fy)){openPoster();return;}}if(t===T.COURT){openCourt(courtAt(fx,fy));return;}if(t===T.IFURN){const it=ritemAt(fx,fy);if(it)roomAct(it,fx,fy);return;}if(t===T.IW)return;if((t===T.VB||t===T.VDECO)&&vTap(fx,fy))return;if(t===T.STUMP){msg('樹墩還在長新芽，過幾天會長回大樹。\n拿斧頭再砍'+['','一','兩','三'][axeHits()]+'下，可以把樹根挖掉（會拿到樹苗）');return;}if(t===T.SHELF){const L=['《新手農夫手冊》：作物每天都要澆水，下雨天就不用啦。','《台灣小吃大全》：滷肉飯、蚵仔煎、鹹酥雞……越看越餓。','《釣魚入門》：浮標一沉就要馬上收竿！','一本相簿，裡面是剛搬來農場時拍的照片。'];popInfo('書櫃',L[Math.floor(Math.random()*L.length)],'好');return;}if(t===T.BD||t===T.BD2){showOv('oz');return;}if(t===T.SC){openTalk(CLERK);return;}if(t===T.HOTF||t===T.GS){serve('clerk',martKind(fx,fy));return;}if(t===T.FRIDGE){serve('clerk','drink');return;}if(t===T.SEEDC){serve('clerk','farm');return;}if(t===T.CH){openChest();return;}if(t===T.SEA&&tool==='rod'){startFishing(fx,fy);return;}if(t===T.TROUGH){openTrough();return;}if(t===T.TABLE){openAlmanac();return;}if(t===T.WARDROBE){openWardrobe();return;}if(t===T.BENCH){if(tool==='axe')openMapProp('bench',fx,fy);else sitDown(fx);return;}if(t===T.LAMP){if(tool==='axe')openMapProp('lamp',fx,fy);else msg('拿著斧頭點路燈，\n就可以把它收回');return;}if(t===T.SPROUT){openSprout(fx,fy);return;}if(t===T.BIN){openBin();return;}if(t===T.VEND){{const f=pubFront(buildAt(fx,fy)||{x:fx,y:fy});if(Math.floor(G.px/TILE)!==f[0]||Math.floor(G.py/TILE)!==f[1]){msg('要站在販賣機的正面才能買喔！');return;}}openShop('vend');return;}if(t===T.RCNT){serve('rancher','talk');return;}if(t===T.TENT||t===T.FIRE||t===T.CTABLE){campTap(t);return;}if(t===T.STOVE){openKitchen();return;}if(t===T.STALL){openMarket();return;}if(t===T.CHALK){showBoard();return;}if(t===T.QBOARD){openRequests();return;}if(t===T.STALL2){const b=buildAt(fx,fy),st=b&&PUB_ST[b.k];if(st&&vendorHere(st)&&marketOpen()){openStall(st);return;}msg('這是'+(st==='fish'?'海伯':'阿梅')+'的攤位，\n現在沒有開。');return;}if(t===T.SIGN){const b=buildAt(fx,fy),d=b&&b.dir||'down';msg('往'+({up:'上',down:'下',left:'左',right:'右'})[d]+'走，就是'+(PUB_SG[b&&b.k]||'')+(b&&b.k==='sgsea'?'聚落':'')+'。');return;}if(t===T.WELL&&tool!=='water'){msg('井水好清涼。\n拿水桶點它，就能裝水。');return;}
+  const t=G.map[fy][fx],c=G.cr[fy][fx],tool=TOOLS[G.tool].id;if(tool==='axe'&&(t===T.TREE||t===T.STUMP)){chopTree(fx,fy);return;}if(buildAt(fx,fy)&&!(BUILDS[buildAt(fx,fy).k].tile&&tool!=='axe')){const bd=buildAt(fx,fy);if(tool==='axe'){openBuildObj(fx,fy);return;}if(BUILDS[bd.k].act&&!BUILDS[bd.k].sit){furnUse(bd,fx,fy);return;}if(BUILDS[bd.k].sit&&(BUILDS[bd.k].home||BUILDS[bd.k].room)){sitNear(bd);return;}if(bd.k==='bench'||BUILDS[bd.k].sit){const ptx=Math.floor(G.px/TILE),pty=Math.floor(G.py/TILE),hit=cellsOf(bd).find(c=>{const f=benchFront(bd,c);return f[0]===ptx&&f[1]===pty;});if(!hit){walkToSeat(bd);return;}sitBench(bd,hit[0],hit[1]);return;}if(SKB[bd.k]&&skUse(bd))return;if(bd.k==='chest'){openStorage(bd);return;}if(bd.k==='qboard'){openRequests();return;}if(bd.k==='chalk'){showBoard();return;}msg(sayTurn('b_'+bd.k,[...(MAP_SAY[bd.k]||[]),'拿著斧頭點'+BUILDS[bd.k].n+'，\n就可以移動、轉向或收回']));return;}{const bp=buildAt(fx,fy);if(bp&&PROPS[bp.k]){propTap(bp);return;}if(isPoster(fx,fy)){openPoster();return;}}if(t===T.COURT){openCourt(courtAt(fx,fy));return;}if(t===T.IFURN){const it=ritemAt(fx,fy);if(it)roomAct(it,fx,fy);return;}if(t===T.IW)return;if((t===T.VB||t===T.VDECO)&&vTap(fx,fy))return;if(t===T.STUMP){msg('樹墩還在長新芽，過幾天會長回大樹。\n拿斧頭再砍'+['','一','兩','三'][axeHits()]+'下，可以把樹根挖掉（會拿到樹苗）');return;}if(t===T.SHELF){const L=['《新手農夫手冊》：作物每天都要澆水，下雨天就不用啦。','《台灣小吃大全》：滷肉飯、蚵仔煎、鹹酥雞……越看越餓。','《釣魚入門》：浮標一沉就要馬上收竿！','一本相簿，裡面是剛搬來農場時拍的照片。'];popInfo('書櫃',L[Math.floor(Math.random()*L.length)],'好');return;}if(t===T.BD||t===T.BD2){showOv('oz');return;}if(t===T.SC){openTalk(CLERK);return;}if(t===T.HOTF||t===T.GS){serve('clerk',martKind(fx,fy));return;}if(t===T.FRIDGE){serve('clerk','drink');return;}if(t===T.SEEDC){serve('clerk','farm');return;}if(t===T.CH){openChest();return;}if(t===T.SEA&&tool==='rod'){startFishing(fx,fy);return;}if(t===T.TROUGH){openTrough();return;}if(t===T.TABLE){openAlmanac();return;}if(t===T.WARDROBE){openWardrobe();return;}if(t===T.BENCH){if(tool==='axe')openMapProp('bench',fx,fy);else sitDown(fx);return;}if(t===T.LAMP){if(tool==='axe')openMapProp('lamp',fx,fy);else msg('拿著斧頭點路燈，\n就可以把它收回');return;}if(t===T.SPROUT){openSprout(fx,fy);return;}if(t===T.BIN){openBin();return;}if(t===T.VEND){{const f=pubFront(buildAt(fx,fy)||{x:fx,y:fy});if(Math.floor(G.px/TILE)!==f[0]||Math.floor(G.py/TILE)!==f[1]){msg('要站在販賣機的正面才能買喔！');return;}}openShop('vend');return;}if(t===T.RCNT){serve('rancher','talk');return;}if(t===T.TENT||t===T.FIRE||t===T.CTABLE){campTap(t);return;}if(t===T.STOVE){openKitchen();return;}if(t===T.STALL){openMarket();return;}if(t===T.CHALK){showBoard();return;}if(t===T.QBOARD){openRequests();return;}if(t===T.STALL2){const b=buildAt(fx,fy),st=b&&PUB_ST[b.k];if(st&&vendorHere(st)&&marketOpen()){openStall(st);return;}msg('這是'+(st==='fish'?'海伯':'阿梅')+'的攤位，\n現在沒有開。');return;}if(t===T.SIGN){const b=buildAt(fx,fy),d=b&&b.dir||'down';msg('往'+({up:'上',down:'下',left:'左',right:'右'})[d]+'走，就是'+(PUB_SG[b&&b.k]||'')+(b&&b.k==='sgsea'?'聚落':'')+'。');return;}if(t===T.WELL&&tool!=='water'){msg('井水好清涼。\n拿水桶點它，就能裝水。');return;}
   if(tool==='water'&&t===T.SEA){msg('海水太鹹了，不能拿來澆菜！\n去農場的水井裝水吧。');return;}
   if(tool==='water'&&t===T.WELL){if(G.water>=G.maxWater){msg('水桶已裝滿！\n（'+G.maxWater+'/'+G.maxWater+'）');return;}G.water=G.maxWater;playAct('water');sfx('water');msg('水桶裝滿了！\n可以澆灌 '+G.maxWater+' 格作物。');updTB();return;}
   if(G.en<=0){msg('體力耗盡！\n去睡覺恢復體力吧。');return;}
@@ -3556,14 +3557,14 @@ const MAIN_SAVE_KEY='farm-story-save-v3';let SAVE_KEY=MAIN_SAVE_KEY;
 function fixNums(){if(G.products)for(const k in PRODUCT_DATA)if(G.products[k]==null)G.products[k]=0;for(const o of [G.seeds,G.hv,G.products,G.food,G.mat,G.stashB])if(o)for(const k in o){const v=o[k];if(v===null||v===undefined||(typeof v==='number'&&!isFinite(v)))o[k]=0;}if(!isFinite(G.gold))G.gold=0;}
 function saveGame(){fixNums();
   if(!started)return;LAST_SAVE=Date.now();
-  try{localStorage.setItem(SAVE_KEY,JSON.stringify({v:3,mw:MW,mh:MH,map:G.map,cr:G.cr,px:G.lying&&G.sleepPrev?G.sleepPrev[0]:G.px,py:G.lying&&G.sleepPrev?G.sleepPrev[1]:G.py,/* 睡著時人在枕頭上，要記睡前站的地方 */dir:G.dir,tool:G.tool,tbv:2,seeds:G.seeds,hv:G.hv,gold:G.gold,en:G.en,day:G.day,time:G.time,products:G.products,weather:G.weather,water:G.water,quizDay:G.quizDay,hay:G.hay,trough:G.trough,full:G.full,food:G.food,rel:G.rel,relGift:G.relGift,sport:G.sport,fridge:G.fridge,plantW:G.plantW,yuAsk:G.yuAsk,talked:G.talked,gifted:G.gifted,reqs:G.reqs,today:G.today,lastKeHike:G.lastKeHike,sewDay:G.sewDay,lateN:G.lateN,lastHike:G.lastHike,discount:G.discount,rod:G.rod,helper:G.helper,helpDay:G.helpDay,penLv:G.penLv,seen:G.seen,stats:G.stats,ach:G.ach,fishQuizDay:G.fishQuizDay,store:G.store,loot:G.loot||[],mat:G.mat,builds:G.placeMove?[...G.builds,G.placeMove]:G.builds,stumps:G.stumps,removed:G.removed,benchMerged:G.benchMerged,lampMerged:G.lampMerged,potMerged:G.potMerged,homeMig:G.homeMig,vlampMerged:G.vlampMerged,slampMerged:G.slampMerged,homeFurn:G.homeFurn,riSeen:G.riSeen,floors:G.floors||{},road2:G.road2,mv3:G.mv3,mv5:G.mv5,mv4:G.mv4,wellB:G.wellB,aptV3:G.aptV3,roomV4:G.roomV4,suFix:G.suFix,benchUp:G.benchUp,rugs:homeRugs(),rugSeed:G.rugSeed,boardMerged:G.boardMerged,stashB:G.stashB,cleared:G.cleared,fixBench1:G.fixBench1,saplings:G.saplings,planted:G.planted,bbase:G.bbase,look:G.look,owned:G.owned,orders:G.orders,pname:G.pname,tut:G.tut,curSeed:G.curSeed,tdays:G.tdays,lastCampTrip:G.lastCampTrip,fq:G.fq,akDay:G.akDay,akCat:G.akCat,songCat:G.songCat,argueDay:G.argueDay,horseQuizDay:G.horseQuizDay,ranchDay:G.ranchDay,campQuizDay:G.campQuizDay,hatBack:G.hatBack,lastSea:G.lastSea,lastRide:G.lastRide,campMealDay:G.campMealDay,trash:G.trash,binned:G.binned,sk:G.sk,campGuest:G.campGuest,campGuestDay:G.campGuestDay,campStay:G.campStay,campNight:G.campNight,knife:G.knife,tl:G.tl,wish:G.wish,cal:G.cal,story:G.story,arts:G.arts||[],lu:G.lu,luG:G.luG,bigDone:G.bigDone||{},farmId:G.farmId,netEvk:G.netEvk,big:G.big,bigOld:G.bigOld,drops:G.drops,event:G.event,cat:G.cat?{adopted:G.cat.adopted,x:G.cat.x,y:G.cat.y,petDay:G.cat.petDay,fishDay:G.cat.fishDay}:null,
+  try{localStorage.setItem(SAVE_KEY,JSON.stringify({v:3,mw:MW,mh:MH,map:G.map,cr:G.cr,px:G.lying&&G.sleepPrev?G.sleepPrev[0]:G.px,py:G.lying&&G.sleepPrev?G.sleepPrev[1]:G.py,/* 睡著時人在枕頭上，要記睡前站的地方 */dir:G.dir,tool:G.tool,tbv:2,seeds:G.seeds,hv:G.hv,gold:G.gold,en:G.en,day:G.day,time:G.time,products:G.products,weather:G.weather,water:G.water,quizDay:G.quizDay,hay:G.hay,trough:G.trough,full:G.full,food:G.food,rel:G.rel,relGift:G.relGift,sport:G.sport,fridge:G.fridge,plantW:G.plantW,yuAsk:G.yuAsk,talked:G.talked,gifted:G.gifted,reqs:G.reqs,today:G.today,lastKeHike:G.lastKeHike,sewDay:G.sewDay,lateN:G.lateN,lastHike:G.lastHike,discount:G.discount,rod:G.rod,helper:G.helper,helpDay:G.helpDay,penLv:G.penLv,seen:G.seen,stats:G.stats,ach:G.ach,fishQuizDay:G.fishQuizDay,store:G.store,loot:G.loot||[],mat:G.mat,builds:G.placeMove?[...G.builds,G.placeMove]:G.builds,stumps:G.stumps,removed:G.removed,benchMerged:G.benchMerged,lampMerged:G.lampMerged,potMerged:G.potMerged,homeMig:G.homeMig,mem:G.mem||{},vlampMerged:G.vlampMerged,slampMerged:G.slampMerged,homeFurn:G.homeFurn,riSeen:G.riSeen,floors:G.floors||{},road2:G.road2,mv3:G.mv3,mv5:G.mv5,mv4:G.mv4,wellB:G.wellB,aptV3:G.aptV3,roomV4:G.roomV4,suFix:G.suFix,benchUp:G.benchUp,rugs:homeRugs(),rugSeed:G.rugSeed,boardMerged:G.boardMerged,stashB:G.stashB,cleared:G.cleared,fixBench1:G.fixBench1,saplings:G.saplings,planted:G.planted,bbase:G.bbase,look:G.look,owned:G.owned,orders:G.orders,pname:G.pname,tut:G.tut,curSeed:G.curSeed,tdays:G.tdays,lastCampTrip:G.lastCampTrip,fq:G.fq,akDay:G.akDay,akCat:G.akCat,songCat:G.songCat,argueDay:G.argueDay,horseQuizDay:G.horseQuizDay,ranchDay:G.ranchDay,campQuizDay:G.campQuizDay,hatBack:G.hatBack,lastSea:G.lastSea,lastRide:G.lastRide,campMealDay:G.campMealDay,trash:G.trash,binned:G.binned,sk:G.sk,campGuest:G.campGuest,campGuestDay:G.campGuestDay,campStay:G.campStay,campNight:G.campNight,knife:G.knife,tl:G.tl,wish:G.wish,cal:G.cal,story:G.story,arts:G.arts||[],lu:G.lu,luG:G.luG,bigDone:G.bigDone||{},farmId:G.farmId,netEvk:G.netEvk,big:G.big,bigOld:G.bigOld,drops:G.drops,event:G.event,cat:G.cat?{adopted:G.cat.adopted,x:G.cat.x,y:G.cat.y,petDay:G.cat.petDay,fishDay:G.cat.fishDay}:null,
     shop:G.shop,market:{mult:G.market.mult,prev:G.market.prev||null,hot:G.market.hot,stall:G.market.stall,rep:G.market.rep,price:G.market.price||{}},
     animals:G.animals.map(a=>({type:a.type,x:a.x,y:a.y,daysLeft:a.daysLeft,readyProduct:a.readyProduct,love:a.love,fed:a.fed,petDay:a.petDay,bonus:a.bonus,treatDay:a.treatDay,baby:a.baby}))}));hostRec(true);}catch(e){}
 }
 function readSave(){try{const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');return s&&s.v>=3&&(s.mw===MW||s.mw===FARMW||s.mw===60||s.mw===90||s.mw===130)&&s.mh===MH?s:null;}catch(e){return null;}}
 function loadGame(s){
   for(const k of['map','cr','px','py','dir','tool','gold','en','day','time','weather','water','quizDay','hay','trough','full','relGift','sport','fridge','plantW','yuAsk','talked','gifted','reqs','today','lastHike','lastKeHike','sewDay','lateN','discount','rod','helper','helpDay','fishQuizDay','store','mat','builds','stumps','removed','benchMerged','lampMerged','potMerged','cleared','fixBench1','saplings','planted','bbase','look','owned','orders','pname','tut','curSeed','tdays','lastCampTrip','fq','akDay','akCat','songCat','argueDay','horseQuizDay','ranchDay','campQuizDay','hatBack','lastSea','lastRide','campMealDay','trash','campGuest','campGuestDay','campStay','campNight','knife','drops','loot','tl','wish','cal','story',])if(s[k]!==undefined)G[k]=s[k];if(!G.tl)G.tl={};if(!G.wish)G.wish={};G.cal=Object.assign({done:{},att:{},riddle:0,boatWin:0},G.cal||{});if(!G.story)G.story={};applyToolLv();
-  G.benchMerged=!!s.benchMerged;G.lampMerged=!!s.lampMerged;G.potMerged=!!s.potMerged;G.homeMig=!!s.homeMig;G.vlampMerged=!!s.vlampMerged;G.slampMerged=!!s.slampMerged;G.homeFurn=!!s.homeFurn;G.riSeen=s.riSeen||null;G.floors=s.floors||{};G.rugs=s.rugs||null;G.rugSeed=s.rugSeed||null;G.binned=Array.isArray(s.binned)?s.binned:[];G.sk=skNorm(s.sk,s);G.shop=shopNorm(s.shop);for(const k of MYD)delete ICU[k];G.mv3=!!s.mv3;G.mv4=!!s.mv4;G.mv5=!!s.mv5;G.wellB=!!s.wellB;G.aptV3=!!s.aptV3;G.roomV4=!!s.roomV4;G.loot=s.loot||[];G.suFix=!!s.suFix;G.benchUp=!!s.benchUp;G.boardMerged=!!s.boardMerged;G.stashB=s.stashB||{};G.fixBench1=!!s.fixBench1;if(!s.builds)G.builds=[];
+  G.benchMerged=!!s.benchMerged;G.lampMerged=!!s.lampMerged;G.potMerged=!!s.potMerged;G.homeMig=!!s.homeMig;G.vlampMerged=!!s.vlampMerged;G.slampMerged=!!s.slampMerged;G.homeFurn=!!s.homeFurn;G.riSeen=s.riSeen||null;G.floors=s.floors||{};G.rugs=s.rugs||null;G.rugSeed=s.rugSeed||null;G.binned=Array.isArray(s.binned)?s.binned:[];G.sk=skNorm(s.sk,s);G.mem=memNorm(s.mem);G.shop=shopNorm(s.shop);for(const k of MYD)delete ICU[k];G.mv3=!!s.mv3;G.mv4=!!s.mv4;G.mv5=!!s.mv5;G.wellB=!!s.wellB;G.aptV3=!!s.aptV3;G.roomV4=!!s.roomV4;G.loot=s.loot||[];G.suFix=!!s.suFix;G.benchUp=!!s.benchUp;G.boardMerged=!!s.boardMerged;G.stashB=s.stashB||{};G.fixBench1=!!s.fixBench1;if(!s.builds)G.builds=[];
   if(G.cr)for(const r of G.cr)while(r.length<MW)r.push(null);
   {const fresh=buildMap(),F=[T.D,T.TI,T.WA],RC=new Set(road2Cells().map(([a,b])=>a+','+b));if(!s.road2){for(const k of RC){const[a,b]=k.split(',').map(Number);if(!(G.cr[b]&&G.cr[b][a]))delete G.floors[k];}}G.road2=true;for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){if(RC.has(x+','+y)&&s.map[y]&&(s.map[y][x]===T.TI||s.map[y][x]===T.WA||(G.cr[y]&&G.cr[y][x])))fresh[y][x]=s.map[y][x];if((F.includes(fresh[y][x])||(G.floors&&G.floors[x+','+y]==='dirt'))&&s.map[y]&&F.includes(s.map[y][x]))fresh[y][x]=s.map[y][x];if(!F.includes(fresh[y][x])&&G.cr[y])G.cr[y][x]=null;}G.map=fresh;applyWorld();}
   Object.assign(G.seeds,s.seeds);Object.assign(G.hv,s.hv);Object.assign(G.products,s.products);
@@ -3609,7 +3610,7 @@ function shopMood(r){return r<.95?['比行情便宜，人氣升得比較快','dn
 const SHOP_SAY={clerk:['我可以拿去店裡賣嗎？開玩笑的～','同行來捧場一下！','這個價錢，我店裡不敢標啦'],guide:['這個帶上山剛剛好！','走山路就要吃這個','等我下山再考慮好了'],yu:['哇！我要拍照傳給大家！','好耶，買到了～','嗚…卡包買太多，沒錢了'],fruit:['唉唷，種得比我好耶！','捧場一下，生意興隆～','我自己也賣菜，這價錢我知道喔'],fish:['讚啦！這個我最愛！','給我包起來，免找！','少年仔，算太貴囉'],rancher:['牛聞到都會流口水。','嗯，不錯，買了。','再看看吧。'],camper:['今晚的營火有主角了！','晚上配星星吃～','我還是去湖邊撿吧'],jie:['哎唷，不錯喔！','來一個，謝謝老闆！','我再聽一首歌考慮一下'],lin:['乖孩子，奶奶就愛這個！','看起來很新鮮呢','奶奶那個年代，一半就買得到囉'],fang:['我的甜點靈感來了！','買回去做點心～','這樣成本太高了啦'],kai:['看到這個我就醒了！','師傅說要多捧場～','我錢都拿去買鬧鐘了…'],mickey:['好球！我全包了！','補充能量，謝啦！','出界！這價錢出界！'],song:['一眼就看上了。','看起來很清爽，買一個','我視力很好，標價沒看錯吧？'],ak:['……不要誤會，剛好路過而已。','嗯，拿一個。','……哼，不買。'],chen:['騎三十公里來買都值得！','騎車前補一下～','先騎一圈再說'],mei:['游完泳就想吃這個！','買了，等等去游泳～','這價錢像踩不到底的池子'],ted:['今天的營養就靠它！','練完再吃一個！','這重量…我舉不起來'],sony:['Girl～這個太可以了！','有質感，買！','Girl～這價錢不行喔'],su:['我開心到想唱歌！','好呀，帶一個走～','你這樣標，部落的人會笑喔'],le:['教練說可以多吃一點！','謝謝，我要一個！','我回去數一下零錢…'],lu:['安捏唷！寫論文就靠這個了！','電量加 10%，買！','研究生的錢包也沒電了'],ke:['小孩一定搶著吃！','帶一個回家給小孩～','我自己回家做好了！']};
 function shopSay(id,i){const L=SHOP_SAY[id];return L&&Math.random()<.7?L[i]:[['就是這個！我最喜歡了！','終於被我找到了！'],['謝謝老闆！','下次還要來買！','看起來好新鮮！'],['有點貴耶……','下次再買好了']][i][Math.floor(Math.random()*2)];}
 function shopLog(id,k,q,g,t){const S=shopG();S.log.unshift({i:id,k,q,g,s:t||'',t:Math.floor(G.time)});if(S.log.length>30)S.log.length=30;}
-function shopSold(c,g){const S=shopG(),id=shopWho(c),k=c.item;S.g+=g;S.q+=c.qty;shopLog(id,k,c.qty,g,c.buySay);const r=S.reg[id]||(S.reg[id]={n:0,g:0});r.n++;r.g+=g;
+function shopSold(c,g){const S=shopG(),id=shopWho(c),k=c.item;S.g+=g;S.q+=c.qty;shopLog(id,k,c.qty,g,c.buySay);memAdd(id,'shop',k,ITEM[k]&&ITEM[k].n);const r=S.reg[id]||(S.reg[id]={n:0,g:0});r.n++;r.g+=g;
   if(shopTaste(id,k)===2){const L=S.like[k]||(S.like[k]=[]);if(!L.includes(id)){L.push(id);logMsg('發現'+SHORT[id]+'喜歡'+ITEM[k].n+'！');}if(r.d!==G.day){r.d=G.day;addRel(id,1);}}}
 // ---- 村子裡的人特地走過來買（朋友那邊的村民由房主控制，所以只有房主會叫人） ----
 function shopTrip(n){return n.trip==='toshop'||n.trip==='atshop';}
@@ -3820,7 +3821,7 @@ function openWishes(pg){
 }
 // k 不給就把背包裡有的全部交出去
 function giveWish(w,k){if(G.wish.d[w.id])return;const p=G.wish.p[w.id]||(G.wish.p[w.id]={});let any=0;for(const kk of k?[k]:Object.keys(w.need)){const n=Math.min(have(kk)||0,w.need[kk]-(p[kk]||0));if(n<=0)continue;addHave(kk,-n);p[kk]=(p[kk]||0)+n;any=1;}if(!any)return;sfx('click');
-  if(Object.entries(w.need).every(([kk,q])=>(p[kk]||0)>=q)){G.wish.d[w.id]=G.day;G.gold+=w.gold;G.today.earn+=w.gold;G.stats.earned+=w.gold;addRel(w.npc,20);sfx('coin');
+  if(Object.entries(w.need).every(([kk,q])=>(p[kk]||0)>=q)){G.wish.d[w.id]=G.day;G.gold+=w.gold;G.today.earn+=w.gold;G.stats.earned+=w.gold;addRel(w.npc,20);memAdd(w.npc,'wish',w.id,w.n);sfx('coin');
     if(wishDone()===WISHES.length&&!G.wish.fin){G.wish.fin=G.day;updHUD();updTB();saveGame();closeOm();setTimeout(festAnnounce,300);return;}
     msg(SHORT[w.npc]+'：「'+w.n+'」實現了！謝謝你～\n獲得 '+w.gold+'G，好感上升（'+wishDone()+' / '+WISHES.length+'）');}
   updHUD();updTB();saveGame();openWishes(w.id);}
@@ -4084,7 +4085,7 @@ function schedFest(){const c=SND.ctx,spb=60/132/2;if(SND.next<c.currentTime)SND.
     if(m){note(mtof(m),spb*1.6,'square',.02,tt,'mus');note(mtof(m+12),spb*1.2,'sine',.015,tt,'mus');}
     if(s%4===0)noiseHit(.12,.09,180,'lowpass',d);else if(s%4===2)noiseHit(.06,.04,3000,'highpass',d);
     SND.fstep=st+1;SND.next+=spb;}}
-function reqPay(r){addHave(r.item,-r.qty);G.gold+=r.reward;G.today.earn+=r.reward;G.today.reqs++;G.stats.reqs++;G.stats.earned+=r.reward;addRel(r.npc,10);sfx('coin');updHUD();updTB();msg(SHORT[r.npc]+'：太感謝了！\n獲得 '+r.reward+'G，好感上升');saveGame();}
+function reqPay(r){addHave(r.item,-r.qty);G.gold+=r.reward;G.today.earn+=r.reward;G.today.reqs++;G.stats.reqs++;G.stats.earned+=r.reward;addRel(r.npc,10);memAdd(r.npc,'req',r.item);sfx('coin');updHUD();updTB();msg(SHORT[r.npc]+'：太感謝了！\n獲得 '+r.reward+'G，好感上升');saveGame();}
 // 委託公布欄：軟木板上一張一張釘著的委託單
 const REQ_SAY={yu:'想做點心，可以幫我找這個嗎？',guide:'登山要帶的，麻煩你了！',fruit:'店裡缺貨了，拜託拜託！',fish:'晚餐想用這個，交給你啦。',clerk:'店裡要進貨，幫個忙吧！'};
 // 大頭貼：每個人頭的位置不一樣，各自對準，整顆頭（帽子到下巴）都要在框裡
@@ -4158,6 +4159,96 @@ function lineFor(n){const tiers=LINES[n.id];if(!tiers)return'';const h=hearts(n.
     const q=c.filter(k=>S[k]&&!B.sit.includes(k));if(q.length&&(!B.on||Math.random()<.45)){const k=q[Math.floor(Math.random()*q.length)];B.on=1;B.sit.push(k);return B.last=S[k];}}
   B.on=1;return B.last=takeBag(B,'bag',pool);}
 const LNB={};
+// ===== 村民會記得你：送過的東西、幫過的忙、一起做過的事，隔天之後聊天會提到 =====
+// {x} 東西的名字、{u} 後來怎麼了、{d} 幾天沒見。順序：很喜歡的禮物、一般禮物、完成委託、好久不見
+const MEM_SAY={
+ mickey:['你上次給的{x}，\n我{u}！\n隔天殺球特別有力！','上次的{x}謝啦，我{u}。\n教練給你記一個嘉獎！','上次多虧你送{x}來，\n不然我只能用喊的湊數了。','{d} 天沒看到你了耶！\n我還以為你去搶演唱會的票。'],
+ song:['你送的{x}，我{u}！\n你怎麼知道我最愛這個？','上次的{x}，我{u}，\n謝謝你還想到我～','上次的{x}幫了大忙，\n有你真好！','{d} 天沒看到你了，\n我有點擔心耶。都還好嗎？'],
+ ak:['上次的{x}，我{u}。\n……還不錯啦。\n不是，是很好。','那個{x}，我{u}。\n……謝了。我只說一次。','上次的{x}，你送得滿快的。\n……我有記著。','{d} 天。\n……沒有，我只是剛好有在數。'],
+ chen:['上次的{x}，我{u}！\n那天我騎得超快，跟你說！','{x}我{u}，還可以啦。\n……下次還要。','上次你送來的{x}剛剛好，\n比我騎車還快。','你 {d} 天沒來了耶。\n……我又沒有在等。'],
+ mei:['上次的{x}，我{u}。\n你很會挑，教練給你滿分。','謝謝你上次的{x}，\n我{u}。\n有禮貌的人我都記得。','上次的{x}真的幫了我一把，\n下次教你游泳不收錢。','{d} 天沒見了，\n有沒有好好運動？\n不准說沒有。'],
+ clerk:['上次的{x}，我{u}！\n本來想拿去賣的，捨不得。','你上次送的{x}，我{u}。\n這筆我記在人情帳上了！','上次的{x}來得真是時候，\n差點就要跟客人說抱歉了。','{d} 天沒看到你，\n我還以為你跑去巨鯨超商了！'],
+ guide:['上次的{x}，我{u}。\n爬山的時候想到都會笑。','謝謝你上次的{x}，\n我{u}。\n山上山下都有人照顧，真好。','上次你送來的{x}，\n讓整隊的人都平安又開心。','{d} 天不見了！\n還好你沒迷路，\n我差點要出發去找你。'],
+ yu:['你送的{x}，我{u}～\n還拍照傳給大家看了！','上次的{x}，我{u}！\n收到禮物一整天都好開心～','上次的{x}謝謝你！\n我本來煩惱好久喔。','{d} 天沒看到你了！\n我好多話想跟你說喔～'],
+ fruit:['你上次給的{x}，我{u}。\n哎呀，真的有夠好！','上次的{x}，我{u}。\n改天拿水果跟你換！','上次你幫忙送{x}來，\n阿梅都記在心裡喔。','{d} 天沒看到你來市集，\n我還幫你留了幾顆漂亮的水果呢。'],
+ fish:['上次的{x}，我{u}！\n阿凱想分，我說門都沒有。','少年仔，上次的{x}，我{u}。\n你有心了。','上次的{x}送得很準時，\n比我那個徒弟可靠。','{d} 天沒看到人，\n海都換好幾次潮水了。'],
+ rancher:['上次的{x}，我{u}。\n你跟牛一樣，都很有心。','上次的{x}，我{u}，\n謝謝你。','上次的{x}幫了牧場大忙，\n牛也跟你說謝謝。','{d} 天沒看到你了。\n牛記得你，我也記得。'],
+ camper:['上次的{x}，我{u}！\n那天晚上的星星特別亮。','你給的{x}，我{u}。\n野外生活有朋友真好！','上次你送來的{x}，\n讓我又可以多露營好幾天！','{d} 天沒見啦！\n營火旁邊的位子，\n我一直幫你留著喔。'],
+ jie:['哎唷！你上次給的{x}，\n我{u}！不錯喔！','上次的{x}，我{u}。\n你真的很夠意思耶！','上次的{x}謝謝你，\n下次換我幫你！\n真的，下次一定！','{d} 天沒看到你了！\n這歌名我知道，〈好久不見〉。\n……啊，那是陳奕迅的。'],
+ lin:['你上次拿來的{x}，\n奶奶{u}。\n乖孩子，怎麼這麼貼心。','上次的{x}，奶奶{u}。\n下次人來就好，不用帶東西。','上次多虧你送{x}來，\n奶奶走路慢，省了好多力氣。','{d} 天沒看到你囉。\n有沒有好好吃飯？\n奶奶會擔心。'],
+ fang:['上次的{x}，我{u}！\n開心到多烤了一個蛋糕！','謝謝你上次的{x}～\n我{u}，\n下次做甜點分你！','上次的{x}謝謝你！\n沒有你我就開天窗了～','{d} 天沒看到你了……\n幫你留的蛋糕，\n被小丁吃掉了啦！'],
+ kai:['上次的{x}，我{u}！\n出海都更有精神了！','上次的{x}謝啦，我{u}。\n師傅還問是誰送的。','上次你幫忙送{x}，\n害我難得被師傅稱讚動作快！','{d} 天沒看到你耶！\n這幾天我居然都沒睡過頭，\n你錯過了！'],
+ ted:['上次的{x}，我{u}！\nSo good！你太懂我了！','上次的{x}，我{u}。\nThank you so much！','上次的{x} really 幫了大忙，\nYou are the best！','Long time no see！\n{d} 天了耶，I miss you！'],
+ sony:['Girl～上次的{x}，\n我{u}！\n你的眼光真的可以！','上次的{x}，我{u}。\n很有質感，我喜歡～','Girl～上次的{x}謝謝你，\n你就是我的救星！','Girl～{d} 天沒見！\n我很想你耶！\n這次是真的有很多天！'],
+ su:['上次的{x}，我{u}！\n開心到多練了三組！','上次的{x}，我{u}！\n改天唱一首歌謝謝你！','上次的{x}太及時了！\n要不要辦派對慶祝一下？','{d} 天沒看到你了！\n派對少了你，\n都不夠熱鬧啦！'],
+ le:['……上次的{x}，我{u}。\n謝謝。我很喜歡。','上次的{x}，我{u}。\n……你不用每次都帶東西來。','上次的{x}，謝謝。\n……我有寫進備忘錄。','……{d} 天。\n沒事，你來了就好。'],
+ lu:['上次的{x}，我{u}！\n吃之前有先畫下來啦，\n哈哈笑死。','上次的{x}，我{u}。\n比論文有進度多了！','上次的{x}謝謝你！\n我本來都忘記這件事了，\n哈哈笑死。','安捏唷，{d} 天沒見了！\n我的論文？\n……也 {d} 天沒見了。'],
+ ke:['上次的{x}，我{u}！\n電力直接充到 100%！','上次的{x}，我{u}！\n小孩也說要謝謝你～','上次你送來的{x}，\n讓我準時下班回家了！','{d} 天沒看到你了！\n是不是也沒電了？\n來，我幫你充一點！']};
+const MEM_GEN={bday:['生日那天收到你的{x}，\n我到現在還很開心。\n謝謝你記得！'],
+ wish:['「{x}」真的實現了，\n我每天都會去看一眼。\n謝謝你！'],
+ hike:['上次一起爬山，\n山頂的風我還記得！\n下次再一起去吧。','上次爬山採的野香菇，\n煮成湯超級香！'],sea:['上次一起出海，\n你站在船頭的樣子，\n有幾分討海人的味道。','上次出海抓的魚，\n市集的人都說新鮮。'],ride:['上次一起騎馬，\n馬到現在還會往你家的方向看。','上次騎馬你坐得很穩，\n牠很喜歡你。'],camp:['上次一起露營，\n那個營火我想起來就覺得暖。','上次露營的烤地瓜，\n我自己烤就沒那麼香了！'],
+ sport:['上次那場{x}我還記得，\n什麼時候再來一場？','上次打{x}，你有進步喔！\n下次我要更認真了。'],
+ shop:['上次在你店裡買的{x}，\n我{u}。\n下次還會去逛！','你店裡的{x}真的不錯，\n我跟好多人說了！'],
+ water:['家裡的盆栽長出新葉子了，\n是你幫忙澆的水吧？謝謝！'],
+ many:['你每次都送我{x}，\n是不是偷偷記下來了？\n我好感動。'],
+ first:['我還記得，\n你第一次送我的東西是{x}。\n時間過得好快喔。'],
+ love:['聽{w}說，你送了{x}。\n{w}高興了一整天！'],req:['聽{w}說，你幫忙送了{x}，\n大家都說你很可靠。'],gwish:['{w}一直跟我說，\n「{x}」是你幫忙實現的！']};
+// 誰會跟誰講自己的事
+const MEM_BUD={mickey:['song','chen'],song:['mickey','chen'],ak:['lu','jie'],chen:['song','mickey'],mei:['fang','yu'],clerk:['jie','lu'],guide:['ke','camper'],yu:['fang','lu','mei'],fruit:['fish','lin'],fish:['kai','fruit'],rancher:['camper','guide'],camper:['guide','lu'],jie:['clerk','lin','ak'],lin:['jie','fang'],fang:['yu','su'],kai:['fish','clerk'],ted:['sony','le'],sony:['ted','su'],su:['sony','fang'],le:['ted','lu'],lu:['yu','ak','le'],ke:['guide','jie']};
+const MEM_PRI={bday:0,wish:1,hike:2,sea:2,ride:2,camp:2,love:3,req:4,gift:5,sport:6,shop:7,water:8},MEM_RAW='strawberry watermelon grape guava tomato'.split(' ');
+function memG(id){const M=G.mem||(G.mem={});return M[id]||(M[id]={e:[],lk:[],f:null,r:0});}
+function memNorm(m){const o={};if(m&&typeof m==='object')for(const id in m){const v=m[id];if(v&&SHORT[id]&&Array.isArray(v.e))o[id]={e:v.e.filter(e=>e&&(MEM_PRI[e.t]!==undefined)).slice(-8),lk:Array.isArray(v.lk)?v.lk:[],f:v.f||null,r:+v.r||0};}return o;}
+function itemN(k){return k==='wood'?'木材':(CROPS[k]||PRODUCT_DATA[k]||FOOD[k]||{}).n||'';}
+function memUse(k){const F=FOOD[k];return F?(F.drink?'一口氣就喝光了':'當天就吃光了'):k==='milk'?'一口氣就喝光了':MEM_RAW.includes(k)?'洗一洗就吃光了':['wood','wool','truffle','wheat','rice'].includes(k)?'好好收著，\n捨不得隨便用':'拿去煮了一頓好吃的';}
+// 記下一件事；同一件事再做一次就更新日期和次數
+function memAdd(id,t,k,n){if(!SHORT[id])return;const m=memG(id),i=m.e.findIndex(e=>e.t===t&&e.k===k),o=i>=0?m.e.splice(i,1)[0]:null;m.e.push({t,k:k||'',n:n||itemN(k),d:G.day,c:(o?o.c:0)+1,m:o&&o.m?1:0});if(m.e.length>8)m.e.shift();}
+function memGift(id,k,nm,love,bd){const m=memG(id);if(!m.f)m.f={n:nm,d:G.day};const q=loveKey(k);if(love&&!m.lk.includes(q))m.lk.push(q);memAdd(id,bd?'bday':love?'love':'gift',k,nm);}
+const memPickOf=(L,seed)=>L[Math.abs(seed)%L.length];
+// 今天第一次聊天時想到的一件事；沒有就回傳 null
+function memLine(id,last){const S=MEM_SAY[id];if(!S)return null;const m=memG(id),D=G.day,fill=(t,e,w)=>t.replace(/\{x\}/g,e&&e.n||'').replace(/\{u\}/g,e?memUse(e.k):'').replace(/\{d\}/g,D-last).replace(/\{w\}/g,w?SHORT[w]:'');
+  if(last&&D-last>=4&&(G.rel[id]||0)>=15&&!(id==='su'&&season()===1))return{t:fill(S[3]),m:2};
+  const F=m.e.filter(e=>!e.s&&e.d<D&&D-e.d<=14).sort((a,b)=>MEM_PRI[a.t]-MEM_PRI[b.t]||b.d-a.d);
+  const e=F[0];if(e){const many=e.t==='love'&&e.c>=3&&!e.m;return{t:fill(many?MEM_GEN.many[0]:e.t==='love'?S[0]:e.t==='gift'?S[1]:e.t==='req'?S[2]:memPickOf(MEM_GEN[e.t],e.d+e.c),e),m:1,ok:()=>{e.s=1;if(many)e.m=1;}};}
+  if(Math.random()<.5)for(const w of MEM_BUD[id]||[]){const q=((G.mem[w]||{}).e||[]).slice().reverse().find(v=>['love','req','wish'].includes(v.t)&&v.d<D&&D-v.d<=5&&!v.g);if(q)return{t:fill(MEM_GEN[q.t==='wish'?'gwish':q.t][0],q,w),m:1,ok:()=>{q.g=1;}};}
+  if(m.f&&D-m.f.d>=12&&D-m.r>=12&&hearts(id)>=2&&Math.random()<.5)return{t:fill(MEM_GEN.first[0],m.f),m:1,ok:()=>{m.r=D;}};
+  return null;}
+// ---- 圖鑑的「村民」：認識的人、喜歡什麼、記得哪些事 ----
+const MEM_LOG={love:'收到{x}，非常喜歡',gift:'收到你送的{x}',bday:'生日收到你送的{x}',req:'你幫忙送來{x}',wish:'你實現了「{x}」',hike:'跟你一起去爬山',sea:'跟你一起出海',ride:'跟你一起騎馬',camp:'跟你一起去露營',sport:'跟你打{x}',shop:'在你店裡買了{x}',water:'你幫忙澆了家裡的盆栽'};
+let MEMK=null;
+function memDate(d){const Y=SEASON_LEN*4,y=Math.floor((G.day-1)/Y)-Math.floor((d-1)/Y);return(y?y===1?'去年':y+' 年前':'')+SEASONS[Math.floor((d-1)/SEASON_LEN)%4]+' '+((d-1)%SEASON_LEN+1)+' 日';}
+// 還沒認識的人：只看得到輪廓
+function memShade(id){const c=porFace(id,0),i=POR_ID.indexOf(id),dr=()=>{const N=c.width,q=document.createElement('canvas');q.width=q.height=N;const y=q.getContext('2d');y.imageSmoothingEnabled=false;porPaint(y,i,0,-POR_X[i],POR_Y[id]??5,1);y.globalCompositeOperation='source-in';y.fillStyle='#8a7a5c';y.fillRect(0,0,N,N);const x=c.getContext('2d');x.fillStyle='#d8c8a0';x.fillRect(0,0,N,N);x.drawImage(q,0,0);};if(POR.complete&&POR.naturalWidth)dr();else POR.addEventListener('load',dr,{once:true});return c;}
+function almPeople(pn){const met=i=>!!(G.talked[i]||(G.rel[i]||0)>0),ids=POR_ID.filter(i=>SHORT[i]),known=ids.filter(met);if(!ids.includes(MEMK))MEMK=known[0]||ids[0];const id=MEMK,ok=met(id),M=(G.mem||{})[id]||{e:[],lk:[]},card=el('div','gft mmc');
+  const fc=ok?porFace(id,0):memShade(id);card.appendChild(fc);const t=el('div');t.appendChild(el('div','aln',ok?SHORT[id]:'還不認識'));if(ok){t.appendChild(el('div','gfh',heartRow(hearts(id))));const b=BDAY[id],g=G.day-(G.talked[id]||G.day);t.appendChild(el('div',null,(b?'生日 '+SEASONS[b[0]]+' '+b[1]+' 日　':'')+(!G.talked[id]?'':g<=0?'今天聊過天':g===1?'昨天聊過天':g+' 天沒聊天了')));}else t.appendChild(el('div',null,'在村子裡遇到的時候，\n去打聲招呼吧'));card.appendChild(t);pn.appendChild(card);
+  const box=el('div','mmb');if(ok){const lk=(M.lk||[]).filter(k=>itemN(k)||FOOD[k]);if(lk.length){box.appendChild(el('div','mmt','喜歡的東西'));const r=el('div','mmi');for(const k of lk.slice(-8)){const i=pgImg(k);i.alt=itemN(k);i.title=itemN(k);r.appendChild(i);}box.appendChild(r);}
+    box.appendChild(el('div','mmt',SHORT[id]+'記得的事'));const L=M.e.slice().reverse().slice(0,5);if(!L.length)box.appendChild(el('div','mmn','還沒有。送禮物、幫忙委託、一起出去玩，\n都會被記下來喔'));for(const e of L){const r=el('div','mml');r.appendChild(el('span',null,memDate(e.d)));r.appendChild(el('b',null,(MEM_LOG[e.t]||'').replace('{x}',e.n)+(e.c>1?'（'+e.c+' 次）':'')));box.appendChild(r);}}
+  pn.appendChild(box);
+  const g=el('div','alg mmg');for(const i of ids){const k=met(i),b=pgBtn('','ali'+(i===id?' act':'')+(k?'':' unk'),()=>{sfx('click');MEMK=i;openAlmanac('ppl',1);});b.setAttribute('aria-label',k?SHORT[i]:'還不認識');b.dataset.k=i;b.appendChild(k?porFace(i,0):memShade(i));b.appendChild(el('span',null,k?SHORT[i]:'？'));g.appendChild(b);}pn.appendChild(g);return g;}
+
+// ===== 小東西的第二句話：同一樣東西多點幾次，會輪流說不同的話 =====
+const MORE_SAY={
+ 'lin|全家福':['照片後面寫著：\n「過年大家都有回來。」'],'lin|茶几':['茶杯總是擺兩個。\n奶奶說：「說不定有人會來。」'],'lin|毛線籃':['圍巾又長了一點，\n顏色好像是你喜歡的那種。'],'lin|壁爐':['壁爐上放著一排橘子，\n烤過會更甜。'],'lin|被子':['被子上有太陽的味道，\n早上一定拿出去曬過。'],
+ 'girls|點心桌':['蛋糕少了一角，\n旁邊有一根黃色的髮圈。\n……兇手很明顯了。'],'apt|音響':['點歌單貼在旁邊：\n小鐘 32 首、阿辰 1 首。'],'apt|櫃子':['桌遊盒子裡少了一顆骰子，\n換成一顆栗子。'],'apt|合照':['仔細看，\n阿辰偷偷在小宋頭上比了兔耳朵。'],'apt|餐桌':['桌腳墊著一本對折的講義，\n終於不會搖了。'],'apt|矮桌':['遙控器旁邊壓著紙條：\n「輪到饅頭洗碗」。\n下面寫著：「我知道。」'],'apt|鞋櫃':['最上層有一雙全新的登山鞋，\n標籤還沒剪。'],'apt|球拍袋':['裡面掉出一顆羽球，\n羽毛只剩三根。'],
+ 'fang|小朵的床':['床頭貼著一張清單：\n「想吃的甜點 58 種」，\n已經劃掉 41 種。'],'fang|書桌':['食譜最後一頁寫著：\n「失敗沒關係，失敗的也好吃。」'],'fang|甜點櫃':['最下層藏了一塊巧克力，\n上面寫著「緊急時使用」。'],
+ 'yu|小丁的床':['枕頭下露出一角卡包，\n還沒拆。'],'yu|夕陽照片':['最新的一張裡，\n遠遠的地方有你的農場。'],'yu|應援牆':['倒數的數字被改成\n「還有好多天，但是我很期待」。'],'yu|大喇叭':['喇叭上放著一瓶水和一條毛巾，\n剛練完舞的樣子。'],
+ 'mei|小美的床':['床邊的鬧鐘設在五點半。\n游泳教練的一天很早開始。'],'mei|獎牌牆':['最旁邊掛的不是獎牌，\n是小朋友畫的「第一名老師」。'],'mei|泳圈':['旁邊有一排小小的蛙鏡，\n每一副都貼著學生的名字。'],'mei|衝浪板':['板子上簽了一個名字：阿凱。\n「借我一次就好！」'],'mei|貝殼架':['中間空了一格，貼著：\n「留給最漂亮的那一個」。'],
+ 'mickey|小鐘的床':['床邊有一雙指甲油顏色的球襪，\n一隻寫左，一隻寫右。'],'mickey|KPOP 海報':['海報角落有簽名！\n……仔細看是小鐘自己簽的。'],'mickey|排球':['最新的簽名寫著：\n「下次換我贏——阿樂」。'],'mickey|戰術板':['今天的戰術只有四個字：\n「看到就打」。'],'mickey|球架':['最下層有一顆扁掉的球，\n貼著「功臣，不准丟」。'],
+ 'song|小宋的床':['枕頭邊有一張便條：\n「明天記得幫阿辰的盆栽澆水」。'],'song|視力檢查表':['最下面一排被改成：\n「看得到這行的人要多休息」。'],'song|潛水面鏡':['旁邊貼著一張小卡：\n「阿凱借走一副，還沒還」。'],'song|和室矮桌':['糰子剩下兩顆，\n一顆粉紅、一顆綠色。'],
+ 'ak|饅頭的床':['棉被的邊角摺得比尺還直。\n旁邊卻有一隻小小的栗子娃娃。'],'ak|台灣地圖':['地圖背面有小路畫的塗鴉：\n兩個小人，四隻起水泡的腳。'],'ak|羽球拍':['「等阿宇」後面\n又多寫了三個字：「還在等」。'],'ak|救生圈':['救生圈上有一行小字：\n「先顧好自己，才能救人」。'],'ak|咖啡吧檯':['兩個馬克杯，\n其中一個從來沒用過的樣子。'],
+ 'chen|阿辰的床':['枕頭找到了，\n在公路車的後輪旁邊。'],'chen|公路車':['車子的名字寫在車架上：\n「小紅，別人不准叫」。'],'chen|奶茶杯':['變成四個杯子了。\n看來「等一下」還沒到。'],'chen|工具牆':['少了一支扳手，\n輪廓裡面寫著「阿宇借的」。'],'chen|修車架':['轉一下輪子，\n喀啦喀啦地轉了好久才停。'],
+ 'lot|旅行照片':['有一張是路易斯湖，\n背面寫著：「有一天要帶大家來」。'],'lot|茶几':['護照下面壓著一本存錢筒說明書，\n看起來還沒開始看。'],'lot|鞋櫃':['小許的鞋子按照顏色排，\n阿翔的鞋子按照「剛剛脫的」排。'],'ted|阿翔的床':['床頭貼著：\n「Early bird catches the worm」。\n鬧鐘設在十點。'],'ted|行李箱':['最新的貼紙是手寫的，\n上面寫著這個村子的名字。'],'ted|啞鈴':['你試著抬了一下。\n……今天先這樣就好。'],'ted|排球':['球上寫著：「阿樂的發球，\n接到 3 次！」'],'ted|世界地圖':['這個村子也插了一根大頭針，\n而且是最大的一根。'],'ted|書牆':['有一本夾著小紙條：\n「小許推薦，還沒看」。'],
+ 'sony|小許的床':['床頭放著一瓶香氛，\n聞起來很貴。'],'sony|衣架':['唯一一件亮色的衣服\n掛在最裡面，標籤寫著「舞台用」。'],'sony|大書桌':['抽屜裡其實塞得滿滿的。\n這是小許的祕密。'],'sony|落地燈':['燈罩上夾著一張照片，\n是高中時候的小許跟阿翔。'],'su|小蘇的床':['床邊放著一張部落祭典的照片，\n大家手牽手圍成一大圈。'],'su|麥克風':['「測試、測試。」\n……你還是忍不住說了。'],'su|獎盃':['獎盃裡面放著兩顆糖果，\n大概是慶祝用的。'],'su|啞鈴':['你用兩隻手才推得動一點點。'],
+ 'le|阿樂的床':['被子旁邊有一本筆記：\n「晚上想到的點子，先寫下來」。'],'le|電腦桌':['螢幕上的小遊戲裡，\n有一個戴草帽的小人在種田。'],'le|獎盃':['獎盃底下壓著全家人的簽名，\n最小的那個歪歪的。'],'le|排球':['球放在伸手就拿得到的地方。'],'le|排球網':['照片裡的阿樂笑得很小，\n可是有在笑。'],
+ 'lu|小路的床':['素描本翻開的那一頁，\n畫的是今天早上的窗外。'],'lu|電腦桌':['論文多了一行！\n……是「待補」。'],'lu|環島地圖':['終點旁邊寫著：\n「下次還要走，但是要買好鞋子」。'],'lu|畫架':['畫裡多了一個小小的人，\n站在田中間，好像是你。'],'lu|露營背包':['側袋裡有兩包餅乾、\n一盒顏料，沒有論文。'],'lu|手工藝籃':['籃子底下有一張營燈的設計圖，\n改了七次。'],
+ 'jie|工作台':['量尺旁邊用鉛筆寫著：\n「下次一定」要做的清單，好長。'],'jie|演唱會海報':['海報邊邊夾著一張票根，\n被護貝得很仔細。'],'jie|木材架':['每一根木頭都標了日期，\n最舊的那根寫著「捨不得用」。'],'jie|籃球':['球上用奇異筆寫著：\n「罐罐負責顧包包」。'],'jie|羽球拍袋':['拉鍊還是全新的。\n饅頭看到應該會很傷心。'],'jie|鋸木架':['木屑堆成一座小山，\n上面插了一根牙籤當旗子。'],'jie|上鎖的箱子':['搖一搖，有很輕的聲音。\n鎖上刻著一個小小的「J」。'],
+ 'clerk|罐罐的床':['收音機的音量調得很小，\n貼著：「樓下有客人」。'],'clerk|書牆':['有一本書名是\n《三十天學會準時打烊》，\n看起來翻很多次了。'],'clerk|進貨箱':['箱子側面畫了一隻貓，\n旁邊寫著「不是這箱」。'],
+ 'orch|阿梅的床':['床邊掛著一頂草帽，\n帽簷縫著一顆小草莓。'],'orch|果醬櫃':['最上層有一罐寫著：\n「今年的，第一罐送給農場」。'],'orch|餐桌':['水果切成了兔子的形狀。'],'fisher|漁網':['網子上有一個補過的洞，\n補得整整齊齊，是海伯的手藝。'],'fisher|餐桌':['小本子最新一頁寫著：\n「阿凱今天沒有遲到」，\n還畫了一顆星星。'],'fisher|釣具箱':['有一格寫著「幸運鉤」，\n已經生鏽了，還是捨不得丟。'],'fisher|貝殼架':['拿起一個貼在耳朵旁邊，\n聽得到海的聲音。'],'hai|老照片':['照片背面寫著船的名字，\n字跡已經有點淡了。'],'hai|救生圈':['繩子換過好幾次，\n圈圈還是原來那一個。'],'hai|海伯的床':['枕頭旁邊放著老花眼鏡\n和一張潮汐表。'],'kai|阿凱的床':['床邊有三個鬧鐘，\n時間都差五分鐘。'],'kai|衝浪板':['板子上積了一點灰，\n旁邊寫著：「再等我一下」。'],'kai|咖啡吧檯':['杯子上寫著：\n「第一杯醒來，第二杯出門」。'],'kai|潛水面鏡':['旁邊放著一包糖果和字條：\n「給小宋，拖太久了對不起」。'],'kai|筆記箱':['最後一頁寫著：\n「師傅其實很常笑，只是背對著人」。'],
+ 'hill|步道地圖':['有一條路線用虛線畫著，\n旁邊寫：「帶新朋友走這條」。'],'hill|木桌':['地圖上放著一片楓葉當書籤。'],'hill|鞋櫃':['最小的一雙是小孩的，\n鞋底也沾著泥巴。'],'hill|登山背包':['背帶內側繡著一行字：\n「慢慢走，也會到」。'],'hill|壁爐':['爐邊晾著兩雙襪子，\n一雙灰色，一雙綠色。'],'guide|阿方的床':['枕頭下面壓著明天的天氣預報，\n用紅筆圈了三次。'],'guide|書牆':['有一本日記的書背寫著：\n「第一次迷路」。'],'guide|大書桌':['新地圖的角落，\n畫了一個小小的農場。'],'guide|山頂合照':['照片下面寫著：\n「一百座，還要繼續」。'],'ke|小柯的床':['書裡夾著一張借書證，\n已經過期三天了。'],'ke|小孩的床':['小熊的背包是小柯車的，\n跟媽媽的是同一塊布。'],'ke|縫紉機':['小外套車好了，\n口袋裡繡著一座小小的山。'],'ke|玩具箱':['恐龍的脖子上綁著一條小圍巾。'],'ke|小孩的畫':['旁邊多了一張新的畫，\n山頂上多站了一個戴草帽的人。']};
+const MAP_SAY={fence:['木頭柵欄，\n摸起來被太陽曬得暖暖的。','有一隻瓢蟲停在柵欄上，\n慢慢地往上爬。'],pot:['花盆裡的土鬆鬆的，\n花開得很有精神。','你聞了一下，\n有淡淡的香味。'],scare:['稻草人認真地看著前方，\n一步都沒有離開。','你幫稻草人把帽子扶正了。\n它看起來很滿意。'],lamp:['路燈擦得很亮，\n傍晚就會自己亮起來。','燈下有幾隻小飛蛾留下的粉，\n昨天晚上很熱鬧。'],haybale:['牧草捆軟軟的，\n聞起來像曬過的太陽。']};
+Object.assign(MORE_SAY,{'home|床頭櫃':['鬧鐘旁邊的種田指南，\n翻到「休息也是工作的一部分」那一頁。']});
+const SAYN={};
+function sayTurn(key,L){const i=SAYN[key]||0;SAYN[key]=i+1;return L[i%L.length];}
+function roomSay(k,name,desc){const M=MORE_SAY[k+'|'+name];return M&&desc?sayTurn(k+name,[desc,...M]):desc;}
 // 洗牌後一句一句拿，全部說過一輪才會重複
 function takeBag(B,k,pool){if(!B[k]||!B[k].length||B[k].n!==pool.length){const a=pool.filter(t=>t!==B.last);for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}a.n=pool.length;B[k]=a.length?a:[...pool];B[k].n=pool.length;}return B[k].pop();}
 function outRainNow(){return G.weather==='rainy'&&rainLv()>0;}
@@ -4175,7 +4266,7 @@ function giftBack0(n){
 function giftItems(){const out=[];for(const k of Object.keys(CROPS))if(G.hv[k]>0)out.push([k,CROPS[k].n,'hv',G.hv[k]]);for(const k of Object.keys(PRODUCT_DATA))if(G.products[k]>0)out.push([k,PRODUCT_DATA[k].n,'products',G.products[k]]);for(const k of foodKeys())if(G.food[k]>0)out.push([k,FOOD[k].n,'food',G.food[k]]);if(G.mat&&G.mat.wood>0)out.push(['wood','木材','mat',G.mat.wood]);return out;}
 let GIFTK=null;
 function giveGift(n,k){const it=giftItems().find(i=>i[0]===k);if(!it||G.gifted[n.id]===G.day)return;const[,nm,src]=it;GIFTK=null;
-  G[src][k]--;G.gifted[n.id]=G.day;G.stats.gifts++;const love=LOVES[n.id].includes(loveKey(k)),v=(love?15:8)*((evIs('bday')&&n.id==='yu')||bdayToday(n.id)?2:1);addRel(n.id,v);sfx('heart');G.fx.push({kind:'heart',x:n.x,y:n.y-40,t:0});closeOm();updTB();
+  G[src][k]--;G.gifted[n.id]=G.day;G.stats.gifts++;const love=LOVES[n.id].includes(loveKey(k)),v=(love?15:8)*((evIs('bday')&&n.id==='yu')||bdayToday(n.id)?2:1);addRel(n.id,v);memGift(n.id,k,nm,love,bdayToday(n.id)||evIs('bday')&&n.id==='yu');sfx('heart');G.fx.push({kind:'heart',x:n.x,y:n.y-40,t:0});closeOm();updTB();
   const extra=giftBack(n),tx=(love?'哇！這是我最喜歡的'+nm+'！':'謝謝你的'+nm+'！')+extra;oneSay(n,tx,'不客氣！',1);saveGame();}
 function openGift(n,keep){
   const box=document.getElementById('mbox'),og=box.querySelector('.gfs'),sy=keep&&og?og.scrollTop:0;box.innerHTML='';G.ph='market';G.talk=null;if(!keep)GIFTK=null;
@@ -4299,7 +4390,7 @@ function startTrip(kind){
     box.appendChild(el('div','msgtxt',S.t));
     if(S.q){box.appendChild(el('div','qhint',S.q));const opts=Math.random()<.5?S.o:[...S.o].reverse();for(const[label,ok]of opts){const b=el('button','bp',label);b.type='button';b.onclick=()=>{if(ok){good++;sfx('right');}else sfx('wrong');popInfo(ok?'答對了！':'答錯了…',(ok?C.ok:C.bad)+(S.e?'\n\n'+S.e:''),step+1<NQ?'下一關':'繼續',()=>{step++;show();},ok?'#7ee08a':'#ff8a7a');};box.appendChild(b);}}
     else{if(good)box.appendChild(el('div','qhint','答對 '+good+' / '+NQ+' 題'));const b=el('button','bp',C.btnEnd);b.type='button';b.onclick=()=>{
-      addRel(C.npc,8+good*4);G[C.last]=G.day;G.time=Math.min(G.time+240,22*60);G.en=Math.max(0,G.en-(kind==='kehike'?10:20)*(skl('explore')>=3?.5:1));G.full=Math.max(0,G.full-15);let txt;
+      addRel(C.npc,8+good*4);memAdd(C.npc,kind==='kehike'?'hike':kind);G[C.last]=G.day;G.time=Math.min(G.time+240,22*60);G.en=Math.max(0,G.en-(kind==='kehike'?10:20)*(skl('explore')>=3?.5:1));G.full=Math.max(0,G.full-15);let txt;
       if(kind==='hike'){G.food.mushroom+=2+good;txt='爬山回來了！好感上升\n在山上採到野香菇 ×'+(2+good);}
       else if(kind==='kehike'){G.food.mushroom+=1+good;G.food.riceball=(G.food.riceball||0)+1;txt='爬山回來了！好感上升\n小柯分你野香菇 ×'+(1+good)+'、飯糰 ×1\n（跟小柯爬山比較不累，體力只少一點）';}
       else if(kind==='sea'){const m=2+good,x=good===NQ&&Math.random()<.5?1:0;G.products.fish_m+=m;G.products.fish_l+=1;G.products.fish_x+=x;G.seen.fish.fish_m=1;G.seen.fish.fish_l=1;if(x)G.seen.fish.fish_x=1;txt='出海回來了！好感上升\n分到鯛魚 ×'+m+'、鮪魚 ×1'+(x?'、旗魚 ×1！':'');}
@@ -5135,7 +5226,7 @@ function qIcon(ic){return ic.startsWith('ui:')?uiIconURL(ic.slice(3)):ic.startsW
 let achT=0;
 function checkAch(){if(++achT<120)return;achT=0;for(const q of QUESTS){if(G.ach[q[0]]||(q[5]&&!G.ach[q[5]])||!qMet(q))continue;G.ach[q[0]]=G.day;if(q[7]){G.gold+=q[7];updHUD();}msg('★ 達成'+(q[4]==='main'?'主線':QBR[q[4]][0]+'任務')+'：'+q[1]+(q[7]?'\n獎勵 '+q[7]+'G':''));sfx('catch');saveGame();return;}}
 let ALMK={};
-const ALM_T=[['fish','魚類'],['crops','作物'],['dishes','料理'],['animals','動物'],['ach','成就']];
+const ALM_T=[['fish','魚類'],['crops','作物'],['dishes','料理'],['animals','動物'],['ppl','村民'],['ach','成就']];
 const FISH_AT={fish_s:['海邊、碼頭','整天'],fish_m:['海邊、碼頭','整天'],fish_l:['碼頭比較多','傍晚 5 點到 8 點更多'],fish_x:['只有碼頭','整天，很少見'],fish_hair:['海邊、碼頭','晚上 7 點到早上 5 點'],fish_mullet:['海邊、碼頭','只有冬天'],fish_mahi:['只有碼頭','整天，很少見']};
 function almKeys(t){return t==='fish'?FISH_ALL:t==='crops'?Object.keys(CROPS).filter(k=>k!=='grass'):t==='dishes'?Object.keys(FOOD).filter(k=>FOOD[k].rec&&!MYD.includes(k)):Object.keys(ANIMAL_DATA);}
 function almInfo(t,k){
@@ -5147,7 +5238,7 @@ function openAlmanac(tab,keep){
   tab=tab||'fish';if(tab==='cal'){openCalendar();return;}G.ph='market';clearPath();const box=document.getElementById('mbox'),og=box.querySelector('.alg'),sy=keep&&og?og.scrollTop:0;box.innerHTML='';
   const bk=el('div','ld al'),hd=el('div','ldh');hd.appendChild(el('div','ot','農場圖鑑'));const tb=el('div','pgt');for(const[k,n]of ALM_T)tb.appendChild(pgBtn(n,k===tab?'act':'',()=>{sfx('click');openAlmanac(k);}));hd.appendChild(tb);bk.appendChild(hd);
   const pn=el('div','ldp'+(tab==='ach'?' alq':''));bk.appendChild(pn);let grid=null;
-  if(tab==='ach')drawQuestTree(pn);
+  if(tab==='ach')drawQuestTree(pn);else if(tab==='ppl')grid=almPeople(pn);
   else{const keys=almKeys(tab),S=G.seen[tab],got=keys.filter(k=>S[k]).length;if(!keys.includes(ALMK[tab]))ALMK[tab]=keys.find(k=>S[k])||keys[0];const k=ALMK[tab],I=almInfo(tab,k),s=S[k];
     const c=el('div','alc'),ph=el('div','alp'+(s?'':' unk'));ph.appendChild(pgImg(k,64));c.appendChild(ph);const t=el('div','alt');t.appendChild(el('div','aln',s?I.n:'還沒發現'));
     if(s)for(const[a,b]of I.r){const r=el('div','alr');r.appendChild(el('span',null,a));r.appendChild(el('b',null,b));t.appendChild(r);}else t.appendChild(el('div','alh','線索\n'+I.h));c.appendChild(t);if(s&&I.d)c.appendChild(el('div','ald',I.d.replace(/\n/g,'')));pn.appendChild(c);
@@ -5693,7 +5784,7 @@ function volRow(box,[name,key,lv,min,get,put]){
   dn.onclick=()=>to(near()-1);up.onclick=()=>to(near()+1);r.appendChild(el('div','voln',name));r.appendChild(dn);r.appendChild(bars);r.appendChild(up);draw();box.appendChild(r);}
 // ===== 更新紀錄：每次出新版本就在最上面加一筆（版本要跟 GAME_VER 一樣） =====
 const CHANGES=[
-  ['1.43','12/30',['點 6-TWELVE 的購物籃，不會再跳出熱狗機，改成看看這個籃子','購物籃和熱狗機的大小縮小一點']],
+  ['1.43','12/30',['點 6-TWELVE 的購物籃，不會再跳出熱狗機，改成看看這個籃子','村民會記得你：送過的東西、幫過的忙、一起出去玩、很久沒見，之後聊天都會提到','圖鑑新增「村民」：看每個人喜歡什麼、記得哪些事','家具、柵欄、路燈多點幾次，會說不同的話','購物籃和熱狗機的大小縮小一點']],
   ['1.42','12/29',['市集的攤位變成自己的店：可以取店名，挑棚子顏色和招牌圖案','自己煮的料理也能上架賣，自創料理也可以','全村的人都會來逛，每個人喜歡的東西不一樣，也會嫌太貴','賣過之後會記得誰喜歡什麼，標價時看得到','新增帳本：今天誰買了什麼、說了什麼，還有最近七天的收入','不用一直站在攤位旁邊，離開時客人會自己投錢，只是來的人比較少','廚房變成食譜書：做得出來的菜排前面，缺什麼、去哪裡找都看得到','每天睡前改成寫日記：賺了多少、遇見誰、小店賣得如何，還會提醒明天的生日和節日','圖鑑變成收集冊，點一格看詳細資料，還沒發現的也有線索','月曆每季換插圖，壽星直接看得到大頭照','阿梅和海伯會站在攤位後面招呼你，還可以一次買好幾個','牧場的四個頁面合成一本，買賣動物看得到牠們站在草地上','送禮物時，對方喜歡的會排在最前面，選好再送出，不怕按錯','飼料槽看得到還剩多少牧草，也會告訴你夠吃幾個晚上','請小柯車縫時，直接看得到那件衣服，也看得到穿起來的樣子','多人連線的視窗全部換成同一種樣式，看得到每個朋友的樣子','開房間會有 QR code，朋友用手機相機掃一下就能加入，不用自己輸入房號','修正：小柯的大頭貼下巴被切到','6-TWELVE 熟食變成三台機器：熱狗機、關東煮鍋、茶葉蛋電鍋，都可以自己挑、自己夾','6-TWELVE 新增冷食櫃和零食架：壽司、手捲、沙拉、涼麵、糖果、洋芋片等 15 種新東西','6-TWELVE 半夜 12 點打烊後，會送你到門口外，不會留在店裡','修正：往村子的指路牌被樹擋住','吃東西、休息時，加了多少會直接顯示在體力和飽足的名字位置，能量條外框也會閃一下','重畫荷包蛋、野香菇、牛排、蛤蜊、生豬肉、牛肉等貼圖','海邊聚落的路燈、登山步道牌子、曬魚架、浮球、水桶、水果箱、石頭、漂流木，拿斧頭點就能移動','6-TWELVE 的購物籃可以拿起來逛店裡吃的，也可以移動位置','熱狗機夾走一支就少一支，想換口味要先放回去','6-TWELVE 牆上的海報可以點，每天推薦一樣吃的','修正：6-TWELVE 的購物籃現在會擋住路，不能再走到後面','修正：有時候村民會被關在農場右邊的小草地，一整天出不來','修正：睡前日記的物品沒有跟左邊的標籤切齊','修正：柵欄上方的角柱會被往前延伸的欄杆擋住，下雪時積雪也會接起來']],
   ['1.41','12/29',['新增「專長」：種田、釣魚、料理、畜牧、手作、探險，常做就會升級，在「背包 → 專長」看','每升一級都有新能力或新東西可以蓋，一共 12 種新建造物','料理 3 級可以自創料理，名字和材料自己決定','可以掛上稱號，一起玩的朋友看得到','以前做過的事也算進專長，最多先到 3 級','販賣機、攤位、垃圾桶、水井、指路牌、委託板、行情板，拿斧頭點就能移動和轉方向','點告示牌、水桶、招牌這些東西，回應統一浮在自己頭上','視窗的關閉按鈕固定在底部，不用捲動就看得到','背包分頁改回只寫名字','試衣間的鏡子換到角色背後，照出來的背面才合理','小柯改成早上七點起床，七點半出門','村民多了很多話：跟你聊天會看季節、天氣和時間，村民之間也幾乎每一對都聊得起來','農場的路重鋪成井字形，每條都是直的；水井搬到上面那塊田的右邊','牧場外觀縮小，旁邊的草皮還回來了；雞也變小一點']],
   ['1.40','12/29',['每間房間的地毯都能移動、換花色、收起來：站到地毯上，右下角會出現按鈕','拿到東西時，圖示會飛進背包','吃東西時，體力和飽足加了多少會顯示在能量條下方','收起來的家具可以丟進社區垃圾桶，村民家的家具會分開放','指路牌變小了','修正：和村民說話時，對方會被路過的人推走','新增更新紀錄']],
@@ -6154,7 +6245,7 @@ function futonHint(){if(NET.mode!=='guest'||NET.futonDay===G.day||G.time<21*60||
 function ozText(t,s){const o=document.getElementById('oz');if(!o)return;o.querySelector('.ot').textContent=t;const sub=o.querySelector('.ot').nextElementSibling;if(sub)sub.innerHTML=s;}
 function bedUse(b){const B=BUILDS[b.k];if(b.k==='r_ak_bed'&&false){const S=RS.ak,home=S&&S.at&&S.at===roomAt(G.px,G.py);G.ozKeep=true;G.sleepBed=b;
     ozText('要在饅頭家過夜嗎？',home?'饅頭：「……床分你一半。<br>棉被不准搶。」':'饅頭還沒回來……<br>先借他的床睡一晚吧？');showOv('oz');return;}
-  popInfo(B.n,B.d+'\n\n……隨便躺別人的床不太好吧。'+(NET.on&&NET.mode==='guest'?'\n農場家裡的臥室有幫你鋪地鋪喔。':''),'也是');}
+  popInfo(B.n,roomSay(B.room||'home',B.n,B.d)+'\n\n……隨便躺別人的床不太好吧。'+(NET.on&&NET.mode==='guest'?'\n農場家裡的臥室有幫你鋪地鋪喔。':''),'也是');}
 
 // ===== 像素小圖：羽球拍、羽毛球、台灣地圖 =====
 const TWMAP=['........###.','......######','.....######.','.....######.','....#######.','...#######..','...#######..','..########..','.########...','.########...','.########...','.#######....','.#######....','.#######....','..######....','..#####.....','...####.....','....###.....','....##......','....#.......'];
