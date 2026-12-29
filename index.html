@@ -289,7 +289,7 @@ button.ibtn{display:flex!important;align-items:center;justify-content:center;gap
 #dp .dps{font-size:11px;color:var(--gold);min-height:16px;white-space:pre-line;margin-bottom:6px}
 .ld{margin:-18px -16px 0;font-family:var(--font-ui)}.ldh{position:sticky;top:-18px;z-index:3;background:#6c4424;padding:10px 10px 0;border-bottom:4px solid #3a2410}.ldh .ot{margin:4px 0 8px;padding:0;border:0}
 .ldm{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}.ldm button{height:40px;background:#4a2c14;border:2px solid #3a2410;color:#d8b890;font:22px var(--font-ui);cursor:pointer}.ldm button.act{background:#e8b858;color:#3a2010;border-color:#fce0a0}
-.ldst{position:relative;height:144px;border:2px solid #3a2410;overflow:hidden;background:#f0dcc0}.ldcv{position:absolute;left:50%;top:0;width:400px;height:144px;margin-left:-200px;image-rendering:pixelated}.ldb{position:absolute;top:6px;min-width:52px;height:36px;background:#fbf0d0;border:2px solid #6c4424;color:#4a2c14;font:11px var(--font-ui);cursor:pointer;padding:0 8px;left:6px}.ldb.b{top:48px}.ldg{position:absolute;left:6px;top:6px;padding:4px 8px;background:#4a2c14;color:#ffe08a;font-size:11px}
+.ldst{position:relative;height:144px;border:2px solid #3a2410;overflow:hidden;background:#f0dcc0}.ldcv{position:absolute;left:50%;top:0;width:400px;height:144px;margin-left:-200px;image-rendering:pixelated}.ldb{position:absolute;top:6px;min-width:52px;height:36px;background:#fbf0d0;border:2px solid #6c4424;color:#4a2c14;font:11px var(--font-ui);cursor:pointer;padding:0 8px;right:6px}.ldb.b{top:48px}.ldg{position:absolute;right:6px;top:6px;padding:4px 8px;background:#4a2c14;color:#ffe08a;font-size:11px}
 .ldc{display:grid;gap:3px;margin-top:8px}.ldc button{display:flex;flex-direction:column;align-items:center;gap:3px;height:52px;padding:5px 0 0;background:#8a5a34;border:2px solid #4a2c14;border-bottom:0;color:#fbe8c8;font:11px var(--font-ui);cursor:pointer;min-width:0}.ldc button.act{background:#fbf0d0;color:#4a2c14;border-color:#fbf0d0}.ldc img{height:28px;image-rendering:pixelated}
 .ldp{background:#fbf0d0;color:#4a2c14;padding:12px 12px 14px;min-height:180px}.ldgr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.ldgr.s{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .ldp .ldi{display:flex;flex-direction:column;align-items:center;gap:3px;background:#fffaea;border:2px solid #d8c090;padding:5px 2px;color:#4a2c14;font:11px var(--font-ui);cursor:pointer;min-width:0;--fl:#fffaea;--bd:#d8c090}.ldp .ldi.act{--fl:#ffe4a0;--bd:#d07818;background:#ffe4a0;border-color:#d07818;color:#4a2c14}.ldp .ldi img{width:52px;height:60px;image-rendering:pixelated}.ldp .ldmore{justify-content:center;--fl:#f0dcb0;background:#f0dcb0}.ldmore b{font:22px var(--font-ui);color:#b06808}
@@ -5352,7 +5352,7 @@ function volRow(box,[name,key,lv,min,get,put]){
   dn.onclick=()=>to(near()-1);up.onclick=()=>to(near()+1);r.appendChild(el('div','voln',name));r.appendChild(dn);r.appendChild(bars);r.appendChild(up);draw();box.appendChild(r);}
 // ===== 更新紀錄：每次出新版本就在最上面加一筆（版本要跟 GAME_VER 一樣） =====
 const CHANGES=[
-  ['1.41','12/29',['新增「專長」：種田、釣魚、料理、畜牧、手作、探險，常做就會升級，在「背包 → 專長」看','每升一級都有新能力或新東西可以蓋，一共 12 種新建造物','料理 3 級可以自創料理，名字和材料自己決定','可以掛上稱號，一起玩的朋友看得到','以前做過的事也算進專長，最多先到 3 級','販賣機、攤位、垃圾桶、水井、指路牌、委託板、行情板，拿斧頭點就能移動和轉方向','點告示牌、水桶、招牌這些東西，回應統一浮在自己頭上','視窗的關閉按鈕固定在底部，不用捲動就看得到','背包分頁改回只寫名字','小柯改成早上七點起床，七點半出門','村民多了很多話：跟你聊天會看季節、天氣和時間，村民之間也幾乎每一對都聊得起來','農場的路重鋪成井字形，每條都是直的；水井搬到上面那塊田的右邊','牧場外觀縮小，旁邊的草皮還回來了；雞也變小一點']],
+  ['1.41','12/29',['新增「專長」：種田、釣魚、料理、畜牧、手作、探險，常做就會升級，在「背包 → 專長」看','每升一級都有新能力或新東西可以蓋，一共 12 種新建造物','料理 3 級可以自創料理，名字和材料自己決定','可以掛上稱號，一起玩的朋友看得到','以前做過的事也算進專長，最多先到 3 級','販賣機、攤位、垃圾桶、水井、指路牌、委託板、行情板，拿斧頭點就能移動和轉方向','點告示牌、水桶、招牌這些東西，回應統一浮在自己頭上','視窗的關閉按鈕固定在底部，不用捲動就看得到','背包分頁改回只寫名字','試衣間的鏡子換到角色背後，照出來的背面才合理','小柯改成早上七點起床，七點半出門','村民多了很多話：跟你聊天會看季節、天氣和時間，村民之間也幾乎每一對都聊得起來','農場的路重鋪成井字形，每條都是直的；水井搬到上面那塊田的右邊','牧場外觀縮小，旁邊的草皮還回來了；雞也變小一點']],
   ['1.40','12/29',['每間房間的地毯都能移動、換花色、收起來：站到地毯上，右下角會出現按鈕','拿到東西時，圖示會飛進背包','吃東西時，體力和飽足加了多少會顯示在能量條下方','收起來的家具可以丟進社區垃圾桶，村民家的家具會分開放','指路牌變小了','修正：和村民說話時，對方會被路過的人推走','新增更新紀錄']],
   ['1.39','12/29',['從市集旁直接鋪了一條路到海邊聚落','牧場旁邊等窄路加寬成兩格','指路牌換成木框告示牌']],
   ['1.38','12/29',['新地圖「海邊聚落」：漁夫小屋、登山小屋、果園小屋和碼頭','6-TWELVE 變成兩層樓，罐罐住在樓上','村民會走回自己的家，路上可以叫住他們聊天']],
@@ -6143,17 +6143,17 @@ function drawWardrobe(sx,sy){const R_=(a,b,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect
   R_(17,-11,2,41,'#6a3a18');R_(6,-10,9,18,'#a87040');R_(21,-10,9,18,'#a87040');R_(6,12,9,16,'#a87040');R_(21,12,9,16,'#a87040');R_(14,4,2,4,'#f9c74f');R_(20,4,2,4,'#f9c74f');}
 // 預覽與選單
 let LOOKTMP=null,LOOKMODE='create',LOOKTAB='wear',LCATK='hair';const THUMBC={};
-// 試衣間：左邊是人，右邊穿衣鏡照出背面
+// 試衣間：人面向右邊，穿衣鏡在左後方，所以照出來的是背面
 function lookRoom(){if(lookRoom.c)return lookRoom.c;const c=document.createElement('canvas');c.width=200;c.height=72;const x=c.getContext('2d'),R=(a,b,w,h,k)=>{x.fillStyle=k;x.fillRect(a,b,w,h);};
   R(0,0,200,72,'#f0dcc0');for(let a=0;a<200;a+=8)R(a,0,4,54,'#e8d0b0');R(0,50,200,2,'#fff4e0');R(0,52,200,4,'#a87040');R(0,56,200,16,'#c08850');for(let y=56;y<72;y+=5)R(0,y,200,1,'#9c6838');for(let a=6;a<200;a+=23)R(a,57+(a%3)*5,1,4,'#9c6838');
-  R(60,61,60,2,'#a84858');R(56,63,68,5,'#a84858');R(60,68,60,2,'#a84858');R(62,63,56,1,'#d87888');R(60,65,60,2,'#c86074');
+  R(80,61,60,2,'#a84858');R(76,63,68,5,'#a84858');R(80,68,60,2,'#a84858');R(82,63,56,1,'#d87888');R(80,65,60,2,'#c86074');
   R(0,3,200,2,'#7a4a24');R(0,3,200,1,'#b07840');
   for(const[a,w]of[[0,28],[172,28]]){R(a,5,w,57,'#b84860');for(let k=a;k<a+w;k+=7){R(k,5,2,57,'#d8687e');R(k+5,5,2,57,'#8c3048');}R(a,60,w,2,'#7a2840');}
-  R(124,4,40,60,'#6a3c1c');R(125,5,38,58,'#b87c40');R(127,7,34,54,'#6a3c1c');R(128,8,32,52,'#c8e0e8');R(128,46,32,14,'#b4ccd4');for(let k=0;k<9;k++){R(154-k,9+k*2,3,2,'#e4f2f6');}R(122,64,8,3,'#6a3c1c');R(158,64,8,3,'#6a3c1c');
+  R(36,4,40,60,'#6a3c1c');R(37,5,38,58,'#b87c40');R(39,7,34,54,'#6a3c1c');R(40,8,32,52,'#c8e0e8');R(40,46,32,14,'#b4ccd4');for(let k=0;k<9;k++){R(66-k,9+k*2,3,2,'#e4f2f6');}R(34,64,8,3,'#6a3c1c');R(70,64,8,3,'#6a3c1c');
   return lookRoom.c=c;}
 function lookPreview(cv,L){cv._sheet=buildHeroSheet(L);if(cv._loop)return;cv._loop=1;const x=cv.getContext('2d');x.imageSmoothingEnabled=false;let t=0;
-  const loop=()=>{if(!cv.isConnected){cv._loop=0;return;}t++;x.drawImage(lookRoom(),0,0);const k=Math.floor(t/9)%7,sheet=cv._sheet;x.save();x.beginPath();x.rect(128,8,32,52);x.clip();x.globalAlpha=.88;x.drawImage(sheet,k*FW,8*FH,FW,FH,144-FW*.75,62-FH*1.5+2,FW*1.5,FH*1.5);x.restore();
-    x.drawImage(sheet,k*FW,FH,FW,FH,90-FW,68-FH*2,FW*2,FH*2);requestAnimationFrame(loop);};loop();}
+  const loop=()=>{if(!cv.isConnected){cv._loop=0;return;}t++;x.drawImage(lookRoom(),0,0);const k=Math.floor(t/9)%7,sheet=cv._sheet;x.save();x.beginPath();x.rect(40,8,32,52);x.clip();x.globalAlpha=.88;x.drawImage(sheet,k*FW,8*FH,FW,FH,60-FW*.75,62-FH*1.5+2,FW*1.5,FH*1.5);x.restore();
+    x.drawImage(sheet,k*FW,FH,FW,FH,110-FW,68-FH*2,FW*2,FH*2);requestAnimationFrame(loop);};loop();}
 // 分類的小圖示
 const LCAT=[['skin','膚色'],['hair','頭髮'],['hat','頭飾'],['face','臉'],['neck','脖子'],['top','上衣'],['pants','褲子']];
 const LCOL={skin:'skin',hair:'hcol',hat:'hatc',face:'facec',neck:'neckc',top:'tcol',pants:'pcol'};
