@@ -5352,7 +5352,7 @@ function volRow(box,[name,key,lv,min,get,put]){
   dn.onclick=()=>to(near()-1);up.onclick=()=>to(near()+1);r.appendChild(el('div','voln',name));r.appendChild(dn);r.appendChild(bars);r.appendChild(up);draw();box.appendChild(r);}
 // ===== 更新紀錄：每次出新版本就在最上面加一筆（版本要跟 GAME_VER 一樣） =====
 const CHANGES=[
-  ['1.41','12/29',['新增「專長」：種田、釣魚、料理、畜牧、手作、探險，常做就會升級，在「背包 → 專長」看','每升一級都有新能力或新東西可以蓋，一共 12 種新建造物','料理 3 級可以自創料理，名字和材料自己決定','可以掛上稱號，一起玩的朋友看得到','以前做過的事也算進專長，最多先到 3 級','販賣機、攤位、垃圾桶、水井、指路牌、委託板、行情板，拿斧頭點就能移動和轉方向','點告示牌、水桶、招牌這些東西，回應統一浮在自己頭上','視窗的關閉按鈕固定在底部，不用捲動就看得到','背包分頁改回只寫名字','村民多了很多話：跟你聊天會看季節、天氣和時間，村民之間也幾乎每一對都聊得起來','農場的路重鋪成井字形，每條都是直的；水井搬到上面那塊田的右邊','牧場外觀縮小，旁邊的草皮還回來了；雞也變小一點']],
+  ['1.41','12/29',['新增「專長」：種田、釣魚、料理、畜牧、手作、探險，常做就會升級，在「背包 → 專長」看','每升一級都有新能力或新東西可以蓋，一共 12 種新建造物','料理 3 級可以自創料理，名字和材料自己決定','可以掛上稱號，一起玩的朋友看得到','以前做過的事也算進專長，最多先到 3 級','販賣機、攤位、垃圾桶、水井、指路牌、委託板、行情板，拿斧頭點就能移動和轉方向','點告示牌、水桶、招牌這些東西，回應統一浮在自己頭上','視窗的關閉按鈕固定在底部，不用捲動就看得到','背包分頁改回只寫名字','小柯改成早上七點起床，七點半出門','村民多了很多話：跟你聊天會看季節、天氣和時間，村民之間也幾乎每一對都聊得起來','農場的路重鋪成井字形，每條都是直的；水井搬到上面那塊田的右邊','牧場外觀縮小，旁邊的草皮還回來了；雞也變小一點']],
   ['1.40','12/29',['每間房間的地毯都能移動、換花色、收起來：站到地毯上，右下角會出現按鈕','拿到東西時，圖示會飛進背包','吃東西時，體力和飽足加了多少會顯示在能量條下方','收起來的家具可以丟進社區垃圾桶，村民家的家具會分開放','指路牌變小了','修正：和村民說話時，對方會被路過的人推走','新增更新紀錄']],
   ['1.39','12/29',['從市集旁直接鋪了一條路到海邊聚落','牧場旁邊等窄路加寬成兩格','指路牌換成木框告示牌']],
   ['1.38','12/29',['新地圖「海邊聚落」：漁夫小屋、登山小屋、果園小屋和碼頭','6-TWELVE 變成兩層樓，罐罐住在樓上','村民會走回自己的家，路上可以叫住他們聊天']],
@@ -5665,7 +5665,7 @@ function resHome(R){const h=G.time/60,of=npcOff(R.id);if(of&&of!=='home')return 
   const n=NPCS.find(v=>v.id===R.id);if(!n||!n.away||n.trip||n.camp)return false;const s=SCHED[R.id];return of==='home'||!s||(h<s.arr&&h+24>=s.lv)||h>=s.lv;}
 function resBed(R){return(G.builds||[]).find(b=>b.k==='r_'+R.room+'_bed');}
 function resWant(R,S){if(!resHome(R))return null;const h=G.time/60;if(R.id==='lu'&&(h>=24||h<6.5)&&luOver()&&RS.ak&&RS.ak.at==='ak')return{room:'ak',sleep:true};if(R.id==='lu'&&h>=6.5&&h<12)return{room:'lu'};if(R.id==='lu'&&h>=21&&h<23.5&&luLeDay()&&RS.le&&RS.le.at&&!RS.le.sleep)return{room:'le'};
-  if(h>=24||h<6.5){const b=resBed(R),rk=b?roomAtT(b.x,b.y):null;return{room:rk&&houseOf(rk)===R.house?rk:R.room,sleep:true};}
+  if(h>=24||h<(R.id==='ke'?7:6.5)){const b=resBed(R),rk=b?roomAtT(b.x,b.y):null;return{room:rk&&houseOf(rk)===R.house?rk:R.room,sleep:true};}
   const H=ROOMS[R.house];if(!H.kids)return{room:R.room};
   if(S){if(!S.pref||G.time>=S.prefUntil||G.time<S.prefUntil-200){const mates=RESIDENTS.filter(o=>o.house===R.house&&o.id!==R.id&&RS[o.id]&&RS[o.id].at),r=Math.random();
       let pf=R.house;if(r>=.6&&r<.8)pf=R.room;else if(r>=.8&&mates.length)pf=mates[Math.floor(Math.random()*mates.length)].room;S.pref=pf;S.prefUntil=G.time+40+Math.random()*80;}
@@ -7471,7 +7471,7 @@ if(FRIEND.le){FRIEND.le.facts=FRIEND.le.facts.filter(t=>!t.includes('像素'));F
  '改程式之前先備份，\n改壞了才救得回來。\n……這是我跟小路的血淚經驗。'];}
 // ===== 小柯（登山嚮導・媽媽・車縫）：06:00–16:00、21:00–02:00 出沒，中間回家當媽媽（npcOff） =====
 NPCS.push({id:'ke',name:'登山嚮導小柯',row:21,x:-200,y:-200,away:true,dir:'down',moving:false,anim:0,path:null,wait:60,line:0,hint:'聊天',spd:1.15});
-SHORT.ke='小柯';SCHED.ke={arr:6,lv:26};
+SHORT.ke='小柯';SCHED.ke={arr:7.5,lv:26};   // 七點起床，七點半出門
 LINES.ke=[
  ["嗨！我是小柯，也是登山嚮導。\n阿方帶你慢慢走，\n我帶你開心走！","我在平地上班，\n上到整個人沒有電，\n就會跑來山上充電。","別人是越爬越累，\n我是越爬越開心！","我下午四點要回家當媽媽，\n晚上九點小孩睡了再出來～","爬山不用跟別人比快，\n走得開心最重要。"],
  ["最近迷上車縫，\n什麼都能車！\n束口袋、帽子、窗簾……","你看我這個背包的扣帶，\n斷掉之後自己車回去的，\n比原本的還牢！","我家小孩問我：\n「媽媽你怎麼又去爬山？」\n我說：媽媽去充電呀！","星期一上班：剩 3% 的電。\n一走到登山口：100%！","你有羊毛嗎？\n拿來給我，我幫你車件新的！"],
@@ -7644,7 +7644,7 @@ fish su su:海伯，我們部落也有漁夫喔！/台東的海漂亮啊！/下�
 fish su fish:小蘇，唱一首來聽！/好！要快的還慢的？/魚會想靠過來的那種。
 fish ted ted:海伯，this fish 多少錢？/算你一百。/我只有八十……/拿去拿去，年輕人。
 fruit ke fruit:小柯，補布丁的圍裙還有嗎？/圍裙破了喔？拿來！/口袋再大一點，裝零錢。/沒問題！
-fruit ke ke:阿梅，明天早點開攤嗎？/怎麼了？/我要買橘子帶上山！/那我六點就幫你留。
+fruit ke ke:阿梅，明天早點開攤嗎？/怎麼了？/我要買橘子帶上山！/那我先幫你留一袋。
 fruit le le:……青菜，一把。/要煮湯還是炒？/……加泡麵。/跟小鐘學的吧！
 fruit lin lin:阿梅，這把蔥多少？/蔥用送的啦！/每次都送，你要賺什麼。/賺奶奶的笑容啊！
 fruit lin fruit:奶奶，醃蘿蔔怎麼不會太鹹？/鹽先放一半，隔天再加。/原來如此！
