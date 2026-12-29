@@ -21,9 +21,13 @@ self.addEventListener('fetch', e => {
   const isPage = req.mode === 'navigate' || (url.origin === location.origin && /\/(index\.html)?$/.test(url.pathname));
 
   if (isPage) {
-    e.respondWith(fetch(req)
-      .then(res => { const copy = res.clone(); caches.open(CACHE).then(c => c.put('./index.html', copy)); return res; })
-      .catch(() => caches.match('./index.html')));
+    // 只備份正常的頁面；網路很慢（6 秒沒回應）就先用備份，免得一直白畫面
+    const net = fetch(req).then(res => {
+      if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put('./index.html', copy)); }
+      return res;
+    });
+    const slow = new Promise(ok => setTimeout(ok, 6000)).then(() => caches.match('./index.html')).then(hit => hit || net);
+    e.respondWith(Promise.race([net, slow]).catch(() => caches.match('./index.html')));
     return;
   }
 
