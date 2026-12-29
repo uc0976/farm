@@ -2562,8 +2562,8 @@ function updateCam(){if(!HUDH||frameCount%60===1){const a=document.getElementByI
 
 // ★ 動物：慢慢走、走一陣子停下來發呆，不再上下晃動
 // 動物不疊在一起：靠太近就慢慢往兩邊讓開（身體是橫的，左右要多留一點）
-function animalApart(){const L=G.animals;for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j];if(a.rush>0||b.rush>0)continue;const w=(ANI_W[a.type]*(a.baby>0?.6:1)+ANI_W[b.type]*(b.baby>0?.6:1))/2+4,h=20;let dx=(b.x-a.x)/w,dy=(b.y-a.y)/h,d=Math.hypot(dx,dy);if(d>=1)continue;if(d<.02){dx=(i+j)%2?.5:-.5;dy=.3;d=.58;}
-    const p=(1-d)*.7;a.x-=dx/d*p;a.y-=dy/d*p*.7;b.x+=dx/d*p;b.y+=dy/d*p*.7;for(const e of[a,b]){e.x=Math.max(PEN_X1,Math.min(PEN_X2,e.x));e.y=Math.max(PEN_Y1,Math.min(PEN_Y2,e.y));}}}
+function animalApart(){const L=G.animals,n=L.length,h=n<=6?36:n<=10?28:22,f=n<=6?1.3:.6;for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j];if(a.rush>0||b.rush>0)continue;const w=(ANI_W[a.type]*(a.baby>0?.6:1)+ANI_W[b.type]*(b.baby>0?.6:1))/2+4;let dx=(b.x-a.x)/w,dy=(b.y-a.y)/h,d=Math.hypot(dx,dy);if(d>=1)continue;if(d<.02){dx=(i+j)%2?.5:-.5;dy=.3;d=.58;}
+    const p=(1-d)*f;a.x-=dx/d*p;a.y-=dy/d*p;b.x+=dx/d*p;b.y+=dy/d*p;for(const e of[a,b]){e.x=Math.max(PEN_X1,Math.min(PEN_X2,e.x));e.y=Math.max(PEN_Y1,Math.min(PEN_Y2,e.y));}}}
 function updateAnimals(){animalApart();
   for(const a of G.animals){
     a.anim++;a.moveTimer--;
