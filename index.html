@@ -3030,7 +3030,7 @@ const CUST_ROWS=[4,5,7,8],CUST_NAMES={4:'木工阿宇',5:'林奶奶',7:'村民�
 function custProxy(c){return{id:CUST_ID[c.row],name:c.name,row:c.row,x:c.x,y:c.y,dir:c.dir,cust:c,line:c.line||0};}
 const STALLS={mine:{slots:[[20,12],[21,12]]},fruit:{slots:[[17,12],[18,12]],vendor:'fruit',lines:['兩顆橘子，謝謝！','葡萄看起來好甜！','買一袋蘋果～'],thx:'謝謝光臨！'},fish:{slots:[[24,12],[25,12]],vendor:'fish',lines:['一條鮮魚！','今天的魚好大條！','幫我挑兩條～'],thx:'謝啦，慢走！'}};
 // ★ 時鐘：06:00 開始，現實 6 分鐘＝遊戲一天（06:00→24:00）；打開視窗或對話時暫停
-const MIN_PER_SEC=1080/720;
+const MIN_PER_SEC=1080/720,DAWN=29.5*60;// 沒睡的話時間一直走到隔天 5:30，天亮就直接接新的一天
 function hhmm(m){m=Math.floor(m/10)*10;return String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0');}
 function updClock(){const e=document.getElementById('tm');if(e){const s=hhmm(G.time);if(e.textContent!==s)e.textContent=s;e.style.color=G.time>=22*60?'#ff8a65':'';}}
 function marketOpen(){return G.time>=8*60&&G.time<18*60;}
@@ -3040,7 +3040,7 @@ function tickClock(now){
   if(started){netTick(now);netPopTick();}
   if(!started)return;
   // 多人連線時由房主管時間：有人在看選單就走慢一點，全部人都在看選單就暫停（netSpeed）
-  if(G.ph!=='play'){if(NET.on&&NET.mode==='host'&&(G.ph!=='busy'||NET.wait)){G.time=Math.min(26*60,G.time+dt*MIN_PER_SEC*netSpeed());if(NET.wait&&G.time>=26*60)netRelease();updClock();}return;}
+  if(G.ph!=='play'){if(NET.on&&NET.mode==='host'&&(G.ph!=='busy'||NET.wait)){G.time=Math.min(DAWN,G.time+dt*MIN_PER_SEC*netSpeed());if(NET.wait&&G.time>=DAWN)netRelease();updClock();}return;}
   // 看選單時跨過的整點（開市、收攤…），關掉選單後補處理
   const before=NET.on&&NET.tPrev!=null&&NET.tPrev<=G.time?NET.tPrev:G.time;G.time+=dt*MIN_PER_SEC*(NET.on?netSpeed():1);NET.tPrev=G.time;
   const pf=G.full;G.full=Math.max(0,G.full-dt*MIN_PER_SEC*.13);if(pf>=25&&G.full<25)msg('肚子有點餓了…\n點物品欄的「食物」吃點東西吧');if(pf>0&&G.full<=0)msg('肚子好餓！做事會加倍累\n快吃點東西吧');if(Math.floor(pf)!==Math.floor(G.full))updHUD();
@@ -3048,15 +3048,16 @@ function tickClock(now){
   if(cross(8))msg('早上 8 點，市集開市了！');
   if(cross(18)){msg('傍晚 6 點，市集收攤了。');for(const c of G.cust)if(c.state!=='leave'&&!c.store){c.state='leave';custLeave(c,'下次再來！');}}
   if(cross(22))msg('已經晚上 10 點了，\n該回家睡覺囉！');
-  if(cross(24))msg((G.lateN||0)>=2?'半夜 12 點了！\n已經兩天沒睡，今晚再不睡就會累倒喔！':'半夜 12 點了，6-TWELVE 也打烊了…\n快回家睡覺吧！');
-  if(G.time>=26*60){G.time=26*60;passOut();}
+  if(cross(24))msg((G.lateN||0)>=2?'半夜 12 點了！\n已經兩天沒睡，再不睡明天體力會剩很少喔！':'半夜 12 點了，6-TWELVE 也打烊了…\n整晚不睡的話，明天體力會少一些。');
+  if(G.time>=DAWN){G.time=DAWN;if(!NET.on||NET.mode==='host')allNight();}   // 朋友等房主換日
   updClock();tutTick();festCheck();storyTick();thiefTick();
 }
-// 熬夜：凌晨 2 點還沒睡，隔天體力會少一些（第 1 天 80、第 2 天 60）；連續 3 天才累倒（只剩 30）。好好睡一晚就重新算
-function wakeLate(){G.lateN=(G.lateN||0)+1;const n=G.lateN;if(n>=3){G.lateN=0;G.en=Math.round(MAX_E*.3);return'連續三天沒好好睡覺，\n你累倒了…體力只剩一點點。\n今天早點休息吧！';}
-  G.en=Math.round(MAX_E*(1-n*.2));return n===1?'昨晚沒睡覺，\n今天體力少了一些。':'連續兩天沒睡覺，體力更少了…\n今晚再不睡就會累倒喔！';}
-function passOut(){if(G.ph==='busy')return;G.time=26*60;endDay(true);}
-const TINT=[[0,[15,18,55,.6]],[5.5,[30,30,80,.5]],[6.5,[255,170,110,.14]],[7.5,[0,0,0,0]],[16.5,[0,0,0,0]],[17.8,[255,140,60,.2]],[19,[80,50,120,.36]],[20.5,[20,25,70,.52]],[24,[15,18,55,.6]],[26,[12,14,48,.64]]];
+// 熬夜：整晚沒睡，隔天體力會少一些（第 1 天 80、第 2 天 60）；連續 3 天才累倒（只剩 30）。好好睡一晚就重新算
+function wakeLate(){G.lateN=(G.lateN||0)+1;const n=G.lateN;if(n>=3){G.lateN=0;G.en=Math.round(MAX_E*.3);return'連續三天沒好好睡覺，\n體力只剩一點點了…\n今天早點休息吧！';}
+  G.en=Math.round(MAX_E*(1-n*.2));return n===1?'整晚沒睡，\n今天體力少了一些。':'連續兩天沒睡，體力更少了…\n今晚記得睡覺喔！';}
+// 天亮了還醒著：人留在原地、不跳結算，直接接著過新的一天
+function allNight(){const D=G.today,n=D.earn-D.spent;nextDay();const t=wakeLate();updHUD();msg('天亮了！昨天'+(n<0?'多花了 '+-n:'淨賺 '+n)+'G\n'+t);saveGame();}
+const TINT=[[0,[15,18,55,.6]],[5.5,[30,30,80,.5]],[6.5,[255,170,110,.14]],[7.5,[0,0,0,0]],[16.5,[0,0,0,0]],[17.8,[255,140,60,.2]],[19,[80,50,120,.36]],[20.5,[20,25,70,.52]],[24,[15,18,55,.6]],[28,[12,14,48,.64]],[29.5,[30,30,80,.5]]];
 function skyTint(){const h=G.time/60;for(let i=1;i<TINT.length;i++){if(h<=TINT[i][0]){const[a0,c0]=TINT[i-1],[a1,c1]=TINT[i],k=(h-a0)/(a1-a0||1);return c0.map((v,j)=>v+(c1[j]-v)*k);}}return TINT[TINT.length-1][1];}
 function drawTint(){if(G.festOn&&!G.indoor){drawFestTint();return;}
   let[r,g,b,a]=skyTint();if(a<=.01)return;
@@ -3737,9 +3738,9 @@ function openRequests(){
 function newToday(){return{earn:0,spent:0,sold:{},harv:{},reqs:0,cooked:0};}
 function bump(o,k,n){o[k]=(o[k]||0)+(n||1);}
 function chips(o){const d=el('div','chips');for(const[k,n]of Object.entries(o)){if(!n)continue;const s=el('span','chip');const img=document.createElement('img');img.src=iconDataURL(k,22);img.alt='';s.appendChild(img);s.appendChild(document.createTextNode('×'+n));d.appendChild(s);}return d;}
-function endDay(passed){
+function endDay(){
   G.ph='busy';clearPath();const D=G.today,box=document.getElementById('mbox');box.innerHTML='';
-  box.appendChild(el('div','ot',(passed?((G.lateN||0)>=2?'累倒了…':'熬夜了…'):'晚安！')+'　'+dateLabel()+' 結算'));
+  box.appendChild(el('div','ot','晚安！　'+dateLabel()+' 結算'));
   const net=D.earn-D.spent;
   const big=el('div','sumbig');
   big.appendChild(el('div',null,'收入　+'+D.earn+'G'));big.appendChild(el('div',null,'支出　−'+D.spent+'G'));
@@ -3748,10 +3749,10 @@ function endDay(passed){
   sec('賣出',D.sold);sec('收成・收集・漁獲',D.harv);
   if(D.reqs||D.cooked)box.appendChild(el('div','oi','完成委託 '+D.reqs+' 件・煮了 '+D.cooked+' 道料理'));
   const cm=net>=800?'大豐收的一天！':net>=300?'今天很充實呢。':net>0?'一點一滴慢慢來～':'明天再加油吧！';
-  box.appendChild(el('div','msgtxt',cm+(passed?((G.lateN||0)>=2?'\n（連續三天沒睡覺，明天體力會剩很少）':'\n（凌晨 2 點還沒睡，明天體力會少一些）'):'')));
+  box.appendChild(el('div','msgtxt',cm));
   const c=el('button','bp','迎接新的一天');c.type='button';
-  c.onclick=()=>{document.getElementById('om').style.display='none';if(!passed)G.lateN=0;if(G.lying&&!passed){sleepBlink(()=>{nextDay();G.lying=false;G.lyingAt=null;if(G.sleepPrev){G.px=G.sleepPrev[0];G.py=G.sleepPrev[1];}G.dir='down';updHUD();if(G.sleepWith==='ak'){addRel('ak',2);setTimeout(()=>msg('饅頭：「……你睡覺會踢被子。\n冰箱在客廳，早餐自己拿。」'),500);}G.sleepWith=null;G.sleepBed=null;},()=>{G.ph='play';});return;}const fd=document.getElementById('fd');fd.style.opacity='1';fd.style.pointerEvents='all';
-    setTimeout(()=>{nextDay();if(passed){{const hb=homeBed();G.px=(hb[0]+.5)*TILE;G.py=(hb[1]+2.5)*TILE;}G.dir='down';const t=wakeLate();updHUD();msg(t);saveGame();}},700);
+  c.onclick=()=>{document.getElementById('om').style.display='none';G.lateN=0;if(G.lying){sleepBlink(()=>{nextDay();G.lying=false;G.lyingAt=null;if(G.sleepPrev){G.px=G.sleepPrev[0];G.py=G.sleepPrev[1];}G.dir='down';updHUD();if(G.sleepWith==='ak'){addRel('ak',2);setTimeout(()=>msg('饅頭：「……你睡覺會踢被子。\n冰箱在客廳，早餐自己拿。」'),500);}G.sleepWith=null;G.sleepBed=null;},()=>{G.ph='play';});return;}const fd=document.getElementById('fd');fd.style.opacity='1';fd.style.pointerEvents='all';
+    setTimeout(()=>{nextDay();},700);
     setTimeout(()=>{fd.style.opacity='0';fd.style.pointerEvents='none';G.ph='play';},1600);};
   box.appendChild(c);document.getElementById('om').style.display='flex';sfx('night');
 }
@@ -5937,11 +5938,11 @@ function netEnts(ents){if(!NET.on)return;const zone=e=>isInStore(e)?1:isInBarn(e
 // ---- 一起睡覺：大家都按了「迎接新的一天」才換日 ----
 function netGate(fn){if(!NET.on)return fn();NET.wait=fn;NET.lastSig='';netWaitUI();if(NET.mode==='host')netCheckSleep();}
 function netSleepers(){const ids=Object.keys(NET.pl);return{n:ids.length+1,ok:1+ids.filter(id=>NET.pl[id].s===G.day).length};}
-function netCheckSleep(){const s=netSleepers();netWaitUI();if(s.ok>=s.n||G.time>=26*60)netRelease();}
+function netCheckSleep(){const s=netSleepers();netWaitUI();if(s.ok>=s.n||G.time>=DAWN)netRelease();}
 function netRelease(){const f=NET.wait;if(!f)return;NET.wait=null;NET.lastSig='';f();}
 function netWaitUI(){if(!NET.wait)return;const box=document.getElementById('mbox');const s=netSleepers();box.innerHTML='';box.appendChild(el('div','ot','晚安！'));
   const names=[(G.pname||'你')+'（你）睡著了',...Object.values(NET.pl).map(p=>p.n+(p.s===G.day?'　睡著了':'　還醒著'))];
-  box.appendChild(el('div','msgtxt','等大家都上床睡覺……（'+s.ok+' / '+s.n+' 人）\n\n'+names.join('\n')+'\n\n'+(NET.mode==='host'?'到凌晨 2 點，還沒睡的人隔天體力會變少。':'等房主換到新的一天。')));document.getElementById('om').style.display='flex';}
+  box.appendChild(el('div','msgtxt','等大家都上床睡覺……（'+s.ok+' / '+s.n+' 人）\n\n'+names.join('\n')+'\n\n'+(NET.mode==='host'?'天亮前還沒睡的人，隔天體力會變少。':'等房主換到新的一天。')));document.getElementById('om').style.display='flex';}
 function netNewDayGuest(S){// 房主換日了：自己還醒著的話算熬夜
   if(NET.wait){NET.snap=S;netRelease();return;}
   NET.snap=S;document.getElementById('om').style.display='none';G.ph='play';const slept=G.lying;if(slept)G.lateN=0;nextDay();const t=slept?'大家都睡醒了，新的一天開始！':wakeLate();updHUD();msg(t);saveGame();}
@@ -6466,7 +6467,7 @@ const netClone=o=>o==null?o:JSON.parse(JSON.stringify(o));
 function netPopTick(){if(!NET.popQ.length||G.ph!=='play')return;for(const id of['dp','om','os'])if((document.getElementById(id).style.display||'none')!=='none')return;NET.popQ.shift()();}
 // 時間速度＝沒有在看選單的人數比例：兩個人裡有一個在看選單就走一半，全部都在看就暫停
 function netIdle(){return!NET.wait&&!['play','mg2','busy','fest','fish'].includes(G.ph);}
-function netSpeed(){if(NET.lost||NET.hostOff)return 0;if(NET.mode==='guest')return NET.sp==null?1:NET.sp;const ps=Object.values(NET.pl),idle=ps.filter(p=>p.b&&!p.s).length+(netIdle()?1:0);return 1-idle/(ps.length+1);}
+function netSpeed(){if(NET.lost||NET.hostOff)return 0;if(NET.mode==='guest')return NET.sp==null?1:NET.sp;const ps=Object.values(NET.pl),idle=ps.filter(p=>p.b&&!p.s).length+(netIdle()?1:0);const v=1-idle/(ps.length+1);return G.time>=26*60&&(NET.wait||ps.some(p=>p.s===G.day))?v*3:v;}   // 半夜有人在睡，時間走快一點
 // 朋友正在跟誰說話（或正走過去找誰）：那位村民會停下來等
 function netTalker(n){if(!NET.on||NET.mode!=='host'||!n||!n.id)return null;for(const id in NET.pl)if(NET.pl[id].tk===n.id)return NET.pl[id];return null;}
 function netPushTile(x,y){const k=x+','+y;NET.tp.push(netP('ed'),{by:NET.uid,x,y,t:G.map[y][x],c:JSON.stringify(G.cr[y][x]||null),st:JSON.stringify((G.stumps||{})[k]??null),pl:(G.planted||[]).includes(k)?1:0,cl:(G.cleared||[]).includes(k)?1:0});}
@@ -6526,7 +6527,7 @@ function netReqGot(r){NET.reqP=null;if(have(r.item)<r.qty){msg('東西不夠，�
 let netSayEvent=()=>{};{const _an=announceEvent;netSayEvent=_an;announceEvent=function(){if(NET.on&&NET.mode==='guest')return;return _an.apply(this,arguments);};}
 // ---- 接到原本的遊戲流程 ----
 {const _lg=loadGame;loadGame=function(s){if(s){G.arts=s.arts||[];G.lu=s.lu||null;G.luG=s.luG||{};G.bigDone=s.bigDone||{};G.farmId=s.farmId;G.netEvk=s.netEvk;G.big=s.big||null;G.bigOld=s.bigOld||[];artRegisterAll();}const r=_lg.apply(this,arguments);storyDedupe();return r;};}
-{const _endDay=endDay;endDay=function(p){_endDay(p);if(!NET.on)return;const bs=[...document.querySelectorAll('#mbox button.bp')],b=bs[bs.length-1];if(b&&/迎接新的一天/.test(b.textContent)){const f=b.onclick;b.onclick=()=>netGate(()=>f());}};}
+{const _endDay=endDay;endDay=function(){_endDay();if(!NET.on)return;const bs=[...document.querySelectorAll('#mbox button.bp')],b=bs[bs.length-1];if(b&&/迎接新的一天/.test(b.textContent)){const f=b.onclick;b.onclick=()=>netGate(()=>f());}};}
 {const _nextDay=nextDay;nextDay=function(){const ev=G.event,gs=NET.on&&NET.mode==='guest',r=_nextDay.apply(this,arguments);if(gs)G.event=ev;if(NET.on){if(NET.mode==='host'){netWriteSnap();NET.tp.upd(netP('ck'),{d:G.day,t:Math.round(G.time)});bigCheckDay();}else if(NET.snap){const hp=[G.px,G.py];netApplySnap(NET.snap);G.px=hp[0];G.py=hp[1];if(NET.stLast&&NET.stLast.d<=G.day)netShareApply(NET.stLast);saveGame();}}return r;};}
 {const _useTool=useTool;useTool=function(){if(!NET.on)return _useTool.apply(this,arguments);const[fx,fy]=getFacing(),a=arguments;return netWatch(fx,fy,3,()=>_useTool.apply(this,a));};}
 {const _sl=slaughter;slaughter=function(){if(netGuestBlock('處理動物'))return;return _sl.apply(this,arguments);};}
@@ -7986,7 +7987,7 @@ function dragonBoat(rows,C){const P=pxGrid(98,46);rows.forEach((r,i)=>tMan(P,r,3
     Q.r(82,11,11,8,C[0]);Q.r(82,11,11,2,C[1]);Q.r(91,14,6,4,C[0]);Q.r(91,14,6,1,C[1]);Q.r(95,13,2,1,C[2]);Q.r(88,19,8,2,C[2]);Q.r(90,18,6,1,'#ffffff');Q.r(87,12,3,3,'#ffffff');Q.r(88,13,2,2,'#181c20');Q.r(86,10,4,1,'#f0c040');Q.l(83,10,79,5,'#f0c040',1);Q.l(86,9,84,4,'#f8dc80',1);Q.r(79,13,3,5,'#f0a030');Q.r(94,21,1,4,'#f0c040');Q.r(91,21,1,3,'#f0c040');});
   return gridCv(P);}
 
-function startSleep(){hideOv('oz');clearPath();G.ph='busy';G.sleepPrev=[G.px,G.py];G.lying=true;const b=G.sleepBed||(G.builds||[]).find(v=>v.k==='h_bed');G.sleepWith=G.sleepBed?'ak':null;G.lyingAt=null;const fu=NET.on&&NET.mode==='guest'?myFuton():null;if(fu){G.lyingAt={s:fu,col:FUTON_COL[fu.i%3]};const[hx,hy]=slotHead(fu);G.px=hx;G.py=hy;}else if(b){const sl=bedSlots(b),s=G.sleepBed?sl[sl.length-1]:sl[0];G.lyingAt={s,col:bedColor(b)};const[hx,hy]=slotHead(s);G.px=hx;G.py=hy;}else{const hb=homeBed();G.px=(hb[0]+.5)*TILE;G.py=(hb[1]+.75)*TILE;}G.dir='down';setTimeout(()=>endDay(false),700);}
+function startSleep(){hideOv('oz');clearPath();G.ph='busy';G.sleepPrev=[G.px,G.py];G.lying=true;const b=G.sleepBed||(G.builds||[]).find(v=>v.k==='h_bed');G.sleepWith=G.sleepBed?'ak':null;G.lyingAt=null;const fu=NET.on&&NET.mode==='guest'?myFuton():null;if(fu){G.lyingAt={s:fu,col:FUTON_COL[fu.i%3]};const[hx,hy]=slotHead(fu);G.px=hx;G.py=hy;}else if(b){const sl=bedSlots(b),s=G.sleepBed?sl[sl.length-1]:sl[0];G.lyingAt={s,col:bedColor(b)};const[hx,hy]=slotHead(s);G.px=hx;G.py=hy;}else{const hb=homeBed();G.px=(hb[0]+.5)*TILE;G.py=(hb[1]+.75)*TILE;}G.dir='down';setTimeout(()=>endDay(),700);}
 function sleepBlink(onDark,onDone){const host=document.getElementById('G');const o=document.createElement('div');o.id='lids';o.innerHTML='<div class="lid lt"></div><div class="lid lb"></div><div class="zz"></div>';host.appendChild(o);
   const lt=o.querySelector('.lt'),lb=o.querySelector('.lb'),zz=o.querySelector('.zz');const K=[[0,0],[500,.5],[800,.12],[1400,.75],[1700,.35],[2500,1]];const t0=performance.now();
   const f=t=>{for(let i=1;i<K.length;i++)if(t<=K[i][0]){const[a,va]=K[i-1],[b,vb]=K[i];const k=(t-a)/(b-a);return va+(vb-va)*(k*k*(3-2*k));}return 1;};
