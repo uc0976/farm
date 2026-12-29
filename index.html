@@ -2071,7 +2071,7 @@ function drawAnimal(a,noIcon){const sx=Math.round(a.x-cam.x),sy=Math.round(a.y-c
   if(a.readyProduct&&!noIcon)drawProd(a,sx,sy);}
 // 頭上的產物：跟動物一樣用 2 倍的格子，另外畫小小的一個
 const PROD_C={},PROD_PX={
-  egg(P){P.o(5.5,6,2.6,3.4,['#f8ecd4','#ffffff','#dcc09a']);P.d(4,5,'#ffffff');},
+  egg(P){const m='#f8ecd4',d='#dcc09a';P.r(5,2,2,1,'#ffffff');P.r(4,3,4,2,m);P.r(3,5,6,3,m);P.r(4,8,4,1,d);P.r(8,6,1,2,d);P.d(7,7,d);P.r(4,3,2,2,'#ffffff');P.r(3,5,2,1,'#ffffff');},
   milk(P){P.r(5,1,2,1,'#3a78c4');P.r(5,2,2,1,'#e4eaf2');P.r(4,3,4,7,'#f8fafc');P.r(7,3,1,7,'#c4ccd8');P.r(4,5,4,3,'#3a78c4');P.r(4,5,3,1,'#70a8e8');P.r(5,6,1,1,'#ffffff');},
   wool(P){const w=['#f0efec','#ffffff','#c8cad4'];for(const[x,y]of[[3.5,5],[7.5,5],[5.5,3.5],[4,7.5],[7.5,7.5]])P.o(x,y,1.9,1.7,w);P.r(4,6,2,1,'#c8cad4');P.r(7,5,1,1,'#c8cad4');},
   truffle(P){P.o(5.5,6.5,2.8,2.4,['#6a4a30','#8e6c4a','#42301e']);P.d(4,6,'#42301e');P.d(6,5,'#42301e');P.d(7,7,'#8e6c4a');P.d(5,8,'#8e6c4a');}};
