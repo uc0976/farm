@@ -2068,7 +2068,15 @@ function aniPose(a){return aniCv(a.type,a.moving?1+Math.floor((a.anim||0)/10)%2:
 const aniK=()=>2,ANI_W={chicken:16,sheep:32,pig:32,cow:38};
 function drawAnimal(a,noIcon){const sx=Math.round(a.x-cam.x),sy=Math.round(a.y-cam.y);if(sx>W2+50||sy>H2+50||sx<-50||sy<-50)return;const k=aniK(a);pixShadow(sx,sy+20,a.baby>0?(a.type==='chicken'?10:a.type==='cow'?24:20):ANI_W[a.type]||38);
   ctx.save();ctx.imageSmoothingEnabled=false;ctx.translate(sx,0);if(a.face==='left')ctx.scale(-1,1);ctx.drawImage(aniPose(a),-14*k,sy+22-23*k,28*k,24*k);ctx.restore();
-  if(a.readyProduct&&!noIcon){const b=Math.sin(Date.now()/380)*4;drawIcon(ctx,ANIMAL_DATA[a.type].product,sx,sy-26+b,1);}}
+  if(a.readyProduct&&!noIcon)drawProd(a,sx,sy);}
+// 頭上的產物：跟動物一樣用 2 倍的格子，另外畫小小的一個
+const PROD_C={},PROD_PX={
+  egg(P){P.o(5.5,6,2.6,3.4,['#f8ecd4','#ffffff','#dcc09a']);P.d(4,5,'#ffffff');},
+  milk(P){P.r(5,1,2,1,'#3a78c4');P.r(5,2,2,1,'#e4eaf2');P.r(4,3,4,7,'#f8fafc');P.r(7,3,1,7,'#c4ccd8');P.r(4,5,4,3,'#3a78c4');P.r(4,5,3,1,'#70a8e8');P.r(5,6,1,1,'#ffffff');},
+  wool(P){const w=['#f0efec','#ffffff','#c8cad4'];for(const[x,y]of[[3.5,5],[7.5,5],[5.5,3.5],[4,7.5],[7.5,7.5]])P.o(x,y,1.9,1.7,w);P.r(4,6,2,1,'#c8cad4');P.r(7,5,1,1,'#c8cad4');},
+  truffle(P){P.o(5.5,6.5,2.8,2.4,['#6a4a30','#8e6c4a','#42301e']);P.d(4,6,'#42301e');P.d(6,5,'#42301e');P.d(7,7,'#8e6c4a');P.d(5,8,'#8e6c4a');}};
+function drawProd(a,sx,sy){const k=ANIMAL_DATA[a.type].product,cv=PROD_C[k]||(PROD_C[k]=pxMake(12,12,PROD_PX[k])),top={chicken:34,sheep:30,pig:32,cow:42}[a.type],b=Math.round(Math.sin(Date.now()/380)*1.5)*2;
+  ctx.imageSmoothingEnabled=false;ctx.drawImage(cv,sx-12,sy-top+22-24+b-8,24,24);}
 
 // ===== 樹：三種樣子，顏色跟著季節 =====
 const TREE_C={},AUT=[['#a83a1e','#d05a2a','#f0904a','#7a2814'],['#b87a1c','#e0a02c','#f8cc58','#8a5410'],['#8a3a1a','#c0602a','#e89a3a','#6a2a10']];
@@ -2531,7 +2539,7 @@ function render(){
   festEnts(ents);villageEnts(ents);seasideEnts(ents);roomEnts(ents);netEnts(ents);
   const inRoomZ=zoneOf(G.px)===2;if(inRoomZ){const[a1,b1,a2,b2]=zoneRect();ctx.save();ctx.beginPath();ctx.rect(a1-cam.x,b1-cam.y,a2-a1,b2-b1);ctx.clip();}
   ents.sort((a,b)=>a.y-b.y).forEach(e=>e.f());if(inRoomZ)ctx.restore();
-  for(const a of G.animals)if(a.readyProduct){const sx=Math.round(a.x-cam.x),sy=Math.round(a.y-cam.y);if(sx>-50&&sy>-50&&sx<W2+50&&sy<H2+50){const b=Math.sin(Date.now()/380)*4;drawIcon(ctx,ANIMAL_DATA[a.type].product,sx,sy-24+b,.9);}}
+  for(const a of G.animals)if(a.readyProduct){const sx=Math.round(a.x-cam.x),sy=Math.round(a.y-cam.y);if(sx>-50&&sy>-50&&sx<W2+50&&sy<H2+50){drawProd(a,sx,sy);}}
   drawMeteors();
   drawDrop();
   drawFx();
@@ -2553,7 +2561,10 @@ function updateCam(){if(!HUDH||frameCount%60===1){const a=document.getElementByI
   cam.y=(zoneOf(G.px)===2&&rh<=vis)?ry0-th-(vis-rh)/2:Math.max(ry0-th,Math.min(G.py+oy-(th+vis/2),ry1-H2+bh));if(G.festOn)cam.y=Math.min(cam.y,9.3*TILE-th);}
 
 // ★ 動物：慢慢走、走一陣子停下來發呆，不再上下晃動
-function updateAnimals(){
+// 動物不疊在一起：靠太近就慢慢往兩邊讓開（身體是橫的，左右要多留一點）
+function animalApart(){const L=G.animals;for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i],b=L[j];if(a.rush>0||b.rush>0)continue;const w=(ANI_W[a.type]*(a.baby>0?.6:1)+ANI_W[b.type]*(b.baby>0?.6:1))/2+4,h=20;let dx=(b.x-a.x)/w,dy=(b.y-a.y)/h,d=Math.hypot(dx,dy);if(d>=1)continue;if(d<.02){dx=(i+j)%2?.5:-.5;dy=.3;d=.58;}
+    const p=(1-d)*.7;a.x-=dx/d*p;a.y-=dy/d*p*.7;b.x+=dx/d*p;b.y+=dy/d*p*.7;for(const e of[a,b]){e.x=Math.max(PEN_X1,Math.min(PEN_X2,e.x));e.y=Math.max(PEN_Y1,Math.min(PEN_Y2,e.y));}}}
+function updateAnimals(){animalApart();
   for(const a of G.animals){
     a.anim++;a.moveTimer--;
     if(a.rush>0){a.rush--;const tx=(5+.3+Math.random()*1.4)*TILE,ty=PEN_Y1+2;if(!a.rt)a.rt=[tx,ty];const dx=a.rt[0]-a.x,dy=a.rt[1]-a.y,d=Math.hypot(dx,dy);if(d>2){a.moving=true;a.x+=dx/d*.9;a.y+=dy/d*.9;if(Math.abs(dx)>.3)a.face=dx>0?'right':'left';}else{a.moving=false;if(a.rush%20===0)G.fx.push({kind:'hay',x:a.x+(a.face==='left'?-14:14),y:a.y-2,t:40});}if(!a.rush){a.rt=null;a.moveTimer=30;}continue;}
@@ -6161,7 +6172,7 @@ function volRow(box,[name,key,lv,min,get,put]){
   dn.onclick=()=>to(near()-1);up.onclick=()=>to(near()+1);r.appendChild(el('div','voln',name));r.appendChild(dn);r.appendChild(bars);r.appendChild(up);draw();box.appendChild(r);}
 // ===== 更新紀錄：每次出新版本就在最上面加一筆（版本要跟 GAME_VER 一樣） =====
 const CHANGES=[
-  ['1.44','12/30',['雞、羊、豬、動物寶寶、阿喵都重新畫過，像素大小跟人物、房子一樣，風格一致','阿野的營火料理：紅燒肉的「一盤」改成「一碗」，跟貼圖一樣','流浪動物：隔幾天會有小動物出現在村子、海邊或南邊空地，餵牠愛吃的就會跟你回農場']],
+  ['1.44','12/30',['雞、羊、豬、動物寶寶、阿喵、頭上的雞蛋牛奶都重新畫過，像素大小跟人物、房子一樣，風格一致','畜欄裡的動物不會再疊在一起','阿野的營火料理：紅燒肉的「一盤」改成「一碗」，跟貼圖一樣','流浪動物：隔幾天會有小動物出現在村子、海邊或南邊空地，餵牠愛吃的就會跟你回農場']],
   ['1.43','12/30',['新地圖「南邊空地」：從村子中間的路一直往南走就到，整片都可以蓋東西、鋪地板、種樹，還能自己取名字','背包和垃圾桶：說明和確認按鈕固定在最下面，不用往下滑才找得到','點 6-TWELVE 的購物籃，不會再跳出熱狗機，改成看看這個籃子','村民會記得你：送過的東西、幫過的忙、一起出去玩、很久沒見，之後聊天都會提到','愛心滿了，可以選擇跟村民當死黨、拜師學藝，或合夥擺攤','店裡會有熟客：常來買的村民會升級、預約，還會帶朋友來','連線的朋友可以逛房主的店，買東西、留言','可以布置自己的小天地：放一塊木牌取名字，再擺長椅、花草、路燈，村民會來坐坐、聊天、留言','新增白柵欄、矮樹籬、會自動打開的柵欄門，還有木棧板、踏腳石、紅磚三種地板','鋪地板和蓋柵欄可以按住滑過去，一次弄好一整排','圖鑑新增「村民」：看每個人喜歡什麼、記得哪些事','家具、柵欄、路燈多點幾次，會說不同的話','購物籃和熱狗機的大小縮小一點']],
   ['1.42','12/29',['市集的攤位變成自己的店：可以取店名，挑棚子顏色和招牌圖案','自己煮的料理也能上架賣，自創料理也可以','全村的人都會來逛，每個人喜歡的東西不一樣，也會嫌太貴','賣過之後會記得誰喜歡什麼，標價時看得到','新增帳本：今天誰買了什麼、說了什麼，還有最近七天的收入','不用一直站在攤位旁邊，離開時客人會自己投錢，只是來的人比較少','廚房變成食譜書：做得出來的菜排前面，缺什麼、去哪裡找都看得到','每天睡前改成寫日記：賺了多少、遇見誰、小店賣得如何，還會提醒明天的生日和節日','圖鑑變成收集冊，點一格看詳細資料，還沒發現的也有線索','月曆每季換插圖，壽星直接看得到大頭照','阿梅和海伯會站在攤位後面招呼你，還可以一次買好幾個','牧場的四個頁面合成一本，買賣動物看得到牠們站在草地上','送禮物時，對方喜歡的會排在最前面，選好再送出，不怕按錯','飼料槽看得到還剩多少牧草，也會告訴你夠吃幾個晚上','請小柯車縫時，直接看得到那件衣服，也看得到穿起來的樣子','多人連線的視窗全部換成同一種樣式，看得到每個朋友的樣子','開房間會有 QR code，朋友用手機相機掃一下就能加入，不用自己輸入房號','修正：小柯的大頭貼下巴被切到','6-TWELVE 熟食變成三台機器：熱狗機、關東煮鍋、茶葉蛋電鍋，都可以自己挑、自己夾','6-TWELVE 新增冷食櫃和零食架：壽司、手捲、沙拉、涼麵、糖果、洋芋片等 15 種新東西','6-TWELVE 半夜 12 點打烊後，會送你到門口外，不會留在店裡','修正：往村子的指路牌被樹擋住','吃東西、休息時，加了多少會直接顯示在體力和飽足的名字位置，能量條外框也會閃一下','重畫荷包蛋、野香菇、牛排、蛤蜊、生豬肉、牛肉等貼圖','海邊聚落的路燈、登山步道牌子、曬魚架、浮球、水桶、水果箱、石頭、漂流木，拿斧頭點就能移動','6-TWELVE 的購物籃可以拿起來逛店裡吃的，也可以移動位置','熱狗機夾走一支就少一支，想換口味要先放回去','6-TWELVE 牆上的海報可以點，每天推薦一樣吃的','修正：6-TWELVE 的購物籃現在會擋住路，不能再走到後面','修正：有時候村民會被關在農場右邊的小草地，一整天出不來','修正：睡前日記的物品沒有跟左邊的標籤切齊','修正：柵欄上方的角柱會被往前延伸的欄杆擋住，下雪時積雪也會接起來']],
   ['1.41','12/29',['新增「專長」：種田、釣魚、料理、畜牧、手作、探險，常做就會升級，在「背包 → 專長」看','每升一級都有新能力或新東西可以蓋，一共 12 種新建造物','料理 3 級可以自創料理，名字和材料自己決定','可以掛上稱號，一起玩的朋友看得到','以前做過的事也算進專長，最多先到 3 級','販賣機、攤位、垃圾桶、水井、指路牌、委託板、行情板，拿斧頭點就能移動和轉方向','點告示牌、水桶、招牌這些東西，回應統一浮在自己頭上','視窗的關閉按鈕固定在底部，不用捲動就看得到','背包分頁改回只寫名字','試衣間的鏡子換到角色背後，照出來的背面才合理','小柯改成早上七點起床，七點半出門','村民多了很多話：跟你聊天會看季節、天氣和時間，村民之間也幾乎每一對都聊得起來','農場的路重鋪成井字形，每條都是直的；水井搬到上面那塊田的右邊','牧場外觀縮小，旁邊的草皮還回來了；雞也變小一點']],
