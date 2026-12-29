@@ -1466,6 +1466,8 @@ function leaveRoom(k){const r=ROOMS[k];clearPath();sfx('click');G.dir='down';
   if(k==='ranch'){G.px=12.5*TILE;G.py=22.5*TILE;return;}
   if(k==='mart'){G.px=22.5*TILE;G.py=6.5*TILE;return;}
   const d=VDOOR[k];if(d){G.px=(d[0]+.5)*TILE;G.py=(d[1]+.5)*TILE;}}
+// 6-TWELVE 打烊了還在店裡：送到門口外（二樓是罐罐的家，可以待著，下樓就會到門口）
+function martShut(){if(shopOpenNow()||G.ph!=='play'||G.lying||roomAt(G.px,G.py)!=='mart')return false;standUp();leaveRoom('mart');return true;}
 function edgeCheck(){if(G.ph!=='play'||G.sitting!=null||G.lying)return;const tx=Math.floor(G.px/TILE),ty=Math.floor(G.py/TILE);
   if(ty===8||ty===9){if(tx===FARMW-1){clearPath();G.px=(VX+1.5)*TILE;G.dir='right';return;}if(tx===VX){clearPath();G.px=(FARMW-1.5)*TILE;G.dir='left';return;}}
   if(tx===4&&ty===7){enterRoom('home');return;}
@@ -3255,7 +3257,8 @@ function tickClock(now){
   if(cross(8))msg('早上 8 點，市集開市了！');
   if(cross(18)){msg('傍晚 6 點，市集收攤了。');for(const c of G.cust)if(c.state!=='leave'&&!c.store){c.state='leave';custLeave(c,'下次再來！');}}
   if(cross(22))msg('已經晚上 10 點了，\n該回家睡覺囉！');
-  if(cross(24))msg((G.lateN||0)>=2?'半夜 12 點了！\n已經兩天沒睡，再不睡明天體力會剩很少喔！':'半夜 12 點了，6-TWELVE 也打烊了…\n整晚不睡的話，明天體力會少一些。');
+  const shut=martShut();if(shut&&!cross(24))msg('6-TWELVE 打烊了，\n先到門口外面囉！');
+  if(cross(24))msg(shut?'半夜 12 點，6-TWELVE 打烊了，\n先到門口外面囉！\n整晚不睡的話，明天體力會少'+((G.lateN||0)>=2?'很多。':'一些。'):(G.lateN||0)>=2?'半夜 12 點了！\n已經兩天沒睡，再不睡明天體力會剩很少喔！':'半夜 12 點了，6-TWELVE 也打烊了…\n整晚不睡的話，明天體力會少一些。');
   if(G.time>=DAWN){G.time=DAWN;if(!NET.on||NET.mode==='host')allNight();}   // 朋友等房主換日
   updClock();tutTick();festCheck();storyTick();thiefTick();
 }
@@ -5551,7 +5554,7 @@ function volRow(box,[name,key,lv,min,get,put]){
   dn.onclick=()=>to(near()-1);up.onclick=()=>to(near()+1);r.appendChild(el('div','voln',name));r.appendChild(dn);r.appendChild(bars);r.appendChild(up);draw();box.appendChild(r);}
 // ===== 更新紀錄：每次出新版本就在最上面加一筆（版本要跟 GAME_VER 一樣） =====
 const CHANGES=[
-  ['1.42','12/29',['市集的攤位變成自己的店：可以取店名，挑棚子顏色和招牌圖案','自己煮的料理也能上架賣，自創料理也可以','全村的人都會來逛，每個人喜歡的東西不一樣，也會嫌太貴','賣過之後會記得誰喜歡什麼，標價時看得到','新增帳本：今天誰買了什麼、說了什麼，還有最近七天的收入','不用一直站在攤位旁邊，離開時客人會自己投錢，只是來的人比較少','廚房變成食譜書：做得出來的菜排前面，缺什麼、去哪裡找都看得到','每天睡前改成寫日記：賺了多少、遇見誰、小店賣得如何，還會提醒明天的生日和節日','圖鑑變成收集冊，點一格看詳細資料，還沒發現的也有線索','月曆每季換插圖，壽星直接看得到大頭照','阿梅和海伯會站在攤位後面招呼你，還可以一次買好幾個','牧場的四個頁面合成一本，買賣動物看得到牠們站在草地上','送禮物時，對方喜歡的會排在最前面，選好再送出，不怕按錯','飼料槽看得到還剩多少牧草，也會告訴你夠吃幾個晚上','請小柯車縫時，直接看得到那件衣服，也看得到穿起來的樣子','多人連線的視窗全部換成同一種樣式，看得到每個朋友的樣子','開房間會有 QR code，朋友用手機相機掃一下就能加入，不用自己輸入房號','修正：小柯的大頭貼下巴被切到']],
+  ['1.42','12/29',['市集的攤位變成自己的店：可以取店名，挑棚子顏色和招牌圖案','自己煮的料理也能上架賣，自創料理也可以','全村的人都會來逛，每個人喜歡的東西不一樣，也會嫌太貴','賣過之後會記得誰喜歡什麼，標價時看得到','新增帳本：今天誰買了什麼、說了什麼，還有最近七天的收入','不用一直站在攤位旁邊，離開時客人會自己投錢，只是來的人比較少','廚房變成食譜書：做得出來的菜排前面，缺什麼、去哪裡找都看得到','每天睡前改成寫日記：賺了多少、遇見誰、小店賣得如何，還會提醒明天的生日和節日','圖鑑變成收集冊，點一格看詳細資料，還沒發現的也有線索','月曆每季換插圖，壽星直接看得到大頭照','阿梅和海伯會站在攤位後面招呼你，還可以一次買好幾個','牧場的四個頁面合成一本，買賣動物看得到牠們站在草地上','送禮物時，對方喜歡的會排在最前面，選好再送出，不怕按錯','飼料槽看得到還剩多少牧草，也會告訴你夠吃幾個晚上','請小柯車縫時，直接看得到那件衣服，也看得到穿起來的樣子','多人連線的視窗全部換成同一種樣式，看得到每個朋友的樣子','開房間會有 QR code，朋友用手機相機掃一下就能加入，不用自己輸入房號','修正：小柯的大頭貼下巴被切到','6-TWELVE 半夜 12 點打烊後，會送你到門口外，不會留在店裡','修正：往村子的指路牌被樹擋住']],
   ['1.41','12/29',['新增「專長」：種田、釣魚、料理、畜牧、手作、探險，常做就會升級，在「背包 → 專長」看','每升一級都有新能力或新東西可以蓋，一共 12 種新建造物','料理 3 級可以自創料理，名字和材料自己決定','可以掛上稱號，一起玩的朋友看得到','以前做過的事也算進專長，最多先到 3 級','販賣機、攤位、垃圾桶、水井、指路牌、委託板、行情板，拿斧頭點就能移動和轉方向','點告示牌、水桶、招牌這些東西，回應統一浮在自己頭上','視窗的關閉按鈕固定在底部，不用捲動就看得到','背包分頁改回只寫名字','試衣間的鏡子換到角色背後，照出來的背面才合理','小柯改成早上七點起床，七點半出門','村民多了很多話：跟你聊天會看季節、天氣和時間，村民之間也幾乎每一對都聊得起來','農場的路重鋪成井字形，每條都是直的；水井搬到上面那塊田的右邊','牧場外觀縮小，旁邊的草皮還回來了；雞也變小一點']],
   ['1.40','12/29',['每間房間的地毯都能移動、換花色、收起來：站到地毯上，右下角會出現按鈕','拿到東西時，圖示會飛進背包','吃東西時，體力和飽足加了多少會顯示在能量條下方','收起來的家具可以丟進社區垃圾桶，村民家的家具會分開放','指路牌變小了','修正：和村民說話時，對方會被路過的人推走','新增更新紀錄']],
   ['1.39','12/29',['從市集旁直接鋪了一條路到海邊聚落','牧場旁邊等窄路加寬成兩格','指路牌換成木框告示牌']],
@@ -5740,7 +5743,7 @@ function skRow(k,fn,big){const K=SKILLS[k],v=skG().x[k],l=skOf(v),lo=l?SK_NEED[l
   const w=el('div','skb'),i=el('i');i.style.width=(l>=5?100:Math.max(2,(v-lo)/(hi-lo)*100))+'%';i.style.background=K.c;w.appendChild(i);d.appendChild(w);d.appendChild(el('small',null,big?'怎麼練：'+K.how:l>=5?K.t[2]:'下一級：'+K.r[l].replace(/\n/g,'')));b.appendChild(d);b.onclick=()=>{sfx('click');fn();};return b;}
 const TTC={};function lkTitle(lk){if(TTC[lk]===undefined){let t='';try{t=String(JSON.parse(lk||'{}').tt||'').slice(0,8);}catch(e){}TTC[lk]=t;}return TTC[lk];}
 // ===== 公共設施：販賣機、攤位、垃圾桶、水井、指路牌，拿斧頭點就能移動和轉向（不能收掉） =====
-const PUB0=[['vend',17,14,'down'],['stm',20,11,'down'],['stfr',17,11,'down'],['stfi',24,11,'down'],['bin',24,14,'down'],['bin2',VX+12,10,'down'],['well',16,7,null],['sgsea',17,20,'down'],['sgvil',28,7,'right'],['sgfa',VX+1,7,'left'],['sgfb',SX+13,2,'up']];
+const PUB0=[['vend',17,14,'down'],['stm',20,11,'down'],['stfr',17,11,'down'],['stfi',24,11,'down'],['bin',24,14,'down'],['bin2',VX+12,10,'down'],['well',16,7,null],['sgsea',17,20,'down'],['sgvil',27,7,'right'],['sgfa',VX+1,7,'left'],['sgfb',SX+13,2,'up']];
 const PUB_SG={sgsea:'海邊',sgvil:'村子',sgfa:'農場',sgfb:'農場'},PUB_ST={stm:'mine',stfr:'fruit',stfi:'fish'};
 {const D={vend:['販賣機',T.VEND,'要站在正面才能買'],stm:['我的店',T.STALL,'把東西擺上去，客人會自己來買'],stfr:['阿梅的蔬果攤',T.STALL2,'阿梅每天在這裡賣蔬果'],stfi:['海伯的鮮魚攤',T.STALL2,'海伯每天在這裡賣漁獲'],bin:['社區垃圾桶',T.BIN,'大家一起用的垃圾桶'],bin2:['社區垃圾桶',T.BIN,'大家一起用的垃圾桶'],well:['水井',T.WELL,'拿水桶點它就能裝水'],sgsea:['指路牌',T.SIGN,'轉方向，箭頭就會跟著轉'],sgvil:['指路牌',T.SIGN,'轉方向，箭頭就會跟著轉'],sgfa:['指路牌',T.SIGN,'轉方向，箭頭就會跟著轉'],sgfb:['指路牌',T.SIGN,'轉方向，箭頭就會跟著轉']};
   for(const k in D){BUILDS[k]={n:D[k][0],cost:0,d:D[k][2],t:D[k][1],fixed:true,tile:true,pub:true};if(PUB_ST[k])BUILDS[k].stall=PUB_ST[k];}}
@@ -5758,6 +5761,8 @@ function pubOK(k,x,y,dir){const B=BUILDS[k];if(k==='vend'){const f=pubFront({x,y
 function pubMoved(b){const st=PUB_ST[b.k];if(!st)return;const v=NPCS.find(n=>n.id===STALLS[st].vendor);if(v&&!v.away&&!v.trip){v.x=v.spot[0];v.y=v.spot[1];v.dir=stInfo(st).vd;v.path=null;}for(const c of G.cust)if(c.stall===st)custLeave(c);}
 // 讀檔、新遊戲時補上：預設的位置被玩家的東西佔走，就放在最近的空位
 function pubEnsure(){if(!G.builds)G.builds=[];const occ=new Set([...(G.planted||[]),...Object.keys(G.saplings||{})]);for(const b of G.builds)if(BUILDS[b.k])for(const c of cellsOf(b))occ.add(c.join());
+  // 村子的指路牌原本緊貼著路口的樹，箭頭會被擋住：還在老位置的話往左移一格
+  {const b=G.builds.find(q=>q.k==='sgvil'&&q.x===28&&q.y===7);if(b&&!occ.has('27,7')&&!(G.cr[7]&&G.cr[7][27])&&![T.TREE,T.STUMP,T.SPROUT].includes(G.map[7][27])){if(G.map[7][28]===T.SIGN)G.map[7][28]=T.G;occ.delete('28,7');b.x=27;occ.add('27,7');}}
   for(const[k,x0,y0,dir]of PUB0){if(G.builds.some(b=>b.k===k)||(G.placeMove&&G.placeMove.k===k))continue;const z=zoneOf((x0+.5)*TILE),ok=(x,y)=>pubCells(k,x,y,dir).every(([a,c])=>c>0&&c<MH-1&&a>0&&zoneOf((a+.5)*TILE)===z&&!occ.has(a+','+c)&&!(G.cr[c]&&G.cr[c][a])&&[T.G,T.PA,T.PLAZA].includes(G.map[c][a]));let at=[x0,y0];
     for(let r=0,hit=false;r<9&&!hit;r++)for(let j=-r;j<=r&&!hit;j++)for(let i=-r;i<=r&&!hit;i++)if(Math.max(Math.abs(i),Math.abs(j))===r&&ok(x0+i,y0+j)){at=[x0+i,y0+j];hit=true;}
     const b={k,x:at[0],y:at[1],dir};G.builds.push(b);for(const c of cellsOf(b))occ.add(c.join());}}
