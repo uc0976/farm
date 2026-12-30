@@ -462,7 +462,7 @@ button.ibtn{display:flex!important;align-items:center;justify-content:center;gap
 <script>
 'use strict';
 // 版本號：每次更新往上加，開始畫面和設定頁會顯示
-const GAME_VER='1.47',GAME_DATE='2026/12/30';
+const GAME_VER='1.46',GAME_DATE='2026/12/30';
 const TILE=36,FARMW=30,MW=230,MH=24,SPD=2.2,PSPD=3.6,MAX_E=100;
 const T={G:0,D:1,TI:2,WA:3,HW:4,HF:5,BD:6,WT:7,PA:8,FE:9,SW:10,SF:11,SC:12,CH:13,PF:14,PFLOOR:15,TROUGH:16,BD2:17,TABLE:18,SHELF:19,GS:20,TREE:21,SAND:22,SEA:23,WELL:24,GATE:25,PLAZA:26,STALL:27,STALL2:28,BOARD:29,STOVE:30,SIGN:31,LAMP:34,BARN:38,DOCK:39,BENCH:40,FLOWERB:41,BW:42,BF:43,BPEN:44,RCNT:45,VEND:46,FRIDGE:35,HOTF:36,SEEDC:37,CHALK:32,QBOARD:33,TENT:47,FIRE:48,CTABLE:49,WARDROBE:50,WFENCE:51,SCARE:52,POT:53,STUMP:54,WBENCH:55,WCHEST:56,SPROUT:57,BIN:59,VB:60,COURT:61,VDECO:62,IW:63,IF:64,IFURN:65,IDOOR:66,HFURN:67,DROAD:68,WOODW:69,STEPS:70,RBRICK:71,WFENCE2:72,HEDGE:73,FGATE:74,CREEK:75};
 const WALK=new Set([T.WOODW,T.STEPS,T.RBRICK,T.FGATE,T.DROAD,T.IF,T.IDOOR,T.COURT,T.BF,T.DOCK,T.G,T.D,T.TI,T.WA,T.HF,T.PA,T.SF,T.PFLOOR,T.SAND,T.GATE,T.PLAZA]);
@@ -6189,7 +6189,6 @@ function volRow(box,[name,key,lv,min,get,put]){
   dn.onclick=()=>to(near()-1);up.onclick=()=>to(near()+1);r.appendChild(el('div','voln',name));r.appendChild(dn);r.appendChild(bars);r.appendChild(up);draw();box.appendChild(r);}
 // ===== 更新紀錄：每次出新版本就在最上面加一筆（版本要跟 GAME_VER 一樣） =====
 const CHANGES=[
-  ['1.47','12/30',['「設定 → 遊戲」多了「回報問題、說說感想」，會打開 Threads 貼文，歡迎留言']],
   ['1.46','12/30',['走到牧場後面，不會再站到屋頂上，會被屋頂擋住']],
   ['1.45','12/30',['可以把農場放到手機桌面，像 App 一樣全螢幕玩，沒有網路也能玩。「設定 → 遊戲」和開始畫面都有教學','從 Threads、IG、LINE 點進來時，會提醒改用瀏覽器打開，進度才留得住']],
   ['1.44','12/30',['雞、羊、豬、動物寶寶、阿喵、頭上的雞蛋牛奶都重新畫過，像素大小跟人物、房子一樣，風格一致','畜欄裡的動物不會再疊在一起','阿野的營火料理：紅燒肉的「一盤」改成「一碗」，跟貼圖一樣','流浪動物：隔幾天會有小動物出現在村子、海邊或南邊空地，餵牠愛吃的就會跟你回農場']],
@@ -8011,7 +8010,7 @@ function startGame(fresh){
 document.getElementById('st').addEventListener('click',()=>startGame(false));
 setTimeout(netFromLink,0);/* 等整個遊戲載好再開 */document.getElementById('st-ver').textContent='版本 v'+GAME_VER;
 // ===== 放到手機桌面：教學、內建瀏覽器提醒 =====
-const FEEDBACK_URL='https://www.threads.com/share/Qcy0Q1ewh';/* 回報用的連結（Threads 貼文網址），留空的話設定裡不會出現按鈕 */
+const FEEDBACK_URL='';/* 回報用的連結（Threads 貼文網址），填了設定裡才會出現按鈕 */
 const GAME_URL='https://uc0976.github.io/farm/';
 const APPV=(()=>{const u=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1),and=/Android/.test(u);
   let app=false;try{app=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;}catch(e){}
